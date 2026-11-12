@@ -4,124 +4,131 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>carlosluis duchicela — head of product, growth</title>
-<meta name="description" content="head of product, growth. case work from proton, forus, superhuman, bonusly — and working software, built in the open.">
+<meta name="description" content="head of product, growth. case work from proton, forus, superhuman, bonusly — and working software you can use right here.">
 <style>
-  :root{--ink:#111;--muted:#6b6b6b;--line:#e3e3e3;--accent:#2547d0}
+  :root{--ink:#111;--muted:#6f6f6f;--line:#e4e4e4;--accent:#2547d0;--bg:#fff}
   *{box-sizing:border-box}
-  body{margin:0;background:#fff;color:var(--ink);font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;line-height:1.6}
-  .wrap{max-width:860px;margin:0 auto;padding:64px 24px 72px}
-  header{display:flex;gap:22px;align-items:center;padding-bottom:28px}
-  header img{width:88px;height:88px;object-fit:cover;filter:grayscale(1);flex:none}
-  h1{font-size:30px;font-weight:600;margin:0;letter-spacing:-.01em}
-  .headline{font-size:15px;color:var(--muted);margin:3px 0 2px}
-  .contact{color:var(--muted);font-size:13px;margin:0}
-  .contact a{color:var(--accent);text-decoration:none}
-  section{margin-top:48px}
-  h2{font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:var(--muted);font-weight:600;margin:0 0 18px}
-  .about p{margin:0 0 10px;max-width:64ch;font-size:16px}
-  .case{border-top:1px solid var(--line);padding:14px 0 2px;margin:0 0 10px}
-  .case h3{margin:0;font-size:17px;font-weight:600}
-  .case p{margin:0 0 6px;max-width:70ch;font-size:15px}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:920px;margin:0 auto;padding:0 24px 80px}
+  nav{position:sticky;top:0;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);display:flex;gap:26px;padding:14px 0;border-bottom:1px solid var(--line);font-size:13px;z-index:5}
+  nav a{color:var(--ink);text-decoration:none}
+  nav a:hover{color:var(--accent)}
+  nav .n{font-weight:600;margin-right:auto}
+  .hero{display:flex;gap:30px;align-items:flex-end;padding:64px 0 40px;border-bottom:2px solid var(--ink)}
+  .hero img{width:132px;height:132px;object-fit:cover;filter:grayscale(1)}
+  .hero h1{font-size:clamp(34px,5.4vw,52px);line-height:1.04;font-weight:650;margin:0;letter-spacing:-.02em}
+  .hero .pos{font-size:clamp(16px,2.2vw,20px);color:#333;margin:12px 0 4px;max-width:34ch}
+  .hero .meta{color:var(--muted);font-size:13.5px;margin:0}
+  .hero .meta a{color:var(--accent);text-decoration:none}
+  section{margin-top:64px}
+  h2{display:flex;align-items:baseline;gap:14px;font-size:12px;letter-spacing:.26em;text-transform:uppercase;color:var(--ink);font-weight:650;margin:0 0 8px}
+  h2 .sub{letter-spacing:0;text-transform:none;color:var(--muted);font-weight:400;font-size:13.5px}
+  .rule{height:1px;background:var(--line);margin:0 0 26px}
+  .about p{margin:0 0 10px;max-width:66ch;font-size:16.5px}
+  .case{display:flex;gap:22px;border-top:1px solid var(--line);padding:22px 0 8px}
+  .case .num{font-size:13px;color:var(--accent);font-weight:650;padding-top:5px;min-width:28px}
+  .case h3{margin:0;font-size:21px;font-weight:620;letter-spacing:-.01em}
+  .case h3 .when{color:var(--muted);font-weight:400;font-size:14px}
+  .case p{margin:4px 0 7px;max-width:72ch;font-size:15.5px}
+  .case .links{font-size:14.5px}
   .case a{color:var(--accent)}
-  .case .outcome{color:var(--muted);font-size:13.5px}
-  strong{font-weight:600}
-  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:26px 30px}
-  .card{border-top:1px solid var(--line);padding-top:12px}
-  .card h3{margin:0 0 4px;font-size:15.5px;font-weight:600}
-  .card p{margin:0 0 7px;color:#3d3d3d;font-size:14px}
-  .card .meta{font-size:12px;color:var(--muted)}
-  .card a{color:var(--accent);margin-right:12px;font-size:14px;text-decoration:none}
-  .soon{opacity:.55}
-  .dl{font-size:15px}
+  .case .outcome{display:inline-block;background:#f2f5ff;border:1px solid #d7e0fb;color:#1d3696;font-size:12.5px;padding:2px 9px;border-radius:99px;margin-top:2px}
+  .proj{display:flex;gap:22px;border-top:1px solid var(--line);padding:20px 0}
+  .proj .thumb{width:190px;height:95px;object-fit:cover;border:1px solid var(--line);flex:none}
+  .proj h3{margin:0;font-size:18px;font-weight:620}
+  .proj p{margin:3px 0 6px;font-size:14.5px;color:#333;max-width:56ch}
+  .proj a{color:var(--accent);margin-right:12px;font-size:14.5px;text-decoration:none}
+  .proj .meta{font-size:12px;color:var(--muted)}
+  .try{border:1.5px solid var(--ink);padding:22px;margin-top:8px}
+  .try h3{margin:0 0 4px;font-size:19px}
+  .try p{margin:0 0 12px;color:#333;font-size:15px;max-width:66ch}
+  .try iframe{width:100%;height:430px;border:1px solid var(--line);background:#fff}
+  .try .cap{font-size:12.5px;color:var(--muted);margin-top:8px}
+  .dl{font-size:15.5px}
   .dl a{color:var(--accent);text-decoration:none}
   .rnote{color:var(--muted);font-size:13.5px;margin:2px 0 10px}
-  details.role{border-top:1px solid var(--line);padding:10px 0}
+  details.role{border-top:1px solid var(--line);padding:11px 0}
   details.role summary{cursor:pointer;font-size:15.5px;font-weight:600;list-style:none}
   details.role summary::-webkit-details-marker{display:none}
+  details.role summary:hover{color:var(--accent)}
   details.role summary .rt{color:var(--muted);font-weight:400;font-size:13.5px}
   details.role ul{margin:8px 0 6px;padding-left:18px}
   details.role li{font-size:14.5px;margin:0 0 5px;max-width:72ch}
   .skills{font-size:14.5px;color:#333;border-top:1px solid var(--line);padding-top:12px}
-  footer{margin-top:56px;color:var(--muted);font-size:13px}
-  footer a{color:var(--accent);text-decoration:none}
+  footer{margin-top:72px;background:#111;color:#ddd;padding:26px;border-radius:2px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;font-size:13.5px}
+  footer a{color:#fff}
+  strong{font-weight:650}
+  @media(max-width:640px){.hero{flex-direction:column;align-items:flex-start}.proj{flex-direction:column}.proj .thumb{width:100%;height:auto}}
 </style>
 </head>
 <body>
 <div class="wrap">
-<header>
+<nav><span class="n">carlosluis duchicela</span><a href="#cases">case work</a><a href="#built">built</a><a href="#try">try one</a><a href="#resume">resume</a></nav>
+
+<div class="hero">
   <img src="headshot.jpg" alt="carlosluis duchicela">
   <div>
-  <h1>carlosluis duchicela</h1>
-  <p class="headline">head of product, growth — ai-native products, plg &amp; monetization</p>
-  <p class="contact">new york · <a href="https://www.linkedin.com/in/cduchicela">linkedin</a> · <a href="https://github.com/carlosluisduchicela">github</a> · <a href="resume/CarlosDuchicela_Resume.pdf">resume (pdf)</a></p>
+    <h1>head of product,<br>growth.</h1>
+    <p class="pos">i lead growth orgs for ai-native products — and i still build the tools myself.</p>
+    <p class="meta">carlosluis duchicela · new york · <a href="https://www.linkedin.com/in/cduchicela">linkedin</a> · <a href="https://github.com/carlosluisduchicela">github</a> · <a href="resume/CarlosDuchicela_Resume.pdf">resume (pdf)</a></p>
   </div>
-</header>
+</div>
 
-<section class="about">
-  <h2>about</h2>
-  <p>head of product, growth at superhuman mail, where i lead a 15-person growth org across acquisition, activation, agentic growth, expansion, and monetization.</p>
-  <p>before that: group pm for player accounts at prizepicks, principal pm / director of commerce at wetransfer — first growth product hire there and at dashlane — data scientist at postmates, m&amp;a at ey-parthenon.</p>
-  <p>how i work: claims backed by evidence, decisions at speed, outcomes verified — and i build the tools myself when they don't exist. based in new york. available in english, spanish, and french.</p>
+<section class="about" id="about">
+  <p>most recently: head of product, growth at superhuman mail — a 15-person growth org across acquisition, activation, agentic growth, expansion, and monetization. before that prizepicks, wetransfer, dashlane, postmates, ey-parthenon.</p>
+  <p>how i work: claims backed by evidence, decisions at speed, outcomes verified. the case work below is the proof — the actual artifacts, not summaries. available in english, spanish, and french.</p>
 </section>
 
-<section>
-  <h2>case work</h2>
-  <p style="color:#444;margin:0 0 14px">the exhibits — cases and teardowns built for hiring processes. the artifacts themselves, not summaries of them.</p>
-
-  <div class="case">
-    <h3>Proton — Lumo Growth Strategy Case <span style="color:#888;font-weight:normal">· oct 2026</span></h3>
-    <p class="did">head of growth case for proton's ai assistant, lumo: the growth strategy deck, a growth model with revenue sensitivities, and a written rationale. presented to the panel — gm, head of growth, head of product.</p>
-    <p><a href="cases/proton-lumo-growth-strategy-case.pdf">the deck (pdf)</a> · <a href="cases/proton-lumo-wireframes.html">wireframe prototype</a> · growth model + rationale written up alongside it</p>
-      <p class="outcome">outcome — presented to the full panel — gm, head of growth, head of product.</p>
-  </div>
-
-  <div class="case">
-    <h3>Forus — Provider Onboarding Teardown <span style="color:#888;font-weight:normal">· nov 2026</span></h3>
-    <p class="did">went through the provider signup myself ahead of the experience interview: a scored teardown of the flow — friction points severity-rated, activation math, a P0/P1/P2 redesign — plus a reimagined onboarding prototype. sent to the hiring team before the conversation.</p>
-    <p><a href="cases/forus-teardown.html">teardown (interactive)</a> · <a href="cases/forus-reimagined-flow.html">reimagined flow — clickable prototype</a> · <a href="cases/forus-provider-onboarding-teardown.pdf">teardown (pdf)</a></p>
-      <p class="outcome">outcome — sent to the hiring team before the interview, at their request to see how i work.</p>
-  </div>
-
-  <div class="case">
-    <h3>Superhuman — Granola Growth Case <span style="color:#888;font-weight:normal">· mar 2026</span></h3>
-    <p class="did">"the bridge from talk to work" — a growth case on granola, built for the superhuman process: two bridges, note → work and artifact → team pull, as the organizing logic for how meeting intelligence becomes durable business value.</p>
-    <p><a href="https://www.figma.com/make/GkgeaAsL0hMq5WtNonKhwA/Build-Three-State-Prototype?t=sLFzN7z8CscZ8y8u-1">three-state prototype (figma)</a> — the seamless meeting-to-execution flow, clickable · <a href="cases/granola-growth-case-talk-track.pdf">talk track (pdf)</a>, the full slide-by-slide script for the deck</p>
-      <p class="outcome">outcome — the process ended in the offer — head of product, growth.</p>
-  </div>
-
-  <div class="case">
-    <h3>Bonusly — Admin OS Pre-Read <span style="color:#888;font-weight:normal">· feb 2026</span></h3>
-    <p class="did">"from reporting surface to operating system" — a workshop pre-read reframing bonusly's admin dashboard: what its primary job is, behavioral reads on participation, program adoption and cost, and the decision scaffolding an operating surface owes its admins.</p>
-    <p><a href="cases/bonusly-admin-os-pre-read.pdf">the pre-read (pdf)</a> · <a href="https://www.figma.com/make/SIFvJknqZ6bKdBq4tjrxT3/duchicela---bonusly-admin-OS?t=1aFlsxWQI1BD0B7Y-1">figma prototype</a> · <a href="https://www.figma.com/board/RtKhYfrRDpFeQoLOKtoPpS/bonusly-brainstorm?node-id=0-1&t=822CtvJqma1qp0aU-1">brainstorm board</a></p>
-      <p class="outcome">outcome — the process ended in the offer.</p>
-  </div>
-
-  <p style="color:#666;margin:10px 0 0">earlier case work: biorender case analysis (2025) · chatgpt case study — measuring and growing the core business (2024) · toledo driver pay optimization (2024).</p>
+<section id="cases">
+  <h2>case work <span class="sub">— the exhibits, built for real hiring processes</span></h2><div class="rule"></div>
+  <article class="case">
+    <div class="num">01</div>
+    <div class="cmain"><h3>Proton — Lumo Growth Strategy Case <span class="when">· oct 2026</span></h3>
+    <p>head of growth case for proton's ai assistant, lumo: the growth strategy deck, a growth model with revenue sensitivities, and a written rationale. presented to the panel — gm, head of growth, head of product.</p><p class="links"><a href="cases/proton-lumo-growth-strategy-case.pdf">the deck (pdf)</a> · <a href="cases/proton-lumo-wireframes.html">wireframe prototype</a> · growth model + rationale written up alongside it</p><p class="outcome">outcome — presented to the full panel — gm, head of growth, head of product.</p></div>
+  </article>
+  <article class="case">
+    <div class="num">02</div>
+    <div class="cmain"><h3>Forus — Provider Onboarding Teardown <span class="when">· nov 2026</span></h3>
+    <p>went through the provider signup myself ahead of the experience interview: a scored teardown of the flow — friction points severity-rated, activation math, a P0/P1/P2 redesign — plus a reimagined onboarding prototype. sent to the hiring team before the conversation.</p><p class="links"><a href="cases/forus-teardown.html">teardown (interactive)</a> · <a href="cases/forus-reimagined-flow.html">reimagined flow — clickable prototype</a> · <a href="cases/forus-provider-onboarding-teardown.pdf">teardown (pdf)</a></p><p class="outcome">outcome — sent to the hiring team before the interview, at their request to see how i work.</p></div>
+  </article>
+  <article class="case">
+    <div class="num">03</div>
+    <div class="cmain"><h3>Superhuman — Granola Growth Case <span class="when">· mar 2026</span></h3>
+    <p>"the bridge from talk to work" — a growth case on granola, built for the superhuman process: two bridges, note → work and artifact → team pull, as the organizing logic for how meeting intelligence becomes durable business value.</p><p class="links"><a href="https://www.figma.com/make/GkgeaAsL0hMq5WtNonKhwA/Build-Three-State-Prototype?t=sLFzN7z8CscZ8y8u-1">three-state prototype (figma)</a> — the seamless meeting-to-execution flow, clickable · <a href="cases/granola-growth-case-talk-track.pdf">talk track (pdf)</a>, the full slide-by-slide script for the deck</p><p class="outcome">outcome — the process ended in the offer — head of product, growth.</p></div>
+  </article>
+  <article class="case">
+    <div class="num">04</div>
+    <div class="cmain"><h3>Bonusly — Admin OS Pre-Read <span class="when">· feb 2026</span></h3>
+    <p>"from reporting surface to operating system" — a workshop pre-read reframing bonusly's admin dashboard: what its primary job is, behavioral reads on participation, program adoption and cost, and the decision scaffolding an operating surface owes its admins.</p><p class="links"><a href="cases/bonusly-admin-os-pre-read.pdf">the pre-read (pdf)</a> · <a href="https://www.figma.com/make/SIFvJknqZ6bKdBq4tjrxT3/duchicela---bonusly-admin-OS?t=1aFlsxWQI1BD0B7Y-1">figma prototype</a> · <a href="https://www.figma.com/board/RtKhYfrRDpFeQoLOKtoPpS/bonusly-brainstorm?node-id=0-1&t=822CtvJqma1qp0aU-1">brainstorm board</a></p><p class="outcome">outcome — the process ended in the offer.</p></div>
+  </article>
 </section>
 
-<section>
-  <h2>built, in the open</h2>
-  <div class="grid" id="projects">
-    <div class="card"><h3>resume-as-code</h3>
-      <p>one structured source generates every resume surface — ats, human, linkedin — plus a checker that catches contradictions between surfaces.</p>
+<section id="built">
+  <h2>built, in the open <span class="sub">— working software, not screenshots</span></h2><div class="rule"></div>
+  <article class="proj"><img class="thumb" src="thumbs/resume.svg" alt=""><div><h3>resume-as-code</h3><p>one structured source generates every resume surface — ats, human, linkedin — plus a checker that catches contradictions between surfaces.</p>
       <p><a href="https://carlosluisduchicela.github.io/resume-as-code/">live demo</a><a href="https://github.com/carlosluisduchicela/resume-as-code">code</a></p>
-      <p class="meta" data-repo="resume-as-code">python + javascript · tests passing</p></div>
-    <div class="card"><h3>funnel-doctor</h3>
-      <p>upload a funnel csv → conversion, biggest drop-off, segment significance, written diagnosis. association, not causation — and it says so.</p>
+      <p class="meta" data-repo="resume-as-code">python + javascript · tests passing</p></div></article>
+  <article class="proj"><img class="thumb" src="thumbs/funnel.svg" alt=""><div><h3>funnel-doctor</h3><p>upload a funnel csv → conversion, biggest drop-off, segment significance, written diagnosis. association, not causation — and it says so.</p>
       <p><a href="https://carlosluisduchicela.github.io/funnel-doctor/">live demo</a><a href="https://github.com/carlosluisduchicela/funnel-doctor">code</a></p>
-      <p class="meta" data-repo="funnel-doctor">python + javascript · tests passing</p></div>
-    <div class="card"><h3>geo-heat</h3>
-      <p>a csv of lat/lng becomes an interactive heatmap in the browser. no map api key, works offline.</p>
+      <p class="meta" data-repo="funnel-doctor">python + javascript · tests passing</p></div></article>
+  <article class="proj"><img class="thumb" src="thumbs/heat.svg" alt=""><div><h3>geo-heat</h3><p>a csv of lat/lng becomes an interactive heatmap in the browser. no map api key, works offline.</p>
       <p><a href="https://carlosluisduchicela.github.io/geo-heat/">live demo</a><a href="https://github.com/carlosluisduchicela/geo-heat">code</a></p>
-      <p class="meta" data-repo="geo-heat">python + javascript · tests passing</p></div>
-    <div class="card"><h3>screenshot-to-json</h3>
-      <p>a screenshot, or pasted text, becomes a structured record — type, date, price, contact — with a confidence note on every field.</p>
+      <p class="meta" data-repo="geo-heat">python + javascript · tests passing</p></div></article>
+  <article class="proj"><img class="thumb" src="thumbs/json.svg" alt=""><div><h3>screenshot-to-json</h3><p>a screenshot, or pasted text, becomes a structured record — type, date, price, contact — with a confidence note on every field.</p>
       <p><a href="https://carlosluisduchicela.github.io/screenshot-to-json/">live demo</a><a href="https://github.com/carlosluisduchicela/screenshot-to-json">code</a></p>
-      <p class="meta" data-repo="screenshot-to-json">python + javascript · tests passing</p></div>
-    <div class="card soon"><h3>agent suites — in progress</h3>
-      <p>career, culture (places, film, concerts), work intel, and life admin agents on a shared kernel: watch, verify, dedupe, rank, prepare — a human approves anything outward.</p></div>
-    <div class="card soon"><h3>manuscript-builder — in progress</h3>
-      <p>a bilingual poetry manuscript tool: corpus validation, sequence graph, and a correctly built book pdf from a folder of poems.</p></div>
+      <p class="meta" data-repo="screenshot-to-json">python + javascript · tests passing</p></div></article>
+  <article class="proj"><div><h3>agent suites — in progress</h3><p>career, culture (places, film, concerts), work intel, and life admin agents on a shared kernel: watch, verify, dedupe, rank, prepare — a human approves anything outward.</p></div></article>
+  <article class="proj"><div><h3>manuscript-builder — in progress</h3><p>a bilingual poetry manuscript tool: corpus validation, sequence graph, and a correctly built book pdf from a folder of poems.</p></div></article>
+</section>
+
+<section id="try">
+  <h2>try one <span class="sub">— geo-heat, live, right here</span></h2><div class="rule"></div>
+  <div class="try">
+    <h3>this is the actual tool</h3>
+    <p>no signup, no install — it runs in your browser. drop in lat/lng points, or use the sample set, and watch the heatmap build. every project above works like this.</p>
+    <iframe src="https://carlosluisduchicela.github.io/geo-heat/" title="geo-heat live demo" loading="lazy"></iframe>
+    <p class="cap">embedded from carlosluisduchicela.github.io/geo-heat — the same page the code link points to.</p>
   </div>
 </section>
 
@@ -144,24 +151,14 @@
   <p class="skills"><strong>education</strong> — boston university, questrom school of business — bsba, finance and strategy, may 2017 · cfa level ii · english, spanish, french</p>
 </section>
 
-<footer>carlosluis duchicela · new york · <a href="https://github.com/carlosluisduchicela">github</a> · <a href="https://www.linkedin.com/in/cduchicela">linkedin</a></footer>
+
+<footer><span>carlosluis duchicela · new york</span><span><a href="https://github.com/carlosluisduchicela">github</a> · <a href="https://www.linkedin.com/in/cduchicela">linkedin</a> · <a href="resume/CarlosDuchicela_Resume.pdf">resume</a></span></footer>
 </div>
 <script>
-// Progressive enhancement: if the GitHub API is reachable, show live repo facts.
-document.querySelectorAll('[data-repo]').forEach(function(el){
-  var name = el.getAttribute('data-repo');
-  fetch('https://api.github.com/repos/carlosluisduchicela/' + name)
-    .then(function(r){ if(!r.ok) throw 0; return r.json(); })
-    .then(function(d){
-      var lang = d.language || 'code';
-      var upd = (d.updated_at || '').slice(0,10);
-      el.textContent = lang.toLowerCase() + ' · updated ' + upd + ' · ★ ' + d.stargazers_count;
-    })
-    .catch(function(){ /* static fallback stays */ });
-});
+  document.querySelectorAll('[data-repo]').forEach(el=>{
+    fetch('https://api.github.com/repos/carlosluisduchicela/' + el.dataset.repo)
+      .then(r=>r.ok?r.json():null).then(d=>{ if(d) el.textContent += ' · updated ' + new Date(d.updated_at).toLocaleDateString(); }).catch(()=>{});
+  });
 </script>
-</body>
-</html>
-
 </body>
 </html>
