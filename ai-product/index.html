@@ -64,5 +64,11 @@
 <p><a class="cb-btn" href="/resume/view.html" data-goatcounter-click="resume-view:hub-end">read the resume</a> <a class="cb-btn" href="mailto:carlosduchicela@gmail.com" data-goatcounter-click="email-click:hub-end">email me</a></p>
 </section>
 <script data-goatcounter="https://carlosluisduchicela.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
-</body>
+<script>
+document.addEventListener('click', function(e){
+  var a = e.target.closest ? e.target.closest('[data-goatcounter-click]') : null;
+  if(!a || !window.goatcounter || !goatcounter.count) return;
+  goatcounter.count({path: 'event:' + a.getAttribute('data-goatcounter-click'), event: true});
+});
+</script></body>
 </html>

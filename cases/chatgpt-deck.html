@@ -47,7 +47,7 @@
   @media (prefers-reduced-motion: reduce){html{scroll-snap-type:none}*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 .fdeyebrow{font-size:11.5px;letter-spacing:.22em;text-transform:uppercase;font-weight:700;opacity:.72;margin:0 0 14px}.execsum .fdrelated{font-size:14.5px}.fdrelated{font-size:14.5px}</style>
 </head>
-<body><div class="topbar"><span class="sq"></span><a href="/">&#8592; carlosluis duchicela</a><span class="topbar-r"><a href="/resume/view.html" data-goatcounter-click="resume-view:case-header">resume</a><a href="mailto:carlosduchicela@gmail.com" data-goatcounter-click="email-click:case-header">email</a></span></div>
+<body><div class="topbar"><span class="sq"></span><a href="/">&#8592; carlosluis duchicela</a><span class="topbar-r"><a href="/resume/view.html" data-goatcounter-click="resume-view:chatgpt-header">resume</a><a href="mailto:carlosduchicela@gmail.com" data-goatcounter-click="email-click:chatgpt-header">email</a></span></div>
 <section class="execsum" aria-label="executive summary">
 <p class="fdeyebrow">ai growth · consumer ai — independent case analysis</p>
 <h2>executive summary</h2>
@@ -275,13 +275,16 @@
 
 <section class="closeblock">
 <p class="cb-name">carlosluis duchicela — head of product, new york</p>
-<p class="cb-links"><a class="cb-btn" href="/resume/view.html" data-goatcounter-click="resume-view:case-end">read the resume</a> <a class="cb-btn" href="mailto:carlosduchicela@gmail.com" data-goatcounter-click="email-click:case-end">email me</a></p>
+<p class="cb-links"><a class="cb-btn" href="/resume/view.html" data-goatcounter-click="resume-view:chatgpt-end">read the resume</a> <a class="cb-btn" href="mailto:carlosduchicela@gmail.com" data-goatcounter-click="email-click:chatgpt-end">email me</a></p>
 </section>
 <script data-goatcounter="https://carlosluisduchicela.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <script>
 document.addEventListener('click', function(e){
+  if(!window.goatcounter || !goatcounter.count) return;
+  var t = e.target.closest ? e.target.closest('[data-goatcounter-click]') : null;
+  if (t) { goatcounter.count({path: 'event:' + t.getAttribute('data-goatcounter-click'), event: true}); return; }
   var a = e.target.closest ? e.target.closest('a') : null;
-  if(!a || !window.goatcounter || !goatcounter.count) return;
+  if(!a) return;
   var href = a.getAttribute('href') || '';
   var label = '';
   if (href.indexOf('CarlosDuchicela_Resume.pdf') > -1) label = 'event:resume-download';
@@ -289,13 +292,6 @@ document.addEventListener('click', function(e){
   else if (href.indexOf('http') === 0) label = 'event:outbound:' + href.replace(/^https?:\/\//,'').split('/')[0];
   else if (href.indexOf('.html') > -1) label = 'event:page-open:' + href.split('/').pop();
   if (label) goatcounter.count({path: label, event: true});
-});
-</script>
-<script>
-document.addEventListener('click', function(e){
-  var a = e.target.closest ? e.target.closest('[data-goatcounter-click]') : null;
-  if(!a || !window.goatcounter || !goatcounter.count) return;
-  goatcounter.count({path: 'event:' + a.getAttribute('data-goatcounter-click'), event: true});
 });
 </script>
 </body>
