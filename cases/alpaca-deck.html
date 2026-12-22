@@ -3,6 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="canonical" href="https://carlosluisduchicela.github.io/cases/alpaca-deck.html">
+<meta name="description" content="alpaca case by carlosluis duchicela: how a payer evidence loop and verified submission answer an authorization delay that repeats across practices and payers.">
+<meta property="og:title" content="alpaca — payer learning, verified submission">
+<meta property="og:description" content="alpaca case by carlosluis duchicela: how a payer evidence loop and verified submission answer an authorization delay that repeats across practices and payers.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://carlosluisduchicela.github.io/cases/alpaca-deck.html">
+<meta property="og:image" content="https://carlosluisduchicela.github.io/cases/covers/alpaca.jpg">
+
 <title>alpaca — payer learning, verified submission</title>
 <style>
   :root{--paper:#f7f5ef;--ink:#101014;--muted:#6f6f6f;--line:#d8d4c8;--blue:#002fa7}
@@ -23,11 +31,38 @@
   .topbar{position:fixed;top:0;left:0;right:0;z-index:50;background:rgba(247,245,239,.95);border-bottom:1px solid #d8d4c8;padding:9px 18px;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:13px}.topbar a{color:#101014;text-decoration:none;font-weight:600}.topbar a:hover{color:#002fa7}.topbar .sq{display:inline-block;width:10px;height:10px;background:#002fa7;margin-right:10px}body{padding-top:38px}
   @media(max-width:720px){table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;font-size:14.5px}td,th{padding:7px 14px 7px 0}}
   @media print{html{scroll-snap-type:none}.slide{min-height:auto;page-break-after:always;padding:44px 26px}.topbar{display:none}body{padding-top:0}}
+
+  .topbar .topbar-r{float:right}
+  .topbar .topbar-r a{margin-left:16px}
+  .closeblock{max-width:880px;margin:0 auto;padding:44px 26px 64px;border-top:1px solid var(--line)}
+  .cb-name{font-size:19px;font-weight:700;margin:0 0 16px}
+  .cb-btn{display:inline-block;border:1px solid var(--blue);color:var(--blue);text-decoration:none;padding:10px 18px;margin:0 10px 8px 0;font-size:15px;font-weight:600}
+  .cb-btn:hover{background:var(--blue);color:var(--paper)}
+  .execsum{max-width:880px;margin:0 auto;padding:52px 26px 10px}
+  .execsum h2{font-size:13px;letter-spacing:.28em;text-transform:uppercase;color:var(--blue);margin:0 0 18px}
+  .execsum p{font-size:17.5px;margin:0 0 12px;max-width:62ch}
+  .execsum .lab{font-size:11.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--blue);font-weight:700;display:block;margin:18px 0 4px}
+  .execsum .sumlinks{margin-top:20px;font-size:16px}
+  @media(max-width:720px){.slide:first-of-type{justify-content:flex-start;padding-top:12vh;min-height:auto}}
 </style>
 </head>
-<body><div class="topbar"><span class="sq"></span><a href="https://carlosluisduchicela.github.io/#cases">&#8592; carlosluis duchicela — case work</a></div>
+<body><div class="topbar"><span class="sq"></span><a href="/">&#8592; carlosluis duchicela</a><span class="topbar-r"><a href="/resume/view.html" data-goatcounter-click="resume-view:case-header">resume</a><a href="mailto:carlosduchicela@gmail.com" data-goatcounter-click="email-click:case-header">email</a></span></div>
+<section class="execsum" aria-label="executive summary">
+<h2>executive summary</h2>
+<span class="lab">the problem</span>
+<p>payers only say what they require when a submission pends or denies. the team fixes that one case by hand, and the learning dies in the ticket. the next family waits on the same wall: a single pend or denial can delay care by 30 days or more, across 130+ practices and 100+ payers, with reauthorization roughly every six months. on the clinician side, the fix is a self-attested check-off across two tabs, so the payer becomes the checker of last resort, weeks later.</p>
+<span class="lab">the answer</span>
+<p>one system, two halves. a payer evidence loop turns every escalation into a checked record, and a rule publishes only when the evidence clears a bar. verified submission gives the clinician one workspace — plan, check, finalize, sign, submit, in enforced order — where a required fix clears only through a verified repair or a PA ruling.</p>
+<span class="lab">the evidence</span>
+<p>sources carry different weight: a written denial counts 1.0, a portal note 0.7, a phone report 0.5, and weight halves every 45 days. a rule needs support of at least 2.0, at least three independent cases across at least two practices, and counter-evidence under a third of support. the worked cigna candidate clears it: 2.04 points, three cases at three practices, a counter-ratio of 0.25.</p>
+<span class="lab">the trade-off</span>
+<p>rules turn on as warnings, never as blocks, and blocking waits until production evidence earns it. a warning-dismissal rate past 50% sends the rule back to the board. speed loses to proof, on purpose.</p>
+<span class="lab">how it gets measured</span>
+<p>the north star is days from assessment complete to treatment authorized. task one reads repeat escalations per 100 submitted requests. the check gate ships only with a matured first-pass approval lift of at least 5 points, a confidence interval that excludes zero, and guardrails intact: time to treatment, submission volume, dismissal rates.</p>
+<p class="sumlinks"><a href="#deck-start">read the full case &#8595;</a> &middot; <a href="alpaca-prototype.html">the prototype</a></p>
+</section>
 
-<section class="slide">
+<section class="slide" id="deck-start">
 <div class="k">alpaca health · head of product case</div>
 <h1>payer learning and submission verification are two sides of the same authorization delay</h1>
 <p>turn payer escalations into defensible rules — and make every cleared fix verifiable.</p>
@@ -240,6 +275,10 @@
 <p class="foot">carlosluis duchicela · the working prototype: <a href="alpaca-prototype.html">the prototype</a> · back to <a href="../index.html#cases">the site</a>.</p>
 </section>
 
+<section class="closeblock">
+<p class="cb-name">carlosluis duchicela — head of product, new york</p>
+<p class="cb-links"><a class="cb-btn" href="/resume/view.html" data-goatcounter-click="resume-view:case-end">read the resume</a> <a class="cb-btn" href="mailto:carlosduchicela@gmail.com" data-goatcounter-click="email-click:case-end">email me</a></p>
+</section>
 <script data-goatcounter="https://carlosluisduchicela.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <script>
 document.addEventListener('click', function(e){
@@ -252,6 +291,13 @@ document.addEventListener('click', function(e){
   else if (href.indexOf('http') === 0) label = 'event:outbound:' + href.replace(/^https?:\/\//,'').split('/')[0];
   else if (href.indexOf('.html') > -1) label = 'event:page-open:' + href.split('/').pop();
   if (label) goatcounter.count({path: label, event: true});
+});
+</script>
+<script>
+document.addEventListener('click', function(e){
+  var a = e.target.closest ? e.target.closest('[data-goatcounter-click]') : null;
+  if(!a || !window.goatcounter || !goatcounter.count) return;
+  goatcounter.count({path: 'event:' + a.getAttribute('data-goatcounter-click'), event: true});
 });
 </script>
 </body>

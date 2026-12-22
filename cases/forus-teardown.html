@@ -3,6 +3,14 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<link rel="canonical" href="https://carlosluisduchicela.github.io/cases/forus-teardown.html">
+<meta name="description" content="forus teardown by carlosluis duchicela: where provider onboarding leaks, traced through two live sign-ups made with the same identity.">
+<meta property="og:title" content="Forus Provider Onboarding — A Teardown & Some Questions">
+<meta property="og:description" content="forus teardown by carlosluis duchicela: where provider onboarding leaks, traced through two live sign-ups made with the same identity.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://carlosluisduchicela.github.io/cases/forus-teardown.html">
+<meta property="og:image" content="https://carlosluisduchicela.github.io/og.png">
+
 <meta name="color-scheme" content="light dark" />
 <link rel="icon" href="data:," />
 <title>Forus Provider Onboarding — A Teardown &amp; Some Questions</title>
@@ -114,9 +122,19 @@
     nav.toc{display:none}
     section{margin-top:34px}
   }
+
+  .sitehdr{display:flex;justify-content:space-between;align-items:center;padding:10px 18px;background:#fff;border-bottom:1px solid #e5e0d6;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;font-size:13px}
+  .sitehdr a{color:#1c1a17;text-decoration:none;font-weight:600}
+  .sitehdr a:hover{color:#5b3df0}
+  .sitehdr .hdr-r a{margin-left:16px}
+  .closeblock{max-width:880px;margin:0 auto;padding:44px 26px 64px;border-top:1px solid #e5e0d6;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}
+  .cb-name{font-size:19px;font-weight:700;margin:0 0 16px;color:#1c1a17}
+  .cb-btn{display:inline-block;border:1px solid #5b3df0;color:#5b3df0;text-decoration:none;padding:10px 18px;margin:0 10px 8px 0;font-size:15px;font-weight:600;border-radius:10px}
 </style>
 </head>
 <body>
+<header class="sitehdr"><a href="/">&#8592; carlosluis duchicela</a><span class="hdr-r"><a href="/resume/view.html" data-goatcounter-click="resume-view:case-header">resume</a><a href="mailto:carlosduchicela@gmail.com" data-goatcounter-click="email-click:case-header">email</a></span></header>
+
 
 <div class="meta-bar">
   <div class="for">Prepared for <strong>the Forus team</strong></div>
@@ -343,6 +361,10 @@
 </footer>
 
 </div>
+<section class="closeblock">
+<p class="cb-name">carlosluis duchicela — head of product, new york</p>
+<p class="cb-links"><a class="cb-btn" href="/resume/view.html" data-goatcounter-click="resume-view:case-end">read the resume</a> <a class="cb-btn" href="mailto:carlosduchicela@gmail.com" data-goatcounter-click="email-click:case-end">email me</a></p>
+</section>
 <script data-goatcounter="https://carlosluisduchicela.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <script>
 document.addEventListener('click', function(e){
@@ -355,6 +377,13 @@ document.addEventListener('click', function(e){
   else if (href.indexOf('http') === 0) label = 'event:outbound:' + href.replace(/^https?:\/\//,'').split('/')[0];
   else if (href.indexOf('.html') > -1) label = 'event:page-open:' + href.split('/').pop();
   if (label) goatcounter.count({path: label, event: true});
+});
+</script>
+<script>
+document.addEventListener('click', function(e){
+  var a = e.target.closest ? e.target.closest('[data-goatcounter-click]') : null;
+  if(!a || !window.goatcounter || !goatcounter.count) return;
+  goatcounter.count({path: 'event:' + a.getAttribute('data-goatcounter-click'), event: true});
 });
 </script>
 </body>

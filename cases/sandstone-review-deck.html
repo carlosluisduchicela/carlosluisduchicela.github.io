@@ -4,6 +4,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="canonical" href="https://carlosluisduchicela.github.io/cases/sandstone-review-deck.html">
+<meta name="description" content="sandstone case by carlosluis duchicela: why ai reply drafts should split by job, so acceptance stops rewarding the hiding of the hardest legal work.">
+<meta property="og:title" content="AI Reply Drafts — what the drafts become next · Sandstone case review">
+<meta property="og:description" content="sandstone case by carlosluis duchicela: why ai reply drafts should split by job, so acceptance stops rewarding the hiding of the hardest legal work.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://carlosluisduchicela.github.io/cases/sandstone-review-deck.html">
+<meta property="og:image" content="https://carlosluisduchicela.github.io/cases/covers/sandstone.jpg">
+
 <title>AI Reply Drafts — what the drafts become next · Sandstone case review</title>
 <style>
   :root {
@@ -57,16 +65,46 @@
     .slide { position: static; display: flex !important; height: 100vh; page-break-after: always; }
     .nav { display: none; }
   }
+
+  .sitehdr{display:flex;justify-content:space-between;align-items:center;padding:10px 18px;background:#fff;border-bottom:1px solid var(--line);font-family:Helvetica,Arial,sans-serif;font-size:13px}
+  .sitehdr a{color:var(--ink);text-decoration:none;font-weight:600}
+  .sitehdr a:hover{color:var(--accent)}
+  .sitehdr .hdr-r a{margin-left:16px}
+  .execsum{max-width:880px;margin:0 auto;padding:28px 26px 8px;font-family:Georgia,"Liberation Serif",serif}
+  .execsum summary{font-family:Helvetica,Arial,sans-serif;font-size:13px;letter-spacing:2.2px;text-transform:uppercase;color:var(--accent);cursor:pointer;margin-bottom:8px}
+  .execsum p{font-size:17px;line-height:1.55;margin:0 0 12px;max-width:62ch}
+  .execsum .lab{font-family:Helvetica,Arial,sans-serif;font-size:11.5px;letter-spacing:2px;text-transform:uppercase;color:var(--accent);font-weight:700;display:block;margin:16px 0 4px}
+  .closeblock{max-width:880px;margin:0 auto;padding:44px 26px 90px}
+  .cb-name{font-size:19px;font-weight:bold;margin:0 0 16px}
+  .cb-btn{display:inline-block;border:1px solid var(--accent);color:var(--accent);text-decoration:none;padding:10px 18px;margin:0 10px 8px 0;font-family:Helvetica,Arial,sans-serif;font-size:15px;font-weight:600;border-radius:999px;background:#fff}
+  .nextteaser{font-family:Helvetica,Arial,sans-serif;font-size:13px;color:var(--muted);margin-top:22px}
+  @media(max-width:720px){.slide{padding-top:12vh}}
 </style>
 </head>
 <body>
+<header class="sitehdr"><a href="/">&#8592; carlosluis duchicela</a><span class="hdr-r"><a href="/resume/view.html" data-goatcounter-click="resume-view:case-header">resume</a><a href="mailto:carlosduchicela@gmail.com" data-goatcounter-click="email-click:case-header">email</a></span></header>
+<details class="execsum">
+<summary>executive summary</summary>
+<span class="lab">the problem</span>
+<p>ai reply drafts get judged on acceptance, and acceptance rewards hiding the hardest legal work. suppress contract-review drafts and acceptance rises from 31.81% to 41.93% — a ten-point "improvement" with no change in any legal outcome. one drafting behavior is being asked to serve four different jobs, and it serves the hardest one worst.</p>
+<span class="lab">the answer</span>
+<p>split drafting by job. preserve grounded answers for policy and FAQ work, 46% of drafts. generate next-action replies for standard paper, 21%. give contract review, 26%, decision-aware help and an empty, nonblocking composer. clarify or reclassify the remaining 7%, with no proactive substantive answer.</p>
+<span class="lab">the evidence</span>
+<p>policy drafts are sent as-is or lightly edited 61% of the time with knowledge banks configured, against 14% without: the lever is verified knowledge coverage. contract review runs the other way: 85% of its drafts are removed and 3% are sent. one account's team removes 88% of its contract drafts, about 803 a month, ten to twenty team-hours of deletion work.</p>
+<span class="lab">the trade-off</span>
+<p>no unrestricted substantive contract-review auto-send, no silent learning from sent replies, no per-account forks. auto-send earns its place only at 99% or better audited material correctness with zero critical failures. if a customer demands the gates be waived, the recommendation is to hold the floor and take the renewal risk.</p>
+<span class="lab">how it gets measured</span>
+<p>net legal-team active minutes per incoming issue govern, with appropriate next action within the workflow's SLA as co-primary, adjudicated against the customer's legal owner's rubric. acceptance becomes a diagnostic, never a headline. richer assistance graduates only on a cut of at least 15% in net active minutes with no regression in the co-primary. guardrails read at four weeks, starting with boundary integrity: zero unauthorized disclosures.</p>
+<p class="sumlinks"><a href="#deck">read the full case &#8595;</a> &middot; <a href="sandstone-prototype.html">the prototype</a></p>
+</details>
 <div class="deck" id="deck">
 
 <section class="slide active">
   <div class="kicker">Sandstone · PM case study · AI Reply Drafts</div>
   <h1>Stop treating reply drafting as one universal job.</h1>
   <p class="lede">Preserve grounded answers. Generate next-action communication for repeatable workflows. Provide decision-aware assistance for complex reviews.</p>
-  <div class="foot"><span>Carlos Duchicela · case review</span><span>1</span></div>
+  <p class="nextteaser">next: three numbers carry the case</p>
+  <div class="foot"><span>Carlos Duchicela · case review</span><span>1 / 11</span></div>
 </section>
 
 <section class="slide">
@@ -185,6 +223,10 @@
 </section>
 
 </div>
+<section class="closeblock">
+<p class="cb-name">carlosluis duchicela — head of product, new york</p>
+<p class="cb-links"><a class="cb-btn" href="/resume/view.html" data-goatcounter-click="resume-view:case-end">read the resume</a> <a class="cb-btn" href="mailto:carlosduchicela@gmail.com" data-goatcounter-click="email-click:case-end">email me</a></p>
+</section>
 <div class="nav">
   <button type="button" id="prevBtn">← Prev</button>
   <button type="button" id="nextBtn">Next →</button>
