@@ -544,7 +544,7 @@
         <div id="knowPane" hidden>
           <div class="card">
             <label class="flabel" for="npiDirect">Provider NPI number</label>
-            <input class="field" id="npiDirect" type="text" inputmode="numeric" maxlength="10" placeholder="10-digit NPI, e.g. 1841297356" />
+            <input class="field" id="npiDirect" type="text" inputmode="numeric" maxlength="10" placeholder="10-digit NPI, e.g. 1234567891" />
             <p class="fhint" id="npiDirectHint">An NPI is the 10-digit ID Medicare gives every provider and practice. We check the format and the registry match. A number that only looks right is not enough.</p>
           </div>
         </div>
@@ -578,7 +578,7 @@
         </div>
         <div class="step-row done">
           <div class="sic">✓</div>
-          <div style="flex:1"><div class="st">Add your first provider <span class="pill pill-done">Done</span></div><div class="sd">Riverbend Dermatology Associates, LLC. Fetched from NPPES. NPI 1841297356.</div></div>
+          <div style="flex:1"><div class="st">Add your first provider <span class="pill pill-done">Done</span></div><div class="sd">Riverbend Dermatology Associates, LLC. Fetched from NPPES. NPI 1234567891.</div></div>
         </div>
         <div class="step-row done">
           <div class="sic">✓</div>
@@ -632,7 +632,7 @@
         <div class="card">
           <div class="vcheck">
             <div class="vic done">✓</div>
-            <div style="flex:1"><div class="vt">NPI &amp; taxonomy match <span class="pill pill-done">Done · 11:41 AM</span></div><div class="vd">Organization NPI 1841297356 matched Riverbend Dermatology Associates, LLC in NPPES. Taxonomy 207N00000X (Dermatology) confirmed. Same record you selected at setup.</div></div>
+            <div style="flex:1"><div class="vt">NPI &amp; taxonomy match <span class="pill pill-done">Done · 11:41 AM</span></div><div class="vd">Organization NPI 1234567891 matched Riverbend Dermatology Associates, LLC in NPPES. Taxonomy 207N00000X (Dermatology) confirmed. Same record you selected at setup.</div></div>
           </div>
           <div class="vcheck">
             <div class="vic done">✓</div>
@@ -690,7 +690,7 @@
             <div class="frow">
               <label class="flabel" for="refPractice">Practice you’re referring</label>
               <input class="field" id="refPractice" type="text" value="Hudson Dermatology Group" />
-              <p class="fhint">Matched to <b style="color:var(--f-ink)">Hudson Dermatology Group, PC</b> in NPPES. NPI 1578562094, Poughkeepsie, NY. <span class="fetched">Fetched from NPPES</span></p>
+              <p class="fhint">Matched to <b style="color:var(--f-ink)">Hudson Dermatology Group, PC</b> in NPPES. NPI 1234567893, Poughkeepsie, NY. <span class="fetched">Fetched from NPPES</span></p>
             </div>
             <div class="frow">
               <label class="flabel" for="refSpec">Their specialty</label>
@@ -1099,9 +1099,9 @@
 
   /* ---- Screen 4: NPI lookup ---- */
   var NPPES = [
-    { name:"Riverbend Dermatology Associates, LLC", npi:"1841297356", type:"Type 2 · Organization", addr:"214 W 86th St, Suite 3B, New York, NY 10024", tax:"Dermatology · 207N00000X", spec:"Dermatology (207N00000X)" },
-    { name:"Maya Chen, MD — Riverbend Dermatology", npi:"1922064417", type:"Type 1 · Individual", addr:"214 W 86th St, Suite 3B, New York, NY 10024", tax:"Dermatology · 207N00000X", spec:"Dermatology (207N00000X)" },
-    { name:"Riverside Dermatology Group, PC", npi:"1659371208", type:"Type 2 · Organization", addr:"1180 Riverside Dr, New York, NY 10032", tax:"Dermatology · 207N00000X", spec:"Dermatology (207N00000X)" }
+    { name:"Riverbend Dermatology Associates, LLC", npi:"1234567891", type:"Type 2 · Organization", addr:"214 W 86th St, Suite 3B, New York, NY 10024", tax:"Dermatology · 207N00000X", spec:"Dermatology (207N00000X)" },
+    { name:"Maya Chen, MD — Riverbend Dermatology", npi:"1234567892", type:"Type 1 · Individual", addr:"214 W 86th St, Suite 3B, New York, NY 10024", tax:"Dermatology · 207N00000X", spec:"Dermatology (207N00000X)" },
+    { name:"Riverside Dermatology Group, PC", npi:"1234567890", type:"Type 2 · Organization", addr:"1180 Riverside Dr, New York, NY 10032", tax:"Dermatology · 207N00000X", spec:"Dermatology (207N00000X)" }
   ];
   var resultsBox = document.getElementById("nppesResults");
   var selectedNppes = null;
