@@ -30,7 +30,7 @@
   .quote p{font-size:21px;max-width:52ch;margin:0}
   .foot{font-size:13px;color:var(--muted);margin-top:22px}
   a{color:var(--blue)}
-  .topbar{position:fixed;top:0;left:0;right:0;z-index:50;background:rgba(247,245,239,.95);border-bottom:1px solid #d8d4c8;padding:9px 18px;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:13px}.topbar a{color:#101014;text-decoration:none;font-weight:600}.topbar a:hover{color:#002fa7}.topbar .sq{display:inline-block;width:10px;height:10px;background:#002fa7;margin-right:10px}body{padding-top:38px}
+  .topbar{position:fixed;top:0;left:0;right:0;z-index:50;background:#f7f5ef;border-bottom:1px solid #d8d4c8;padding:9px 18px;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:13px}.topbar a{color:#101014;text-decoration:none;font-weight:600}.topbar a:hover{color:#002fa7}.topbar .sq{display:inline-block;width:10px;height:10px;background:#002fa7;margin-right:10px}body{padding-top:38px}
   @media(max-width:720px){table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;font-size:14.5px}td,th{padding:7px 14px 7px 0}}
   @media print{html{scroll-snap-type:none}.slide{min-height:auto;page-break-after:always;padding:44px 26px}.topbar{display:none}body{padding-top:0}}
 
@@ -45,22 +45,20 @@
   .execsum p{font-size:17.5px;margin:0 0 12px;max-width:62ch}
   .execsum .lab{font-size:11.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--blue);font-weight:700;display:block;margin:18px 0 4px}
   .execsum .sumlinks{margin-top:20px;font-size:16px}
-  @media(max-width:720px){.slide:first-of-type{justify-content:flex-start;padding-top:12vh;min-height:auto}}
+  #deck-start{justify-content:flex-start;padding-top:12vh;min-height:auto}
+  @media (prefers-reduced-motion: reduce){html{scroll-snap-type:none}*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body><div class="topbar"><span class="sq"></span><a href="/">&#8592; carlosluis duchicela</a><span class="topbar-r"><a href="/resume/view.html" data-goatcounter-click="resume-view:case-header">resume</a><a href="mailto:carlosduchicela@gmail.com" data-goatcounter-click="email-click:case-header">email</a></span></div>
 <section class="execsum" aria-label="executive summary">
 <h2>executive summary</h2>
 <span class="lab">the problem</span>
-<p>about 30% of signups make a first deposit, while 99.9% of initiated deposits complete and settlement on major chains takes under ten seconds. the loss sits before the deposit starts, at the decision to fund. two money rules surface at the worst moment: every deposit must be wagered once before withdrawal, unless it returns to the same wallet and network, and ID, a selfie, and proof of funds can be demanded before a payout. players meet both at the exit, mid trust test, where they read as a trap.</p>
+<p>about 30% of signups make a first deposit, while 99.9% of initiated deposits complete, so the loss sits before the deposit starts, at the decision to fund. two money rules surface at the worst moment — every deposit must be wagered once before withdrawal, and ID, a selfie, and proof of funds can be demanded before a payout.</p>
 <span class="lab">the answer</span>
-<p>put the money rules in plain language at the decision point, with a worked example: deposit $100, wager $100 once, and the full balance can be withdrawn. build one entitlement view of everything a player has already earned, in dollars, each part labeled with its own restrictions, with claim-all where the rules allow it and a weekly recap of what was earned back.</p>
+<p>put the money rules in plain language at the decision point, with a worked example: deposit $100, wager $100 once, and the full balance can be withdrawn. build one entitlement view of everything a player has already earned, in dollars, each part labeled with its own restrictions.</p>
 <span class="lab">the evidence</span>
-<p>the day-0 choice asks for a decision before comprehension: $3,000 of bets to clear a $100 bonus, under a headline of 100% up to $1,000 at 15x wagering. rewards are a system nobody can read: seven rebate programs, rakeback behind a manual claim every 15 minutes, rank thresholds published nowhere. a cohort given roughly 20% more effective loss-back, about $1 a player, wagered no more than the next class.</p>
-<span class="lab">the trade-off</span>
-<p>no new promotions until the evidence says money is the problem. no deposit match, no deposit deadlines, no loss-based targeting. disclosure, not persuasion: players see what they have earned and the public terms; how personalized eligibility is decided stays protected.</p>
-<span class="lab">how it gets measured</span>
-<p>the end-to-end outcome is regular non-VIP players per eligible signup cohort. diagnostics sit under it: fixed-window signup to first deposit, funded players active on three or more distinct days within 28 days of first deposit, and contribution read as GGR less promotional, reward, provider, payment, fraud, and variable support costs. reads run on randomized holdouts, every assigned account in the denominator. scale only if customer improvement and contribution both hold.</p>
+<p>the day-0 choice asks for a decision before comprehension: $3,000 of bets to clear a $100 bonus, under a headline of 100% up to $1,000 at 15x wagering.</p>
+<p><strong>scale only if customer improvement and contribution both hold, on randomized holdouts.</strong></p>
 <p class="sumlinks"><a href="#deck-start">read the full case &#8595;</a> &middot; <a href="dicey-prototype.html">the prototype</a></p>
 </section>
 

@@ -28,7 +28,7 @@
   table{border-collapse:collapse;font-size:16.5px;margin-top:8px} td,th{border-bottom:1px solid var(--line);padding:8px 22px 8px 0;text-align:left;vertical-align:top}
   .foot{font-size:13px;color:var(--muted);margin-top:22px}
   a{color:var(--blue)}
-  .topbar{position:fixed;top:0;left:0;right:0;z-index:50;background:rgba(247,245,239,.95);border-bottom:1px solid #d8d4c8;padding:9px 18px;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:13px}.topbar a{color:#101014;text-decoration:none;font-weight:600}.topbar a:hover{color:#002fa7}.topbar .sq{display:inline-block;width:10px;height:10px;background:#002fa7;margin-right:10px}body{padding-top:38px}
+  .topbar{position:fixed;top:0;left:0;right:0;z-index:50;background:#f7f5ef;border-bottom:1px solid #d8d4c8;padding:9px 18px;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:13px}.topbar a{color:#101014;text-decoration:none;font-weight:600}.topbar a:hover{color:#002fa7}.topbar .sq{display:inline-block;width:10px;height:10px;background:#002fa7;margin-right:10px}body{padding-top:38px}
   @media(max-width:720px){table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;font-size:14.5px}td,th{padding:7px 14px 7px 0}}
   @media print{html{scroll-snap-type:none}.slide{min-height:auto;page-break-after:always;padding:44px 26px}.topbar{display:none}body{padding-top:0}}
 
@@ -43,7 +43,8 @@
   .execsum p{font-size:17.5px;margin:0 0 12px;max-width:62ch}
   .execsum .lab{font-size:11.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--blue);font-weight:700;display:block;margin:18px 0 4px}
   .execsum .sumlinks{margin-top:20px;font-size:16px}
-  @media(max-width:720px){.slide:first-of-type{justify-content:flex-start;padding-top:12vh;min-height:auto}}
+  #deck-start{justify-content:flex-start;padding-top:12vh;min-height:auto}
+  @media (prefers-reduced-motion: reduce){html{scroll-snap-type:none}*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body><div class="topbar"><span class="sq"></span><a href="/">&#8592; carlosluis duchicela</a><span class="topbar-r"><a href="/resume/view.html" data-goatcounter-click="resume-view:case-header">resume</a><a href="mailto:carlosduchicela@gmail.com" data-goatcounter-click="email-click:case-header">email</a></span></div>
@@ -52,13 +53,10 @@
 <span class="lab">the problem</span>
 <p>a product at chatgpt's scale can drown in metrics that feel like the business and measure something else. teams need one set of numbers that ties daily product work to retention, revenue, and cost, and a short list of growth bets that follow from those numbers instead of competing with them.</p>
 <span class="lab">the answer</span>
-<p>three KPI pillars: engagement, monetization, and operations, each with targets and benchmarks. three guiding stars sit above them: the 7-day retention rate for core users, the paid subscriber LTV-to-CAC ratio, and monthly prompts per user as the engagement north star. on growth, fund two initiatives in parallel: localized models for emerging markets, and an ad-supported tier for free users.</p>
+<p>three KPI pillars: engagement, monetization, and operations, each with targets and benchmarks, under three guiding stars — the 7-day retention rate for core users, the paid subscriber LTV-to-CAC ratio, and monthly prompts per user. on growth, fund two initiatives in parallel: localized models for emerging markets, and an ad-supported tier for free users.</p>
 <span class="lab">the evidence</span>
-<p>the pillars carry explicit impact links: a 5-point gain in satisfaction maps to 10% better retention, a 5-point retention gain to $50M in annual ARR, and moving LTV-to-CAC from 2.5x to 4x unlocks larger budgets. targets are concrete: task completion at 80% or better, annual subscription retention at 85% or better, CAC at or under twice ARPU. the two bets sum to $160M in ARR over the plan: $100M from localized models reaching 200M users at about $0.50 of monthly ARPU, and $60M from ads across 50M free users at 20% ad engagement.</p>
-<span class="lab">the trade-off</span>
-<p>the strategy chooses growth over cost optimization, and runs both bets in parallel despite the combined R&amp;D load, because sequencing risks momentum in the market. ads carry a real cost: user dissatisfaction. the plan answers with non-intrusive formats, a pilot on 10% of free users, and a cap of 5% added latency on free-tier queries.</p>
-<span class="lab">how it gets measured</span>
-<p>the guiding stars govern: retention for habit, LTV-to-CAC for profitable growth, prompts per user for reliance. under them, each pillar tracks its KPIs against the stated targets, including DAU growth by tier, multi-session usage at 30% or more of DAUs, feature-level NPS at 40 or better, and cost per query against the $0.002 to $0.03 range.</p>
+<p>the pillars carry explicit impact links: a 5-point gain in satisfaction maps to 10% better retention, and a 5-point retention gain to $50M in annual ARR.</p>
+<p><strong>the two bets sum to $160M in ARR: $100M from localized models and $60M from ads.</strong></p>
 <p class="sumlinks"><a href="#deck-start">read the full case &#8595;</a></p>
 </section>
 

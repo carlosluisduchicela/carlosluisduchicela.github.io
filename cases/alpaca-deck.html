@@ -28,7 +28,7 @@
   table{border-collapse:collapse;font-size:16.5px;margin-top:8px} td,th{border-bottom:1px solid var(--line);padding:8px 22px 8px 0;text-align:left;vertical-align:top}
   .foot{font-size:13px;color:var(--muted);margin-top:22px}
   a{color:var(--blue)}
-  .topbar{position:fixed;top:0;left:0;right:0;z-index:50;background:rgba(247,245,239,.95);border-bottom:1px solid #d8d4c8;padding:9px 18px;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:13px}.topbar a{color:#101014;text-decoration:none;font-weight:600}.topbar a:hover{color:#002fa7}.topbar .sq{display:inline-block;width:10px;height:10px;background:#002fa7;margin-right:10px}body{padding-top:38px}
+  .topbar{position:fixed;top:0;left:0;right:0;z-index:50;background:#f7f5ef;border-bottom:1px solid #d8d4c8;padding:9px 18px;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:13px}.topbar a{color:#101014;text-decoration:none;font-weight:600}.topbar a:hover{color:#002fa7}.topbar .sq{display:inline-block;width:10px;height:10px;background:#002fa7;margin-right:10px}body{padding-top:38px}
   @media(max-width:720px){table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;font-size:14.5px}td,th{padding:7px 14px 7px 0}}
   @media print{html{scroll-snap-type:none}.slide{min-height:auto;page-break-after:always;padding:44px 26px}.topbar{display:none}body{padding-top:0}}
 
@@ -43,22 +43,20 @@
   .execsum p{font-size:17.5px;margin:0 0 12px;max-width:62ch}
   .execsum .lab{font-size:11.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--blue);font-weight:700;display:block;margin:18px 0 4px}
   .execsum .sumlinks{margin-top:20px;font-size:16px}
-  @media(max-width:720px){.slide:first-of-type{justify-content:flex-start;padding-top:12vh;min-height:auto}}
+  #deck-start{justify-content:flex-start;padding-top:12vh;min-height:auto}
+  @media (prefers-reduced-motion: reduce){html{scroll-snap-type:none}*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body><div class="topbar"><span class="sq"></span><a href="/">&#8592; carlosluis duchicela</a><span class="topbar-r"><a href="/resume/view.html" data-goatcounter-click="resume-view:case-header">resume</a><a href="mailto:carlosduchicela@gmail.com" data-goatcounter-click="email-click:case-header">email</a></span></div>
 <section class="execsum" aria-label="executive summary">
 <h2>executive summary</h2>
 <span class="lab">the problem</span>
-<p>payers only say what they require when a submission pends or denies. the team fixes that one case by hand, and the learning dies in the ticket. the next family waits on the same wall: a single pend or denial can delay care by 30 days or more, across 130+ practices and 100+ payers, with reauthorization roughly every six months. on the clinician side, the fix is a self-attested check-off across two tabs, so the payer becomes the checker of last resort, weeks later.</p>
+<p>payers only say what they require when a submission pends or denies. the team fixes that one case by hand, and the learning dies in the ticket: a single pend or denial can delay care by 30 days or more, across 130+ practices and 100+ payers, while the clinician's fix is a self-attested check-off across two tabs.</p>
 <span class="lab">the answer</span>
 <p>one system, two halves. a payer evidence loop turns every escalation into a checked record, and a rule publishes only when the evidence clears a bar. verified submission gives the clinician one workspace — plan, check, finalize, sign, submit, in enforced order — where a required fix clears only through a verified repair or a PA ruling.</p>
 <span class="lab">the evidence</span>
-<p>sources carry different weight: a written denial counts 1.0, a portal note 0.7, a phone report 0.5, and weight halves every 45 days. a rule needs support of at least 2.0, at least three independent cases across at least two practices, and counter-evidence under a third of support. the worked cigna candidate clears it: 2.04 points, three cases at three practices, a counter-ratio of 0.25.</p>
-<span class="lab">the trade-off</span>
-<p>rules turn on as warnings, never as blocks, and blocking waits until production evidence earns it. a warning-dismissal rate past 50% sends the rule back to the board. speed loses to proof, on purpose.</p>
-<span class="lab">how it gets measured</span>
-<p>the north star is days from assessment complete to treatment authorized. task one reads repeat escalations per 100 submitted requests. the check gate ships only with a matured first-pass approval lift of at least 5 points, a confidence interval that excludes zero, and guardrails intact: time to treatment, submission volume, dismissal rates.</p>
+<p>the worked cigna candidate clears the bar: 2.04 points, three cases at three practices, a counter-ratio of 0.25.</p>
+<p><strong>the check gate ships only with a matured first-pass approval lift of at least 5 points and guardrails intact.</strong></p>
 <p class="sumlinks"><a href="#deck-start">read the full case &#8595;</a> &middot; <a href="alpaca-prototype.html">the prototype</a></p>
 </section>
 

@@ -28,7 +28,7 @@
   table{border-collapse:collapse;font-size:16.5px;margin-top:8px} td,th{border-bottom:1px solid var(--line);padding:8px 22px 8px 0;text-align:left;vertical-align:top}
   .foot{font-size:13px;color:var(--muted);margin-top:22px}
   a{color:var(--blue)}
-  .topbar{position:fixed;top:0;left:0;right:0;z-index:50;background:rgba(247,245,239,.95);border-bottom:1px solid #d8d4c8;padding:9px 18px;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:13px}.topbar a{color:#101014;text-decoration:none;font-weight:600}.topbar a:hover{color:#002fa7}.topbar .sq{display:inline-block;width:10px;height:10px;background:#002fa7;margin-right:10px}body{padding-top:38px}
+  .topbar{position:fixed;top:0;left:0;right:0;z-index:50;background:#f7f5ef;border-bottom:1px solid #d8d4c8;padding:9px 18px;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:13px}.topbar a{color:#101014;text-decoration:none;font-weight:600}.topbar a:hover{color:#002fa7}.topbar .sq{display:inline-block;width:10px;height:10px;background:#002fa7;margin-right:10px}body{padding-top:38px}
   @media(max-width:720px){table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;font-size:14.5px}td,th{padding:7px 14px 7px 0}}
   @media print{html{scroll-snap-type:none}.slide{min-height:auto;page-break-after:always;padding:44px 26px}.topbar{display:none}body{padding-top:0}}
 
@@ -43,22 +43,20 @@
   .execsum p{font-size:17.5px;margin:0 0 12px;max-width:62ch}
   .execsum .lab{font-size:11.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--blue);font-weight:700;display:block;margin:18px 0 4px}
   .execsum .sumlinks{margin-top:20px;font-size:16px}
-  @media(max-width:720px){.slide:first-of-type{justify-content:flex-start;padding-top:12vh;min-height:auto}}
+  #deck-start{justify-content:flex-start;padding-top:12vh;min-height:auto}
+  @media (prefers-reduced-motion: reduce){html{scroll-snap-type:none}*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body><div class="topbar"><span class="sq"></span><a href="/">&#8592; carlosluis duchicela</a><span class="topbar-r"><a href="/resume/view.html" data-goatcounter-click="resume-view:case-header">resume</a><a href="mailto:carlosduchicela@gmail.com" data-goatcounter-click="email-click:case-header">email</a></span></div>
 <section class="execsum" aria-label="executive summary">
 <h2>executive summary</h2>
 <span class="lab">the problem</span>
-<p>contractors sign up and most never finish a first job. of 100 smb contractor signups in a 12-month window, 32 upload a first job, 28 get a result, and 5 pay. the largest drop sits before the first upload. the funnel cannot say how many of the 68 non-uploaders even had a live job, so a redesign built on it alone would guess.</p>
+<p>contractors sign up and most never finish a first job: of 100 smb contractor signups in a 12-month window, 32 upload a first job, 28 get a result, and 5 pay. the largest drop sits before the first upload, and the funnel cannot say how many of the 68 non-uploaders even had a live job.</p>
 <span class="lab">the answer</span>
-<p>stop onboarding contractors to product categories. onboard them to finishing one job. test a sample-first route — a clearly fictional finished roof job that shows measurements, quantities, estimate, and proposal — against camera-first and today's entry. the contractor's real job becomes the shell the scan completes. an agent drafts the estimate from the contractor's own prices only, and nothing sends without his tap.</p>
+<p>stop onboarding contractors to product categories. onboard them to finishing one job: test a sample-first route — a clearly fictional finished roof job that shows measurements, quantities, estimate, and proposal — against camera-first and today's entry, and let an agent draft the estimate from the contractor's own prices only.</p>
 <span class="lab">the evidence</span>
-<p>uploaders mostly succeed once they start: 87.5% of them get a result, and payers are 17.9% of result recipients. exterior photo-scan revenue grew 41% year over year in Q3 2026, which shows demand among current users, not what new signups need. the concept test runs six to eight contractors per arm and checks comprehension and a workable start, not lift.</p>
-<span class="lab">the trade-off</span>
-<p>the sample adds a step for a contractor who already has a lead, so it is bypassable in one tap. a contractor with no job gets a way back when work arrives, not a fake activation. diagnosis comes before build: who has a job, and what did result recipients do next.</p>
-<span class="lab">how it gets measured</span>
-<p>the primary read is FMO-30: within 30 days, a real-property result and a reviewed, intent-aligned, measurement-backed scope or estimate, counted intention-to-treat across every randomized signup. a sample view or an unreviewed draft does not count. guardrails carry zero tolerance for unsupported prices and unauthorized sharing, and track capture failure, support minutes, and processing cost per activated organization.</p>
+<p>uploaders mostly succeed once they start: 87.5% of them get a result, and payers are 17.9% of result recipients.</p>
+<p><strong>the primary read is FMO-30: within 30 days, a real-property result and a reviewed, intent-aligned, measurement-backed scope or estimate.</strong></p>
 <p class="sumlinks"><a href="#deck-start">read the full case &#8595;</a> &middot; <a href="hover-prototype.html">the prototype</a></p>
 </section>
 
