@@ -29,9 +29,13 @@
   .step{flex:1;min-width:150px;border-top:3px solid var(--blue);padding-top:12px}
   .step .w{font-size:25px;font-weight:800;letter-spacing:-.02em}
   .step .d{font-size:14.5px;color:var(--muted);max-width:24ch;margin-top:2px}
+  table{border-collapse:collapse;font-size:16.5px;margin-top:8px} td,th{border-bottom:1px solid var(--line);padding:8px 22px 8px 0;text-align:left;vertical-align:top}
   .foot{font-size:13px;color:var(--muted);margin-top:22px}
   a{color:var(--blue)}
-.topbar{position:fixed;top:0;left:0;right:0;z-index:50;background:#f7f5ef;border-bottom:1px solid #d8d4c8;padding:9px 18px;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:13px}.topbar a{color:#101014;text-decoration:none;font-weight:600}.topbar a:hover{color:#002fa7}.topbar .sq{display:inline-block;width:10px;height:10px;background:#002fa7;margin-right:10px}body{padding-top:38px}
+  .topbar{position:fixed;top:0;left:0;right:0;z-index:50;background:#f7f5ef;border-bottom:1px solid #d8d4c8;padding:9px 18px;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:13px}.topbar a{color:#101014;text-decoration:none;font-weight:600}.topbar a:hover{color:#002fa7}.topbar .sq{display:inline-block;width:10px;height:10px;background:#002fa7;margin-right:10px}body{padding-top:38px}
+  @media(max-width:720px){table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;font-size:14.5px}td,th{padding:7px 14px 7px 0}}
+  @media print{html{scroll-snap-type:none}.slide{min-height:auto;page-break-after:always;padding:44px 26px}.topbar{display:none}body{padding-top:0}}
+
   .topbar .topbar-r{float:right}
   .topbar .topbar-r a{margin-left:16px}
   .closeblock{max-width:880px;margin:0 auto;padding:44px 26px 64px;border-top:1px solid var(--line)}
@@ -43,18 +47,29 @@
   .execsum p{font-size:17.5px;margin:0 0 12px;max-width:62ch}
   .execsum .lab{font-size:11.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--blue);font-weight:700;display:block;margin:18px 0 4px}
   .execsum .sumlinks{margin-top:20px;font-size:16px}
-  @media(max-width:720px){.slide:first-of-type{justify-content:flex-start;padding-top:12vh;min-height:auto}}
+  #deck-start{justify-content:flex-start;padding-top:12vh;min-height:auto}
   @media (prefers-reduced-motion: reduce){html{scroll-snap-type:none}*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 .fdeyebrow{font-size:11.5px;letter-spacing:.22em;text-transform:uppercase;font-weight:700;opacity:.72;margin:0 0 14px}.execsum .fdrelated{font-size:14.5px}.fdrelated{font-size:14.5px}</style>
 </head>
 <body><div class="topbar"><span class="sq"></span><a href="/">&#8592; carlosluis duchicela</a><span class="topbar-r"><a href="/resume/view.html" data-goatcounter-click="resume-view:case-header">resume</a><a href="mailto:carlosduchicela@gmail.com" data-goatcounter-click="email-click:case-header">email</a></span></div>
-<section class="slide">
+<section class="execsum" aria-label="executive summary">
 <p class="fdeyebrow">core product · hr tech — independent case analysis</p>
+<h2>executive summary</h2>
+<span class="lab">the problem</span>
+<p>the dashboard today surfaces strong signals — participation, program adoption, and cost — and provides visibility. but a snapshot without interpretation: when an admin sees “average”, what is the intended next step? the programs sit as inventory, not levers, and cost surfaces exposure without structured governance guidance. the behavioral guess: admins interpret manually, open support tickets, or leave without action.</p>
+<span class="lab">the answer</span>
+<p>the dashboard should support an explicit operating loop — orient → decide → act → learn. programs should behave like levers, not inventory: tied to goals, ranked, with one focus highlighted. cost should behave like governance: status, explanation, safe intervention. ai's role, if any, is orchestration — ranking what matters, explaining why, prefilling actions, summarizing outcomes.</p>
+<span class="lab">the diagnosis</span>
+<p>strong signal visibility · limited prioritization guidance · limited decision scaffolding · no explicit action → outcome loop. so the dashboard encourages maintenance behavior instead of strategic behavior, and reactive cost behavior instead of guided governance.</p>
+<p class="sumlinks"><a href="#deck-start">read the full case &#8595;</a> &middot; <a href="https://www.figma.com/make/SIFvJknqZ6bKdBq4tjrxT3/duchicela---bonusly-admin-OS?p=f&amp;fullscreen=1">the prototype</a></p>
+<p class="sumlinks fdrelated">related case work: <a href="alpaca-deck.html">alpaca — healthcare prior authorization: payer learning</a></p>
+</section>
+
+<section class="slide" id="deck-start">
 <div class="k">bonusly · admin os</div>
 <h1>an admin console runs reports. what would it take for it to run the recognition program itself?</h1>
 <p>the dashboard today surfaces strong signals: participation, program adoption, and cost. it provides visibility. the question is what its primary job should be.</p>
-<p class="foot">the short version of the workshop pre-read. the prototype is linked from the last slide.</p>
-<p class="sumlinks fdrelated">related case work: <a href="alpaca-deck.html">alpaca — healthcare prior authorization: payer learning</a></p>
+<p class="foot">the deck, as a page — the short version of the workshop pre-read. the prototype is linked from the prototype slide.</p>
 </section>
 
 <section class="slide">
@@ -143,9 +158,16 @@
 </section>
 
 <section class="slide">
+<div class="k">08 · prototype</div>
+<h2>the admin os, as a working prototype</h2>
+<p>the prototype pressure-tests the framing: an admin console rebuilt around the operating loop — orient, decide, act, learn — with programs ranked as levers and cost given a governance path. a working hypothesis, not a conclusion.</p>
+<p>see the prototype here: <a href="https://www.figma.com/make/SIFvJknqZ6bKdBq4tjrxT3/duchicela---bonusly-admin-OS?p=f&amp;fullscreen=1">the prototype</a>.</p>
+<p class="foot">the session's working material: <a href="https://www.figma.com/board/RtKhYfrRDpFeQoLOKtoPpS/bonusly-brainstorm?node-id=0-1&amp;t=822CtvJqma1qp0aU-1">the brainstorm board</a>.</p>
+</section>
+
+<section class="slide">
 <div class="k">what came out</div>
 <h2>an operating loop for admins — orient, decide, act, learn — programs ranked as levers, cost with a governance path.</h2>
-<p><a href="https://www.figma.com/make/SIFvJknqZ6bKdBq4tjrxT3/duchicela---bonusly-admin-OS?p=f&amp;fullscreen=1">the prototype</a> · <a href="https://www.figma.com/board/RtKhYfrRDpFeQoLOKtoPpS/bonusly-brainstorm?node-id=0-1&t=822CtvJqma1qp0aU-1">the brainstorm board</a></p>
 <p class="foot">carlosluis duchicela · bonusly — admin os · more case work on <a href="../index.html#cases">the site</a>.</p>
 </section>
 
