@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dicey — Prototype v3 (Final case position)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0c0e; --panel:#131519; --panel2:#191c21; --panel3:#1f232a;
+  --line:#24282f; --txt:#f2f4f3; --muted:#9aa3ab; --muted2:#6b747d;
+  --green:#00ab4c; --green-d:#007733; --green-soft:rgba(0,171,76,.13);
+  --gold:#e3b341; --red:#e5484d; --blue:#4c8dff;
+  --bronze:#c47b4a; --silver:#c9ced6; --gold2:#e3b341; --plat:#7fd4c1; --dia:#8ecbff;
+  --radius:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--txt);font-family:'Outfit',Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input{font-family:inherit}
+a{color:var(--green);text-decoration:none}
+::-webkit-scrollbar{width:9px;height:9px}::-webkit-scrollbar-thumb{background:#2a2e36;border-radius:6px}::-webkit-scrollbar-track{background:transparent}
+
+/* ===== shell ===== */
+.app{display:flex;min-height:100vh}
+.rail{width:70px;background:#0d0f12;border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;padding:14px 0;gap:6px;position:sticky;top:0;height:100vh;flex:none;z-index:30}
+.logo{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,var(--green),var(--green-d));display:flex;align-items:center;justify-content:center;font-weight:800;font-size:22px;color:#fff;margin-bottom:14px;box-shadow:0 4px 18px rgba(0,171,76,.35)}
+.rail button{width:48px;height:48px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--muted);font-size:8.5px;font-weight:600;letter-spacing:.04em}
+.rail button svg{width:21px;height:21px}
+.rail button:hover{background:var(--panel2);color:var(--txt)}
+.rail button.active{background:var(--green-soft);color:#2fd574}
+.rail .sp{flex:1}
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+header.top{position:sticky;top:0;z-index:20;background:rgba(10,12,14,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:10px 22px;display:flex;align-items:center;gap:14px}
+.wordmark{font-weight:800;font-size:21px;letter-spacing:.14em}
+.wordmark span{color:var(--green)}
+.switch{display:flex;background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:3px}
+.switch button{padding:6px 18px;border-radius:8px;font-weight:700;font-size:13.5px;color:var(--muted)}
+.switch button.on{background:var(--green);color:#fff}
+.search{flex:1;max-width:430px;background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:9px 14px;display:flex;gap:9px;align-items:center;color:var(--muted2);font-size:13.5px}
+.pill{display:flex;align-items:center;gap:8px;background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:7px 12px;font-weight:700;font-size:14px}
+.pill .coin-ic{width:19px;height:19px;border-radius:50%;background:#2775ca;color:#fff;font-size:10px;display:flex;align-items:center;justify-content:center;font-weight:800}
+.pill.rewards{color:#2fd574;border-color:rgba(0,171,76,.4)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--green);color:#fff;font-weight:700;font-size:14.5px;padding:11px 22px;border-radius:11px;transition:.15s;box-shadow:0 4px 16px rgba(0,171,76,.25)}
+.btn:hover{background:#00bf55}
+.btn.ghost{background:var(--panel3);color:var(--txt);box-shadow:none;border:1px solid var(--line)}
+.btn.ghost:hover{background:#262b33}
+.btn.sm{padding:8px 15px;font-size:13px;border-radius:9px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.avatar{width:37px;height:37px;border-radius:50%;background:linear-gradient(135deg,#3b4bff,#00ab4c);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px}
+
+/* flow bar */
+.flowbar{display:flex;gap:4px;align-items:center;padding:10px 22px;border-bottom:1px solid var(--line);background:#0d0f12;overflow-x:auto}
+.flowbar .flabel{font-size:10.5px;font-weight:700;letter-spacing:.09em;color:var(--muted2);text-transform:uppercase;margin-right:8px;white-space:nowrap}
+.fstep{display:flex;align-items:center;gap:7px;padding:6px 12px;border-radius:20px;font-size:12.5px;font-weight:600;color:var(--muted);white-space:nowrap;border:1px solid transparent}
+.fstep .n{width:18px;height:18px;border-radius:50%;background:var(--panel3);display:flex;align-items:center;justify-content:center;font-size:10.5px;font-weight:800}
+.fstep:hover{background:var(--panel2)}
+.fstep.cur{background:var(--green-soft);color:#2fd574;border-color:rgba(0,171,76,.35)}
+.fstep.cur .n{background:var(--green);color:#fff}
+.fstep.done{color:var(--muted)}
+.fstep.done .n{background:var(--green-d);color:#fff}
+.farrow{color:var(--muted2);font-size:11px}
+
+.content{padding:22px;max-width:1180px;width:100%;margin:0 auto}
+.screen{display:none;animation:fade .25s ease}
+.screen.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+h1.ptitle{font-size:25px;font-weight:800;letter-spacing:-.01em}
+.psub{color:var(--muted);font-size:14px;margin-top:4px}
+.tag{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;background:var(--panel3);border:1px solid var(--line);color:var(--muted);padding:3px 8px;border-radius:20px;vertical-align:middle;margin-left:9px}
+.tag.prop{background:rgba(76,141,255,.13);color:#8db4ff;border-color:rgba(76,141,255,.35)}
+
+/* ===== lobby ===== */
+.promos{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin-bottom:20px}
+.promo{border-radius:var(--radius);padding:17px 18px;min-height:104px;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;text-align:left;width:100%}
+.promo h3{font-size:16.5px;font-weight:800}
+.promo p{font-size:12.5px;color:rgba(255,255,255,.75)}
+.promo .go{font-size:12px;font-weight:700;color:#fff;margin-top:5px}
+.promo.p1{background:linear-gradient(120deg,#063d1e,#00ab4c)}
+.promo.p2{background:linear-gradient(120deg,#131a2e,#27407c)}
+.promo.p3{background:linear-gradient(120deg,#2b1538,#6b2d8f)}
+.promo .big{position:absolute;right:10px;top:6px;font-size:56px;font-weight:800;opacity:.16}
+.welcome{background:linear-gradient(120deg,rgba(0,171,76,.17),rgba(0,171,76,.04));border:1px solid rgba(0,171,76,.45);border-radius:var(--radius);padding:18px 20px;display:flex;align-items:center;gap:18px;margin-bottom:22px;flex-wrap:wrap}
+.welcome .amt{font-size:29px;font-weight:800;color:#2fd574}
+.welcome h3{font-size:17px;font-weight:800}
+.welcome p{color:var(--muted);font-size:13.5px;max-width:520px}
+.waiting{background:linear-gradient(120deg,rgba(227,179,65,.15),rgba(227,179,65,.03));border:1px solid rgba(227,179,65,.5);border-radius:var(--radius);padding:18px 20px;display:flex;align-items:center;gap:18px;margin-bottom:22px;flex-wrap:wrap}
+.waiting .amt{font-size:29px;font-weight:800;color:var(--gold)}
+.waiting h3{font-size:17px;font-weight:800}
+.waiting p{color:var(--muted);font-size:13.5px;max-width:520px}
+.intent{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px 20px;margin-bottom:18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.intent b{font-size:14.5px}
+.intent .opts{display:flex;gap:8px}
+.intent .opts button{padding:8px 17px;border-radius:20px;background:var(--panel3);border:1px solid var(--line);font-weight:700;font-size:13px}
+.intent .opts button:hover{border-color:var(--green);color:#2fd574}
+.rowhead{display:flex;align-items:baseline;justify-content:space-between;margin:20px 0 11px}
+.rowhead h2{font-size:17.5px;font-weight:800}
+.rowhead a{font-size:12.5px;font-weight:600}
+.gamerow{display:grid;grid-template-columns:repeat(6,1fr);gap:11px}
+.tile{border-radius:12px;aspect-ratio:.92;position:relative;overflow:hidden;text-align:left;padding:11px;display:flex;flex-direction:column;justify-content:flex-end;width:100%;transition:.15s;border:1px solid rgba(255,255,255,.05)}
+.tile:hover{transform:translateY(-3px)}
+.tile .gly{position:absolute;top:8px;left:10px;font-size:40px;font-weight:800;opacity:.32;line-height:1}
+.tile .nm{font-weight:800;font-size:14.5px;text-shadow:0 2px 8px rgba(0,0,0,.5)}
+.tile .rtp{font-size:10.5px;color:rgba(255,255,255,.8);font-weight:600}
+.tile .excl{position:absolute;top:9px;right:9px;background:rgba(0,0,0,.45);font-size:9px;font-weight:800;letter-spacing:.06em;padding:3px 7px;border-radius:12px;text-transform:uppercase}
+table.bets{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;font-size:13px}
+table.bets th{text-align:left;color:var(--muted2);font-size:11px;text-transform:uppercase;letter-spacing:.07em;padding:11px 15px;border-bottom:1px solid var(--line)}
+table.bets td{padding:10px 15px;border-bottom:1px solid #1b1e24}
+table.bets tr:last-child td{border-bottom:none}
+.win{color:#2fd574;font-weight:700}
+
+/* ===== cards / generic ===== */
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+.card h3{font-size:16px;font-weight:800}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+.mut{color:var(--muted)} .small{font-size:12.5px} .b{font-weight:700}
+.green-t{color:#2fd574}
+.center-col{max-width:640px;margin:0 auto}
+.note{display:flex;gap:10px;background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:12px 14px;font-size:13px;color:var(--muted);line-height:1.45}
+.note b{color:var(--txt)}
+.note.shield{border-color:rgba(0,171,76,.45);background:var(--green-soft);color:#cfe9d8}
+.note.shield b{color:#fff}
+
+/* deposit */
+.coins{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:13px 0}
+.coin{display:flex;align-items:center;gap:9px;background:var(--panel2);border:1.5px solid var(--line);border-radius:11px;padding:11px 12px;font-weight:700;font-size:13.5px;text-align:left}
+.coin .ci{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#fff;flex:none}
+.coin small{display:block;color:var(--muted);font-weight:500;font-size:11px}
+.coin.sel{border-color:var(--green);background:var(--green-soft)}
+.amtrow{display:flex;gap:9px;margin:6px 0 4px}
+.amtrow .amt-in{flex:1;background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:13px 15px;font-size:19px;font-weight:800;color:var(--txt);width:100%}
+.chip{padding:9px 14px;border-radius:9px;background:var(--panel3);border:1px solid var(--line);font-weight:700;font-size:13px}
+details.honest{margin-top:12px;background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:12px 14px;font-size:13px;color:var(--muted)}
+details.honest summary{cursor:pointer;font-weight:700;color:var(--txt);font-size:13px}
+details.honest p{margin-top:8px;line-height:1.5}
+.addr{background:#0d0f12;border:1px dashed #33383f;border-radius:10px;padding:11px 13px;font-family:ui-monospace,Menlo,monospace;font-size:12px;color:var(--muted);word-break:break-all;margin-top:10px}
+
+/* dice game */
+.dicewrap{display:grid;grid-template-columns:300px 1fr;gap:15px}
+.dice-stage{background:radial-gradient(600px 300px at 50% 0%,rgba(0,171,76,.14),transparent),var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:26px;text-align:center}
+.rollnum{font-size:74px;font-weight:800;letter-spacing:-.02em;line-height:1.05}
+.rollnum.w{color:#2fd574}.rollnum.l{color:var(--red)}
+input[type=range]{width:100%;accent-color:var(--green)}
+.kv{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #1d2026;font-size:13.5px}
+.kv:last-child{border-bottom:none}
+.kv span{color:var(--muted)}
+.fairbox{margin-top:14px;text-align:left;background:#0d0f12;border:1px solid var(--line);border-radius:11px;padding:13px 15px;font-family:ui-monospace,Menlo,monospace;font-size:11.5px;color:var(--muted);line-height:1.7;display:none}
+.fairbox.open{display:block}
+.fairbox b{color:#2fd574;font-family:inherit}
+
+/* withdrawal status */
+.timer{font-size:52px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.tsteps{display:flex;gap:0;margin:20px 0}
+.tstep{flex:1;text-align:center;position:relative;padding-top:20px;font-size:12px;color:var(--muted2);font-weight:600}
+.tstep:before{content:'';position:absolute;top:5px;left:50%;transform:translateX(-50%);width:13px;height:13px;border-radius:50%;background:var(--panel3);border:2px solid var(--line);z-index:1}
+.tstep:after{content:'';position:absolute;top:11px;left:calc(-50% + 8px);width:calc(100% - 16px);height:2px;background:var(--line)}
+.tstep:first-child:after{display:none}
+.tstep.act{color:var(--txt)} .tstep.act:before{background:var(--green);border-color:var(--green);box-shadow:0 0 0 5px rgba(0,171,76,.18)}
+.tstep.done{color:#2fd574} .tstep.done:before{background:var(--green);border-color:var(--green)}
+
+/* rewards */
+.rw-total{font-size:42px;font-weight:800;letter-spacing:-.02em}
+.rw-line{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid #1d2026;font-size:14.5px}
+.rw-line:last-of-type{border-bottom:none}
+.rw-line .src{display:flex;gap:10px;align-items:center}
+.dot{width:9px;height:9px;border-radius:50%}
+.ladder{display:flex;flex-direction:column;gap:8px}
+.rung{display:flex;align-items:center;gap:13px;background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:11px 15px;font-size:13.5px}
+.rung.cur{border-color:var(--green);background:var(--green-soft)}
+.rung .rk{font-weight:800;min-width:86px}
+.rung .perks{color:var(--muted);flex:1}
+.rung .pct{font-weight:800;color:#2fd574}
+.prog{height:9px;background:var(--panel3);border-radius:6px;overflow:hidden}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--green-d),var(--green));border-radius:6px}
+
+/* missions */
+.mission{display:flex;gap:15px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:17px 19px;align-items:flex-start}
+.mission .ck{width:29px;height:29px;border-radius:50%;border:2px solid var(--line);flex:none;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;color:var(--muted)}
+.mission.done{border-color:rgba(0,171,76,.5)}
+.mission.done .ck{background:var(--green);border-color:var(--green);color:#fff}
+.mission h4{font-size:15px;font-weight:800}
+.mission p{color:var(--muted);font-size:13px;margin-top:2px;line-height:1.45}
+.mission .mact{margin-left:auto;flex:none}
+.mprog{display:flex;gap:5px;margin-top:9px}
+.mprog i{width:30px;height:6px;border-radius:3px;background:var(--panel3)}
+.mprog i.f{background:var(--green)}
+
+/* recap / edge */
+.stat .v{font-size:31px;font-weight:800;letter-spacing:-.01em}
+.stat .l{color:var(--muted);font-size:12.5px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin-top:2px}
+.cmpbar{margin:11px 0}
+.cmpbar .lab{display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px}
+.cmpbar .bar{height:12px;background:var(--panel3);border-radius:6px;overflow:hidden}
+.cmpbar .bar i{display:block;height:100%;border-radius:6px}
+.wbars{display:flex;align-items:flex-end;gap:13px;height:110px;margin-top:8px}
+.wbars .wb{flex:1;display:flex;flex-direction:column;align-items:center;gap:7px}
+.wbars .wb i{width:100%;max-width:52px;background:linear-gradient(180deg,var(--green),var(--green-d));border-radius:7px 7px 3px 3px;display:block}
+.wbars .wb span{font-size:11.5px;color:var(--muted)}
+.toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,80px);background:#17251b;border:1px solid var(--green);color:#dff5e6;padding:13px 20px;border-radius:12px;font-weight:700;font-size:14px;z-index:99;transition:.35s;box-shadow:0 12px 40px rgba(0,0,0,.5);max-width:90vw;text-align:center}
+.toast.show{transform:translate(-50%,0)}
+.foot{padding:16px 22px;color:var(--muted2);font-size:11.5px;border-top:1px solid var(--line);text-align:center}
+@media(max-width:900px){.promos,.grid3{grid-template-columns:1fr}.grid2,.dicewrap{grid-template-columns:1fr}.gamerow{grid-template-columns:repeat(3,1fr)}.coins{grid-template-columns:repeat(2,1fr)}.search{display:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- ===== icon rail (Dicey shell) ===== -->
+  <nav class="rail">
+    <div class="logo">D</div>
+    <button class="active" data-nav="lobby"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>Home</button>
+    <button data-nav="lobby"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.3" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.3" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.3" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1.3" fill="currentColor"/></svg>Casino</button>
+    <button data-nav="lobby"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18M5.5 6.5c3 2 10 2 13 0M5.5 17.5c3-2 10-2 13 0"/></svg>Sports</button>
+    <button data-nav="rewards"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 12v9H4v-9M2 7h20v5H2zM12 21V7M12 7s-4.5.3-4.5-2.2C7.5 2.6 12 2.8 12 7zM12 7s4.5.3 4.5-2.2C16.5 2.6 12 2.8 12 7z"/></svg>Rewards</button>
+    <button data-nav="missions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/></svg>Missions</button>
+    <button data-nav="edge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>Your Edge</button>
+    <div class="sp"></div>
+    <button data-nav="deposit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M16 12.5h2"/></svg>Wallet</button>
+    <button><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a8 8 0 1 1-3.2-6.4L21 5l-.7 3.2c.5 1.2.7 2.5.7 3.8z"/></svg>Chat</button>
+  </nav>
+
+  <div class="main">
+    <header class="top">
+      <div class="wordmark">DICEY<span>.</span></div>
+      <div class="switch"><button class="on">Casino</button><button>Sports</button></div>
+      <div class="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Search 5,000+ games…</div>
+      <div style="flex:1"></div>
+      <div class="pill rewards" id="pillRewards" title="Rewards wallet">◆ $<span id="pillRewardsAmt">0.00</span></div>
+      <div class="pill"><span class="coin-ic">$</span><span id="pillCash">$8.40</span></div>
+      <button class="btn sm" data-nav="deposit" style="padding:10px 20px">Deposit</button>
+      <div class="avatar">C</div>
+    </header>
+
+    <div class="flowbar" id="flowbar">
+      <span class="flabel">Prototype flow</span>
+      <button class="fstep cur" data-nav="lobby"><span class="n">1</span>Lobby</button><span class="farrow">›</span>
+      <button class="fstep" data-nav="deposit"><span class="n">2</span>Deposit</button><span class="farrow">›</span>
+      <button class="fstep" data-nav="play"><span class="n">3</span>First session</button><span class="farrow">›</span>
+      <button class="fstep" data-nav="trust"><span class="n">4</span>Cash out $5</button><span class="farrow">›</span>
+      <button class="fstep" data-nav="rewards"><span class="n">5</span>Rewards wallet</button><span class="farrow">›</span>
+      <button class="fstep" data-nav="recap"><span class="n">6</span>Weekly recap</button><span class="farrow">›</span>
+      <button class="fstep" data-nav="missions"><span class="n">7</span>Missions</button><span class="farrow">›</span>
+      <button class="fstep" data-nav="edge"><span class="n">8</span>Your Edge</button>
+    </div>
+
+    <div class="content">
+
+    <!-- ================= 1 · LOBBY ================= -->
+    <section class="screen on" id="s-lobby">
+      <div class="intent" id="intentCard">
+        <b>New here? One question so we set up your Dicey:</b>
+        <div class="opts">
+          <button data-intent="Casino">🎲 Casino</button>
+          <button data-intent="Sports">🏆 Sports</button>
+          <button data-intent="Both">Both</button>
+        </div>
+        <span class="small mut">You can change this anytime. <span class="tag prop">Proposal · R4</span></span>
+      </div>
+
+      <div class="promos">
+        <button class="promo p1" data-nav="rewards"><span class="big">40%</span><h3>Rakeboost — 40% rakeback</h3><p>Boosted rakeback on every bet · <span id="rbClock">47:12:33</span> left</p><span class="go">See your rewards →</span></button>
+        <button class="promo p2"><span class="big">🏁</span><h3>Weekly Race — $35,000</h3><p>Race at your level · tiered leaderboard</p><span class="go">View leaderboard →</span></button>
+        <button class="promo p3"><span class="big">VIP</span><h3>VIP Transfer</h3><p>Transfer your VIP status · match your rank</p><span class="go">Match status →</span></button>
+      </div>
+
+      <div class="waiting" id="waitingCard">
+        <div><div class="small mut" style="font-weight:700;letter-spacing:.06em">YOUR MONEY IS WAITING</div><div class="amt">$10.05</div></div>
+        <div style="flex:1;min-width:230px"><h3>You already earned this — it's just unclaimed. <span class="tag prop">Proposal · C1</span></h3><p id="waitingState">Rakeback $3.20 · loss-back $1.85 · rank-up bonus $5.00, earned this week and sitting in your rewards wallet. It's yours whether or not you ever deposit again.</p></div>
+        <button class="btn" id="waitClaimBtn">Claim $10.05 — no deposit needed</button>
+      </div>
+
+      <div class="welcome" id="welcomeCard">
+        <div><div class="small mut" style="font-weight:700;letter-spacing:.06em">YOUR FREE SPINS PAID</div><div class="amt">$8.40</div></div>
+        <div style="flex:1;min-width:230px"><h3>That's real money — it unlocks with your first deposit.</h3><p>Most first deposits are $20–$50. Deposit while your 40% Rakeboost is running and every bet earns boosted rakeback.</p></div>
+        <button class="btn" data-nav="deposit">Deposit &amp; unlock $8.40</button>
+      </div>
+
+      <div class="rowhead"><h2>Dicey Originals</h2><a href="#" onclick="return false">View all · provably fair · 99% RTP</a></div>
+      <div class="gamerow" id="originalsRow"></div>
+
+      <div class="rowhead"><h2>Slots</h2><a href="#" onclick="return false">View all</a></div>
+      <div class="gamerow" id="slotsRow"></div>
+
+      <div class="rowhead"><h2>Live bets</h2></div>
+      <table class="bets"><thead><tr><th>User</th><th>Game</th><th>Time</th><th>Amount</th><th>Multiplier</th><th>Payout</th></tr></thead>
+      <tbody>
+        <tr><td>Hidden</td><td>Limbo</td><td>12:04:31</td><td>$12.50</td><td>3.20x</td><td class="win">$40.00</td></tr>
+        <tr><td>Hidden</td><td>Gates of Olympus</td><td>12:04:18</td><td>$0.80</td><td>0.00x</td><td>$0.00</td></tr>
+        <tr><td>Hidden</td><td>Dice</td><td>12:04:02</td><td>$5.00</td><td>2.00x</td><td class="win">$10.00</td></tr>
+        <tr><td>Hidden</td><td>Mines</td><td>12:03:47</td><td>$3.25</td><td>1.87x</td><td class="win">$6.08</td></tr>
+      </tbody></table>
+    </section>
+
+    <!-- ================= 2 · DEPOSIT ================= -->
+    <section class="screen" id="s-deposit">
+      <div class="center-col">
+        <h1 class="ptitle">Deposit <span class="tag prop">Proposal · R1 + R3</span></h1>
+        <p class="psub">Crypto only · from $1 · credited in seconds on Solana</p>
+        <div style="height:16px"></div>
+        <div class="card">
+          <h3>1 · Choose coin &amp; network</h3>
+          <div class="coins" id="coinGrid"></div>
+          <h3 style="margin-top:8px">2 · Amount</h3>
+          <div class="amtrow">
+            <input class="amt-in" id="depAmt" type="text" value="50.00">
+            <button class="chip" data-amt="20">$20</button>
+            <button class="chip" data-amt="50">$50</button>
+            <button class="chip" data-amt="100">$100</button>
+          </div>
+          <p class="small mut">Send to your Dicey address — <span class="b" style="color:var(--txt)">USDC · Solana</span>:</p>
+          <div class="addr">7xKZ…dicey…9fQ2 &nbsp;·&nbsp; Dicey deposit address (Solana)</div>
+
+          <div style="height:14px"></div>
+          <div class="note shield">
+            <div style="font-size:19px">🛡️</div>
+            <div><b>Deposit with the wallet you'll withdraw to — and there's no wagering requirement on your deposit. Ever.</b><br>
+            Withdraw to a different wallet and a standard 1x wagering rule applies to deposits. Same wallet = no rule, no surprise, at any amount.</div>
+          </div>
+          <div style="height:9px"></div>
+          <div class="note">
+            <div style="font-size:19px">⚡</div>
+            <div><b>Withdrawal times vary by network.</b> What doesn't vary: you'll see every step live when you cash out — and every condition is stated here, before you deposit, not after.</div>
+          </div>
+          <div style="height:9px"></div>
+          <div class="note">
+            <div style="font-size:19px">🪪</div>
+            <div><b>No ID needed to sign up or deposit.</b> Before a payout, we may ask for ID, a selfie, or proof of funds. That's a payout rule, not a deposit rule — and you'll always see it here first, <b>never as a surprise at cashout.</b></div>
+          </div>
+
+          <div style="height:14px"></div>
+          <h3>Your welcome, sorted</h3>
+          <div class="kv"><span>✅ 50 free spins — done</span><b class="green-t">$8.40 won · unlocks with this deposit</b></div>
+          <div class="kv"><span>✅ Rakeboost — running</span><b>40% rakeback · <span id="rbClock2">47:12:33</span> left</b></div>
+          <div class="kv"><span>⏳ Sports bonus or Wager Bounty</span><b>No rush — decide after your first session. It keeps.</b></div>
+          <details class="honest">
+            <summary>See the honest math before you ever choose</summary>
+            <p><b style="color:var(--txt)">Sports Welcome Bonus:</b> 100% up to $1,000 — but a $100 bonus needs <b style="color:var(--txt)">$3,000 in bets at odds 1.5+</b> to unlock (15x deposit + bonus). Most players skip it.</p>
+            <p><b style="color:var(--txt)">Wager Bounty:</b> wager a set target in 7 days, get a fixed reward. Smaller, simpler, no lock on your cash.</p>
+            <p>Neither is required. Your deposit is playable either way, and rakeback runs regardless.</p>
+          </details>
+
+          <div style="height:17px"></div>
+          <button class="btn" id="depBtn" style="width:100%;padding:15px">I've sent it — check my deposit</button>
+          <p class="small mut" style="text-align:center;margin-top:9px">Prototype: clicking simulates the deposit landing.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 3 · FIRST SESSION — DICE ================= -->
+    <section class="screen" id="s-play">
+      <h1 class="ptitle">Dice <span class="small mut" style="font-weight:600">· Dicey Originals · provably fair</span> <span class="tag prop">Proposal · R4 + R5</span></h1>
+      <p class="psub">Session 1 · 16 rolls in · wagered <b style="color:var(--txt)">$<span id="sessWagered">81.50</span></b> · Rakeboost 40% running</p>
+      <div style="height:15px"></div>
+      <div class="dicewrap">
+        <div class="card">
+          <h3>Bet</h3>
+          <div style="height:11px"></div>
+          <label class="small mut">Bet amount (USDC)</label>
+          <div class="amtrow"><input class="amt-in" id="betAmt" type="text" value="5.00"></div>
+          <div class="kv"><span>Roll over</span><b id="kvTarget">50.00</b></div>
+          <div class="kv"><span>Win chance</span><b>49.50%</b></div>
+          <div class="kv"><span>Multiplier</span><b>2.00x</b></div>
+          <div class="kv"><span>Payout on win</span><b class="green-t">$10.00</b></div>
+          <div style="height:13px"></div>
+          <input type="range" min="2" max="98" value="50" id="rollSlider">
+          <div style="height:15px"></div>
+          <button class="btn" id="rollBtn" style="width:100%;padding:14px">Roll dice</button>
+          <p class="small mut" style="margin-top:10px;text-align:center">Balance: <b style="color:var(--txt)">$<span id="gameBal">41.20</span></b></p>
+          <button class="btn ghost" id="endSessBtn" style="width:100%;margin-top:12px">End session</button>
+        </div>
+        <div class="dice-stage">
+          <div id="playStage">
+          <div class="small mut" style="font-weight:700;letter-spacing:.08em">ROLL RESULT</div>
+          <div class="rollnum" id="rollNum">—</div>
+          <div id="rollVerdict" class="b" style="font-size:16px;min-height:24px">Place a bet and roll</div>
+          <div style="margin-top:8px"><button class="small" id="fairToggle" style="color:var(--green);font-weight:700">⛓ Verify this roll — provably fair</button></div>
+          <div class="fairbox" id="fairBox">
+            <div>server seed (hashed) · <b>9f2ac41bd7…e08c</b></div>
+            <div>client seed · <b>your-seed-04</b> &nbsp; nonce · <b>17</b></div>
+            <div>result = HMAC-SHA256(server, client:nonce) → <b id="fairResult">—</b></div>
+            <div>Anyone can recompute this roll. That's the point.</div>
+          </div>
+          <div id="sessionSummary" style="display:none;margin-top:20px;text-align:left">
+            <div class="note shield"><div style="font-size:19px">🎉</div>
+            <div><b>Session 1 done.</b> You wagered $<span id="sumWagered">86.50</span> and earned <b>$10.05 in rewards</b> — it's sitting in your rewards wallet. Want to see a withdrawal from the inside before you play on? Entirely your call:</div></div>
+            <button class="btn" data-nav="trust" style="width:100%;margin-top:12px;padding:14px">Cash out $5 — watch every step live →</button>
+          </div>
+          </div><!-- /playStage -->
+          <div id="sessionRecap" style="display:none;text-align:left">
+            <div class="small mut" style="font-weight:700;letter-spacing:.08em">SESSION RECAP <span class="tag prop">Proposal · C4</span></div>
+            <h3 style="font-size:21px;margin:8px 0 4px">Here's exactly how that session went.</h3>
+            <p class="small mut" style="line-height:1.5">You get this recap at the end of every session — and automatically the moment your balance hits zero. No surprises, ever.</p>
+            <div style="height:8px"></div>
+            <div class="kv"><span>Wagered this session</span><b>$<span id="rcWagered">86.50</span></b></div>
+            <div class="kv"><span>Earned back in rewards</span><b class="green-t">$10.05</b></div>
+            <div class="kv"><span>· rakeback $3.20 · loss-back $1.85 · rank-up $5.00</span><b>already yours</b></div>
+            <div class="kv"><span>Net for the session</span><b id="rcNet">−$7.15</b></div>
+            <div class="kv"><span>Balance now</span><b>$<span id="rcBal">41.20</span></b></div>
+            <div style="display:flex;gap:9px;margin-top:16px">
+              <button class="btn" id="limitBtn" style="flex:1;padding:13px">Set a limit</button>
+              <button class="btn" id="breakBtn" style="flex:1;padding:13px">Take a break</button>
+            </div>
+            <button class="btn ghost" id="resumeBtn" style="width:100%;margin-top:9px">Back to Dice</button>
+            <p class="small mut" style="margin-top:11px;text-align:center;line-height:1.5">Your $10.05 in rewards sits in your rewards wallet whenever you want it — claiming it never needs a deposit.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 4 · WITHDRAWAL ================= -->
+    <section class="screen" id="s-trust">
+      <div class="center-col">
+        <h1 class="ptitle">Cash out $5 — and see every step <span class="tag prop">Proposal · Withdrawal confidence</span></h1>
+        <p class="psub">A small cashout is how players test any new casino — so here it is with nothing hidden: every step visible, live, and the conditions exactly as stated before you deposited.</p>
+        <div style="height:16px"></div>
+        <div class="card" id="trustCard">
+          <div class="kv"><span>Amount</span><b>$5.00 USDC</b></div>
+          <div class="kv"><span>To</span><b>7xKZ…9fQ2 · Solana</b></div>
+          <div class="kv"><span>Same wallet you deposited from</span><b class="green-t">✓ No wagering requirement</b></div>
+          <div class="kv"><span>Fee</span><b>Network only (~$0.01)</b></div>
+          <div class="kv"><span>Timing</span><b>Varies by network — every step shown live</b></div>
+          <div style="height:15px"></div>
+          <button class="btn" id="wdBtn" style="width:100%;padding:15px">Withdraw $5.00</button>
+        </div>
+        <div class="card" id="trustLive" style="display:none;text-align:center">
+          <div class="small mut" style="font-weight:700;letter-spacing:.08em">YOUR $5 IS ON ITS WAY</div>
+          
+          <div class="tsteps">
+            <div class="tstep" id="ts1">Requested</div>
+            <div class="tstep" id="ts2">Sent on Solana</div>
+            <div class="tstep" id="ts3">Confirmed in your wallet</div>
+          </div>
+          <p class="small mut">Live status — no "pending review", no support ticket. You'll see every step, live — and the conditions were stated before you deposited, not after.</p>
+        </div>
+        <div class="card" id="trustDone" style="display:none;text-align:center">
+          <div style="font-size:40px">✅</div>
+          <h3 style="font-size:21px;margin:6px 0">It's in your wallet.</h3>
+          <p class="mut" style="line-height:1.55">Requested, sent, confirmed — you watched all three steps, on the conditions stated before you deposited. That's how <b style="color:var(--txt)">every</b> withdrawal works here, at any amount.<br>Mission 1 of your checklist: complete.</p>
+          <div style="height:14px"></div>
+          <div style="display:flex;gap:9px;justify-content:center;flex-wrap:wrap">
+            <button class="btn" data-nav="rewards">See your $10.05 in rewards →</button>
+            <button class="btn ghost" data-nav="missions">Your first-two-weeks checklist</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 5 · REWARDS WALLET ================= -->
+    <section class="screen" id="s-rewards">
+      <h1 class="ptitle">Rewards wallet <span class="tag prop">Proposal · R1</span></h1>
+      <p class="psub">One balance. In dollars. Everything you earn, from every program, in one place.</p>
+      <div style="height:16px"></div>
+      <div class="grid2">
+        <div class="card">
+          <div class="small mut" style="font-weight:700;letter-spacing:.06em">REWARDS BALANCE</div>
+          <div class="rw-total">$<span id="rwTotal">10.05</span></div>
+          <div class="rw-line"><div class="src"><span class="dot" style="background:var(--green)"></span>Rakeback <span class="small mut">· every bet, win or lose · Rakeboost 40% active</span></div><b>$3.20</b></div>
+          <div class="rw-line"><div class="src"><span class="dot" style="background:var(--blue)"></span>Loss-back <span class="small mut">· on net losses this week</span></div><b>$1.85</b></div>
+          <div class="rw-line"><div class="src"><span class="dot" style="background:var(--gold)"></span>Rank-up bonus <span class="small mut">· Bronze II reached</span></div><b>$5.00</b></div>
+          <div style="height:14px"></div>
+          <button class="btn" id="claimBtn" style="width:100%;padding:14px">Claim all — $10.05 to my balance</button>
+          <p class="small mut" style="margin-top:9px;text-align:center">No 15-minute claim timer. No separate screens per program. It's your money — take it.</p>
+        </div>
+        <div class="card">
+          <h3>Your rank — Bronze II</h3>
+          <div style="height:11px"></div>
+          <div class="prog"><i style="width:42%"></i></div>
+          <div class="kv"><span>Progress to Bronze III</span><b>212 / 500 XP</b></div>
+          <div class="kv"><span>That's</span><b>$288 more wagered · rank-up bonus $7.50 waiting</b></div>
+          <div class="kv"><span>Rakeboost</span><b class="green-t">40% rakeback · <span id="rbClock3">47:12:33</span> left</b></div>
+          <div style="height:12px"></div>
+          <button class="btn ghost sm" data-nav="recap">Your week at Dicey →</button>
+          <button class="btn ghost sm" data-nav="edge">Your Edge →</button>
+        </div>
+      </div>
+      <div style="height:15px"></div>
+      <div class="card">
+        <h3>The rank ladder — published <span class="tag prop">New · R1</span></h3>
+        <p class="small mut" style="margin:4px 0 14px">Every rank, every rate, in the open. No other casino publishes this.</p>
+        <div class="ladder">
+          <div class="rung cur"><span class="rk" style="color:var(--bronze)">Bronze</span><span class="perks">Instant rakeback · rank-up bonuses</span><span class="pct">10% rakeback</span></div>
+          <div class="rung"><span class="rk" style="color:var(--silver)">Silver</span><span class="perks">+ Weekly bonus every Saturday</span><span class="pct">15% rakeback</span></div>
+          <div class="rung"><span class="rk" style="color:var(--gold2)">Gold</span><span class="perks">+ Monthly bonus</span><span class="pct">20% rakeback</span></div>
+          <div class="rung"><span class="rk" style="color:var(--plat)">Platinum</span><span class="perks">+ Daily reload · loss-back</span><span class="pct">25% rakeback</span></div>
+          <div class="rung"><span class="rk" style="color:var(--dia)">Diamond</span><span class="perks">+ Dedicated host · custom offers</span><span class="pct">30% rakeback</span></div>
+          <div class="rung"><span class="rk" style="background:linear-gradient(90deg,#ff8a8a,#ffd28a,#8affc1,#8ab6ff);-webkit-background-clip:text;background-clip:text;color:transparent">Holo</span><span class="perks">Top rank · everything, first</span><span class="pct">40% rakeback</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 6 · WEEKLY RECAP ================= -->
+    <section class="screen" id="s-recap">
+      <div class="center-col">
+        <h1 class="ptitle">Your week at Dicey <span class="tag prop">Proposal · Bet 1 + Bet 4</span></h1>
+        <p class="psub">Week 1 · Nov 17–23 · the recap your rewards used to never get</p>
+        <div style="height:16px"></div>
+        <div class="card">
+          <div class="grid3">
+            <div class="stat"><div class="v">$212.40</div><div class="l">Wagered</div></div>
+            <div class="stat"><div class="v green-t">$10.05</div><div class="l">Earned back</div></div>
+            <div class="stat"><div class="v">4.7%</div><div class="l">Effective rakeback</div></div>
+          </div>
+          <div style="height:8px"></div>
+          <div class="rw-line"><div class="src"><span class="dot" style="background:var(--green)"></span>Rakeback</div><b>$3.20</b></div>
+          <div class="rw-line"><div class="src"><span class="dot" style="background:var(--blue)"></span>Loss-back</div><b>$1.85</b></div>
+          <div class="rw-line"><div class="src"><span class="dot" style="background:var(--gold)"></span>Rank-up bonus · Bronze II</div><b>$5.00</b></div>
+          <div style="height:13px"></div>
+          <div class="note shield"><div style="font-size:19px">⭐</div>
+          <div><b>Your rewards this week: $10.05 — 20% above the standard rate for Bronze.</b><br>Shown as a percentage, in aggregate, after the fact. That's deliberate: it's proof, not a promise other accounts can farm.</div></div>
+          <div style="height:13px"></div>
+          <div class="kv"><span>Rank progress</span><b>Bronze II → III · $288 wagered to go · $7.50 bonus waiting</b></div>
+          <div class="kv"><span>Sessions</span><b>4 · longest 38 min</b></div>
+          <div class="kv"><span>Withdrawals</span><b>$5.00 cashed out · every step shown live</b></div>
+          <div style="height:15px"></div>
+          <div style="display:flex;gap:9px;flex-wrap:wrap">
+            <button class="btn" data-nav="edge">See Your Edge →</button>
+            <button class="btn ghost" data-nav="missions">Your first-two-weeks checklist</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 7 · MISSIONS ================= -->
+    <section class="screen" id="s-missions">
+      <div class="center-col">
+        <h1 class="ptitle">Your first two weeks <span class="tag prop">Proposal · Bet 2 · revised</span></h1>
+        <p class="psub">A checklist, not a countdown. Three things players who stick around all do in their first two weeks — each one whenever it makes sense for you. Nothing here expires, and nothing is lost by going slower.</p>
+        <div style="height:16px"></div>
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <div class="mission" id="m1">
+            <div class="ck" id="m1ck">1</div>
+            <div><h4>Make any withdrawal</h4><p>Any amount, any time. Watch every step as it goes — requested, sent, confirmed. That's the whole point.</p></div>
+            <div class="mact"><button class="btn sm" data-nav="trust" id="m1btn">Cash out $5</button></div>
+          </div>
+          <div class="mission" id="m2">
+            <div class="ck" id="m2ck">2</div>
+            <div><h4>Try 3 different Originals <span class="mut" style="font-weight:500">— or place one sports bet at 1.5+</span></h4>
+              <p>You've played Dice and Limbo. One more and this one's done.</p>
+              <div class="mprog"><i class="f"></i><i class="f"></i><i id="m2p3"></i></div></div>
+            <div class="mact"><button class="btn sm" id="m2btn">Play Mines</button></div>
+          </div>
+          <div class="mission" id="m3">
+            <div class="ck" id="m3ck">3</div>
+            <div><h4>Play on a third day</h4><p>Any game, any amount — a single roll counts. <b style="color:var(--txt)">No deadline</b> — day three whenever it comes. Days, not deposits, are what make a regular: players who show up on three different days in their first two weeks are the ones still playing in month 2.</p></div>
+            <div class="mact"><button class="btn sm" id="m3btn">Play Dice</button></div>
+          </div>
+        </div>
+        <div style="height:14px"></div>
+        <div class="note shield" id="missionReward"><div style="font-size:19px">🎁</div>
+        <div><b>Finish all three:</b> a +5% rakeback boost for a full week after you finish — worth about <b>$6 at your current pace</b>, paid into your rewards wallet daily. Stated in dollars, like everything else here. Take a day or take the full two weeks — the reward is the same.</div></div>
+        <div class="note" id="missionDone" style="display:none;border-color:rgba(0,171,76,.5)"><div style="font-size:19px">🏆</div>
+        <div><b>Checklist complete.</b> Your +5% rakeback boost week is active — watch it land in your rewards wallet and in your next weekly recap.</div></div>
+      </div>
+    </section>
+
+    <!-- ================= 8 · YOUR EDGE ================= -->
+    <section class="screen" id="s-edge">
+      <h1 class="ptitle">Your Edge <span class="tag prop">Bold bet 1</span></h1>
+      <p class="psub">Your real return, in the open. No other casino shows you this number.</p>
+      <div style="height:16px"></div>
+      <div class="grid3">
+        <div class="card stat"><div class="v green-t">4.7%</div><div class="l">Of every $1 you wagered came back</div><p class="small mut" style="margin-top:8px">Your effective rakeback across all programs, all week.</p></div>
+        <div class="card stat"><div class="v">$10.05</div><div class="l">Total earned back · week 1</div><p class="small mut" style="margin-top:8px">Rakeback $3.20 · loss-back $1.85 · rank-up $5.00.</p></div>
+        <div class="card stat"><div class="v">+20%</div><div class="l">Vs standard Bronze rate</div><p class="small mut" style="margin-top:8px">Your rate this week beat the published Bronze ladder.</p></div>
+      </div>
+      <div style="height:15px"></div>
+      <div class="grid2">
+        <div class="card">
+          <h3>You vs the standard ladder</h3>
+          <div class="cmpbar"><div class="lab"><span>Your effective return</span><b class="green-t">4.7%</b></div><div class="bar"><i style="width:78%;background:linear-gradient(90deg,var(--green-d),var(--green))"></i></div></div>
+          <div class="cmpbar"><div class="lab"><span>Standard Bronze (published)</span><b>3.9%</b></div><div class="bar"><i style="width:65%;background:#4a5058"></i></div></div>
+          <p class="small mut" style="line-height:1.55;margin-top:10px">Bonuses elsewhere are denominated in wagering requirements. Ours are denominated in dollars you already have. Compare any offer against this page before you deposit anywhere — including here.</p>
+        </div>
+        <div class="card">
+          <h3>Earned back, by week</h3>
+          <div class="wbars">
+            <div class="wb"><i style="height:88px"></i><span>Wk 1 · $10.05</span></div>
+            <div class="wb"><i style="height:14px;background:#2c313a"></i><span>Wk 2 · —</span></div>
+            <div class="wb"><i style="height:14px;background:#2c313a"></i><span>Wk 3 · —</span></div>
+            <div class="wb"><i style="height:14px;background:#2c313a"></i><span>Wk 4 · —</span></div>
+          </div>
+          <p class="small mut" style="margin-top:10px">Week 2 fills in as you play — boosted by your checklist reward.</p>
+        </div>
+      </div>
+    </section>
+
+    </div><!-- /content -->
+    <div class="foot">Dicey prototype v3 · Built from the final case position (step 6 pre-read v2): R1–R5, Bets 1–4, C1 + C4, Bold 1 · v3: participation-based missions, withdrawal-status transparency with no speed promise (convergence audit T1) · Dicey, rakeback/rank mechanics and lobby structure per dicey.com + help.dicey.com · All balances simulated</div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const S = {
+  cash: 8.40, spinsLocked: true, deposited: false,
+  rewards: 10.05, claimed: false,
+  wagered: 81.50, rolls: 0, sessionSeeded: false,
+  fundsIn: 8.40, withdrawn: 0,
+  m1:false, m2:false, m3:false, m3Armed:false, wdRunning:false
+};
+const $ = id => document.getElementById(id);
+const fmt = n => n.toFixed(2);
+
+/* ---------- game tiles ---------- */
+const originals = [
+  ['Dice','🎲','99% RTP','linear-gradient(135deg,#0b3d22,#00ab4c)','play'],
+  ['Mines','💣','99% RTP','linear-gradient(135deg,#3d0b1e,#c22e5a)',null],
+  ['Plinko','🔻','99% RTP','linear-gradient(135deg,#0b2a4a,#2e7ac2)',null],
+  ['Limbo','🚀','99% RTP','linear-gradient(135deg,#2a0b4a,#7a2ec2)',null],
+  ['Crash','📈','99% RTP','linear-gradient(135deg,#4a2a0b,#c27a2e)',null],
+  ['Coinflip','🪙','99% RTP','linear-gradient(135deg,#3d3a0b,#c2a52e)',null],
+];
+const slots = [
+  ['Gates of Olympus','⚡','Pragmatic Play','linear-gradient(135deg,#1b2a5e,#5e7ac2)',null],
+  ['Sweet Bonanza','🍬','Pragmatic Play','linear-gradient(135deg,#5e1b4a,#c25ea0)',null],
+  ['Heater Blackjack','🔥','Exclusive','linear-gradient(135deg,#4a140b,#c2452e)',null],
+  ['Space Draw','🛸','Exclusive','linear-gradient(135deg,#0b3d3a,#2ec2b0)',null],
+  ['Crazy Time','🎡','Evolution','linear-gradient(135deg,#3a0b5e,#8a2ec2)',null],
+  ['Wild Cash Gold','💰','Slots','linear-gradient(135deg,#3d320b,#a8871f)',null],
+];
+function tileHTML([nm,gly,sub,bg,act]){
+  return `<button class="tile" style="background:${bg}" ${act?`data-nav="${act}"`:''}>
+    <span class="gly">${gly}</span>${sub==='Exclusive'?'<span class="excl">Exclusive</span>':''}
+    <span class="nm">${nm}</span><span class="rtp">${sub}</span></button>`;
+}
+$('originalsRow').innerHTML = originals.map(tileHTML).join('');
+$('slotsRow').innerHTML = slots.map(tileHTML).join('');
+
+/* ---------- coins ---------- */
+const coins = [
+  ['USDC','Solana','$','#2775ca',true],['SOL','Solana','◎','#9945ff',false],['USDT','Tron','₮','#26a17b',false],
+  ['BTC','Bitcoin','₿','#f7931a',false],['ETH','Ethereum','Ξ','#627eea',false],['ME','Solana','ME','#00ab4c',false],
+];
+$('coinGrid').innerHTML = coins.map(([s,n,g,c,sel]) =>
+  `<button class="coin ${sel?'sel':''}" data-coin="${s}"><span class="ci" style="background:${c}">${g}</span><span>${s}<small>${n}</small></span></button>`).join('');
+document.querySelectorAll('.coin').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.coin').forEach(x=>x.classList.remove('sel')); b.classList.add('sel');
+});
+document.querySelectorAll('[data-amt]').forEach(b=>b.onclick=()=>{ $('depAmt').value = (+b.dataset.amt).toFixed(2); });
+
+/* ---------- router ---------- */
+const order = ['lobby','deposit','play','trust','rewards','recap','missions','edge'];
+function go(name){
+  if(name==='play' && S.deposited && !S.sessionSeeded){ S.sessionSeeded = true; S.cash = 41.20; render(); }
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));
+  $('s-'+name).classList.add('on');
+  document.querySelectorAll('.fstep').forEach(f=>{
+    const i = order.indexOf(f.dataset.nav), c = order.indexOf(name);
+    f.classList.toggle('cur', f.dataset.nav===name);
+    f.classList.toggle('done', i < c);
+  });
+  document.querySelectorAll('.rail button').forEach(b=>b.classList.toggle('active', b.dataset.nav===name));
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+document.addEventListener('click',e=>{
+  const t = e.target.closest('[data-nav]'); if(t){ go(t.dataset.nav); }
+});
+document.querySelectorAll('[data-intent]').forEach(b=>b.onclick=()=>{
+  $('intentCard').style.display='none';
+  toast(`Set up for ${b.dataset.intent}. Your first session is ready below — start with the Originals.`);
+});
+
+/* ---------- toast ---------- */
+let toastT;
+function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'),3400); }
+
+/* ---------- header render ---------- */
+function render(){
+  $('pillCash').textContent = '$'+fmt(S.cash);
+  $('pillRewardsAmt').textContent = fmt(S.rewards);
+  $('rwTotal').textContent = fmt(S.rewards);
+  $('gameBal').textContent = fmt(S.cash);
+  $('sessWagered').textContent = fmt(S.wagered);
+  $('sumWagered').textContent = fmt(S.wagered);
+}
+
+/* ---------- deposit ---------- */
+$('depBtn').onclick = ()=>{
+  const amt = parseFloat($('depAmt').value)||0;
+  if(amt<=0){ toast('Enter an amount first.'); return; }
+  if(!S.deposited){
+    S.cash += amt; S.fundsIn += amt; S.deposited = true;
+    if(S.spinsLocked){ S.spinsLocked=false; }
+    render();
+    toast(`Deposit landed in 6 seconds — $${fmt(amt)} credited, and your $8.40 in spin winnings is unlocked. Rakeboost is running.`);
+    setTimeout(()=>go('play'), 900);
+  } else {
+    S.cash += amt; S.fundsIn += amt; render();
+    toast(`Deposit landed — $${fmt(amt)} credited. Rakeboost is running.`);
+  }
+};
+
+/* ---------- dice ---------- */
+$('rollSlider').oninput = e=>{ $('kvTarget').textContent = (+e.target.value).toFixed(2); };
+$('rollBtn').onclick = ()=>{
+  const bet = parseFloat($('betAmt').value)||0;
+  if(bet<=0 || bet>S.cash){ toast('Bet needs to be within your balance.'); return; }
+  const target = parseFloat($('rollSlider').value);
+  const roll = Math.random()*100;
+  S.cash -= bet; S.wagered += bet; S.rolls++;
+  const win = roll > target;
+  if(win){ S.cash += bet*2; }
+  const rn = $('rollNum');
+  rn.textContent = roll.toFixed(2);
+  rn.className = 'rollnum ' + (win?'w':'l');
+  $('rollVerdict').innerHTML = win ? `Rolled ${roll.toFixed(2)} — over ${target.toFixed(2)}. <span class="green-t">You win $${fmt(bet*2)}</span>` : `Rolled ${roll.toFixed(2)} — under ${target.toFixed(2)}. Rakeback still earned on the bet.`;
+  $('fairResult').textContent = roll.toFixed(2);
+  render();
+  if(S.rolls>=1){ $('sessionSummary').style.display='block'; }
+  if(S.m3Armed && !S.m3){
+    S.m3Armed = false; S.m3 = true; missionUpdate();
+    toast("That's three different days of play — Mission 3 complete.");
+    setTimeout(()=>go('missions'), 1100);
+  }
+};
+$('fairToggle').onclick = ()=> $('fairBox').classList.toggle('open');
+
+/* ---------- session recap (C4 pattern) ---------- */
+function showRecap(){
+  const net = S.cash + S.rewards + S.withdrawn - S.fundsIn;
+  $('rcWagered').textContent = fmt(S.wagered);
+  $('rcBal').textContent = fmt(S.cash);
+  $('rcNet').textContent = (net<0?'−$':'+$') + fmt(Math.abs(net));
+  $('playStage').style.display='none';
+  $('sessionRecap').style.display='block';
+}
+$('endSessBtn').onclick = showRecap;
+$('resumeBtn').onclick = ()=>{ $('sessionRecap').style.display='none'; $('playStage').style.display='block'; };
+$('limitBtn').onclick = ()=>{ $('limitBtn').textContent='Limit set · $25/day'; toast('Daily deposit limit set to $25. Change or remove it anytime — it takes effect immediately.'); };
+$('breakBtn').onclick = ()=>{ $('breakBtn').textContent='On a break · 24h'; toast('Break started — 24 hours. Your balance and rewards stay exactly as they are.'); };
+
+/* ---------- withdrawal ---------- */
+$('wdBtn').onclick = ()=>{
+  if(S.wdRunning) return; S.wdRunning = true;
+  $('trustCard').style.display='none'; $('trustLive').style.display='block';
+  const steps=[$('ts1'),$('ts2'),$('ts3')];
+  steps[0].classList.add('done');
+  let tick=0; const total=30; // prototype pace — the UI shows steps, never a promised time
+  const iv=setInterval(()=>{
+    tick += 1;
+    if(tick>10) steps[1].classList.add('done');
+    if(tick>21) steps[2].classList.add('act');
+    if(tick>=total){
+      clearInterval(iv);
+      steps[2].classList.remove('act'); steps[2].classList.add('done');
+      S.cash -= 5; S.withdrawn += 5; render();
+      setTimeout(()=>{ $('trustLive').style.display='none'; $('trustDone').style.display='block';
+        if(!S.m1){ S.m1=true; missionUpdate(); } }, 650);
+    }
+  },120);
+};
+
+/* ---------- rewards (one claim path — wallet button + C1 banner) ---------- */
+function claimRewards(){
+  if(S.claimed || S.rewards<=0){ toast('Rewards wallet is empty — new rakeback lands here as you play.'); return; }
+  const amt = S.rewards;
+  S.cash += amt; S.rewards = 0; S.claimed = true;
+  render();
+  $('claimBtn').textContent = 'Claimed — $'+fmt(amt)+' is in your balance';
+  $('claimBtn').disabled = true;
+  $('waitClaimBtn').textContent = 'Claimed — in your balance';
+  $('waitClaimBtn').disabled = true;
+  $('waitingState').innerHTML = '<b>Claimed.</b> $'+fmt(amt)+' is in your cash balance now. It was already yours — claiming just makes it spendable.';
+  toast('Claimed. $'+fmt(amt)+' moved to your cash balance — no timer, no wagering requirement on rewards.');
+}
+$('claimBtn').onclick = claimRewards;
+$('waitClaimBtn').onclick = claimRewards;
+
+/* ---------- missions ---------- */
+function missionUpdate(){
+  if(S.m1){ $('m1').classList.add('done'); $('m1ck').textContent='✓'; $('m1btn').textContent='Done'; $('m1btn').disabled=true; }
+  if(S.m2){ $('m2').classList.add('done'); $('m2ck').textContent='✓'; $('m2p3').classList.add('f'); $('m2btn').textContent='Done'; $('m2btn').disabled=true; }
+  if(S.m3){ $('m3').classList.add('done'); $('m3ck').textContent='✓'; $('m3btn').textContent='Done'; $('m3btn').disabled=true; }
+  if(S.m1&&S.m2&&S.m3){ $('missionReward').style.display='none'; $('missionDone').style.display='flex'; }
+}
+$('m2btn').onclick = ()=>{ if(!S.m2){ S.m2=true; missionUpdate(); toast('Mines played — that\'s 3 Originals. Mission 2 complete.'); } };
+$('m3btn').onclick = ()=>{ if(S.m3) return; S.m3Armed = true; go('play'); toast('A new day of play — any roll counts toward day three.'); };
+
+/* ---------- rakeboost clocks ---------- */
+let rb = 47*3600 + 12*60 + 33;
+setInterval(()=>{ rb=Math.max(0,rb-1);
+  const h=String(Math.floor(rb/3600)).padStart(2,'0'), m=String(Math.floor(rb%3600/60)).padStart(2,'0'), s=String(rb%60).padStart(2,'0');
+  ['rbClock','rbClock2','rbClock3'].forEach(id=>{ const el=$(id); if(el) el.textContent = `${h}:${m}:${s}`; });
+},1000);
+
+render();
+</script>
+</body>
+</html>

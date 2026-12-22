@@ -1,0 +1,2084 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>First Job, Finished | Hover concept</title>
+<style>
+  :root {
+    --ink:#182e25; --muted:#4d6257; --paper:#f5f5ee; --white:#fffef9; --line:#d4ddd1;
+    --green:#214936; --dark:#143528; --mint:#dcebdc; --lime:#e4efb4;
+    --warn:#744418; --sand:#f9e9cd; --error:#9d3027; --radius:18px;
+    font: 16px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; color:var(--ink); background:var(--paper); }
+  button,input,select,textarea { font:inherit; }
+  button, .button { min-height:44px; padding:10px 15px; display:inline-flex; align-items:center; justify-content:center; gap:9px;
+    background:var(--white); color:var(--ink); border:1px solid var(--line); border-radius:10px; font-weight:680;
+    text-decoration:none; cursor:pointer; text-align:center; overflow-wrap:anywhere; }
+  button:hover:not(:disabled), .button:hover { border-color:var(--green); background:#edf2e8; }
+  button:disabled { opacity:.57; cursor:not-allowed; }
+  :focus-visible { outline:3px solid #aa621b; outline-offset:3px; }
+  .primary { background:var(--green); color:white; border-color:var(--green); }
+  .primary:hover:not(:disabled) { background:var(--dark); color:white; }
+  .quiet { background:transparent; border-color:transparent; color:var(--green); }
+  .quiet:hover:not(:disabled) { border-color:transparent; }
+  .compact { padding:8px 11px; font-size:.84rem; }
+  .frame { width:min(1120px,calc(100% - 48px)); margin-inline:auto; }
+  .demo { background:#241f3d; color:#e4efe5; border-bottom:3px dashed #8f86c2; }
+  .demo .frame { display:flex; align-items:center; gap:10px 20px; padding-block:9px; }
+  .demo strong { flex:none; letter-spacing:.14em; font-size:.68rem; }
+  .scenario-list { display:flex; flex-wrap:wrap; gap:5px; }
+  .demo button { background:transparent; color:#e4efe5; border-color:transparent; min-height:44px; padding:7px 11px; font-size:.82rem; }
+  .demo button:hover:not(:disabled) { background:#38305e; border-color:#70917d; }
+  .demo button[aria-pressed="true"], .demo button[aria-pressed="true"]:hover { background:var(--lime); color:var(--dark); border-color:var(--lime); }
+  .demo .reset { margin-left:auto; border-color:#658474; white-space:nowrap; }
+  .masthead { background:#fbfbf5; border-bottom:1px solid var(--line); }
+  .masthead .frame { display:flex; align-items:center; justify-content:space-between; gap:8px 16px; min-height:72px; }
+  .brand { display:flex; align-items:center; gap:10px; font-size:1rem; font-weight:760; letter-spacing:-.025em; }
+  .brand-mark { width:34px; height:34px; border-radius:9px; display:grid; place-items:center; background:var(--green); color:var(--lime); flex:none; }
+  .brand-mark svg,.icon { width:21px; height:21px; flex:none; }
+  .mast-actions { display:flex; gap:4px; align-items:center; }
+  .steps { display:flex; flex-wrap:wrap; align-items:center; gap:9px 14px; padding:20px 0 0; margin:0; list-style:none; font-size:.78rem; color:var(--muted); }
+  .steps li { display:flex; align-items:center; gap:7px; }
+  .steps li + li::before { content:""; width:13px; height:1px; background:#b6c6b8; margin-right:4px; }
+  .steps [aria-current="step"] { color:var(--muted); font-weight:650; }
+  .step-dot { display:inline-block; width:6px; height:6px; background:#c4d0c2; border-radius:50%; }
+  .steps [aria-current="step"] .step-dot { background:#8fa892; box-shadow:none; }
+  main { padding:32px 0 42px; min-height:67vh; }
+  .screen { display:grid; gap:22px; }
+  .split { grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr); align-items:start; gap:24px; }
+  .narrow { max-width:730px; margin-inline:auto; }
+  .heading { max-width:750px; }
+  h1,h2,h3,p { margin:0; overflow-wrap:anywhere; }
+  h1 { font-size:clamp(2.1rem,5vw,3.9rem); font-weight:770; line-height:1.01; letter-spacing:-.069em; margin:0 0 14px; text-wrap:balance; }
+  h2 { font-size:clamp(1.22rem,2.4vw,1.53rem); line-height:1.22; letter-spacing:-.037em; }
+  h3 { font-size:1rem; line-height:1.3; }
+  p + p { margin-top:8px; }
+  .lede { font-size:1.04rem; color:var(--muted); max-width:58ch; }
+  .small { font-size:.85rem; color:var(--muted); }
+  .eyebrow { font-size:.72rem; letter-spacing:.14em; font-weight:800; text-transform:uppercase; color:#365b46; margin-bottom:12px; }
+  .stack { display:grid; gap:15px; min-width:0; }
+  .stack.tight { gap:9px; }
+  .stack.loose { gap:22px; }
+  .actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+  .panel { border:1px solid var(--line); border-radius:var(--radius); padding:clamp(16px,3vw,25px); background:var(--white); min-width:0; }
+  .panel.soft { background:#edf2e7; }
+  .panel-head { display:flex; align-items:flex-start; gap:8px 14px; flex-wrap:wrap; justify-content:space-between; }
+  .chip { display:inline-block; max-width:100%; width:max-content; border-radius:6px; padding:3px 7px; font-weight:810; font-size:.67rem;
+    letter-spacing:.045em; color:#2d5140; background:var(--mint); vertical-align:middle; overflow-wrap:anywhere; }
+  .chip.sample { background:var(--lime); color:#3f501f; }
+  .chip.warn { background:var(--sand); color:var(--warn); }
+  .chip.neutral { background:#e9ebe3; color:#44534b; }
+  .chip.dark { background:var(--green); color:#fff; }
+  .choices { display:grid; gap:8px; }
+  .choice { text-align:left; justify-content:flex-start; padding:12px 14px; width:100%; }
+  .choice span { flex:1; min-width:0; }
+  .choice small { display:block; font-weight:450; color:var(--muted); margin-top:2px; }
+  .choice[aria-pressed="true"], .seg [aria-pressed="true"] { background:#e7eedf; border-color:#50785d; box-shadow:inset 0 0 0 1px #50785d; }
+  .choice[aria-pressed="true"] .select-dot { background:var(--green); box-shadow:inset 0 0 0 3px #e7eedf; }
+  .select-dot { flex:none; border:1px solid #688373; width:17px; height:17px; border-radius:50%; }
+  .seg { display:flex; gap:6px; flex-wrap:wrap; }
+  .field, .check { display:grid; gap:5px; font-weight:650; min-width:0; }
+  input:not([type="checkbox"]), select, textarea { width:100%; min-width:0; min-height:44px; color:var(--ink); background:#fff; border:1px solid #a9b9ac; border-radius:9px; padding:9px 11px; }
+  textarea { resize:vertical; }
+  input[aria-invalid="true"] { border-color:var(--error); }
+  .check { display:flex; align-items:center; gap:10px; min-height:44px; cursor:pointer; }
+  input[type="checkbox"] { width:20px; height:20px; margin:0; flex:none; accent-color:var(--green); }
+  fieldset { padding:0; border:0; margin:0; min-width:0; }
+  legend { font-weight:700; margin-bottom:7px; }
+  .fields, .duo { display:grid; gap:12px; grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .error { color:var(--error); font-size:.82rem; font-weight:690; }
+  .error:empty { display:none; }
+  .notice { padding:14px 16px; border-left:3px solid #698d70; border-radius:0 10px 10px 0; background:#e9f0e5; }
+  .notice.warn { border-color:#b56c29; background:var(--sand); color:#583a20; }
+  .hero { margin:0; overflow:hidden; border-radius:24px; background:#dfe9d8; border:1px solid #c4d2c2; }
+  .hero svg { display:block; width:100%; height:auto; }
+  .sample-hero .hero.compact svg { max-height:88px; }
+  .hero.compact svg { max-height:150px; }
+  .hero.landing-hero { position:relative; }
+  .hero.landing-hero svg { max-height:114px; }
+  .hero.landing-hero .chip { position:absolute; top:10px; left:10px; }
+  .landing-hero .anno-labels { display:none; }
+  .sample-zoom .anno-labels { display:none; }
+  .rows > div.row-group { display:flex; justify-content:space-between; align-items:center; gap:8px; border-bottom:0; padding:12px 0 2px; }
+  .row-group .chip { flex-shrink:0; }
+  .row-group span { font-size:.72rem; letter-spacing:.08em; font-weight:800; text-transform:uppercase; color:#365b46; }
+  .hero figcaption { background:var(--dark); color:#e8f0e6; padding:16px 20px; display:flex; flex-wrap:wrap; gap:4px 12px; justify-content:space-between; align-items:center; }
+  .hero figcaption span { color:#c1d7c5; font-size:.84rem; }
+  .lens-note { font-size:.82rem; color:var(--muted, #5c625f); border-left:3px solid var(--lime, #c7dc89); padding-left:.55rem; }
+  .tabs { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:5px; }
+  .tabs button { min-width:0; padding:8px 5px; font-size:.86rem; }
+  .tabs [aria-pressed="true"] { background:var(--green); color:#fff; border-color:var(--green); }
+  .tabs [aria-pressed="true"]:hover { background:var(--dark); }
+  .metric { font-size:clamp(1.65rem,4vw,2.8rem); line-height:1.05; letter-spacing:-.05em; font-weight:790; font-variant-numeric:tabular-nums; }
+  .metric.small-metric { font-size:clamp(1.25rem,3vw,1.85rem); }
+  dl { margin:0; }
+  .rows > div { display:flex; align-items:baseline; justify-content:space-between; gap:10px; padding:7px 0; border-bottom:1px solid var(--line); }
+  .rows dd { margin:0; text-align:right; font-weight:725; font-variant-numeric:tabular-nums; }
+  .total { border-radius:12px; padding:14px 16px; background:var(--dark); color:#fff; }
+  .total small { color:#dce9d8; }
+  .photos { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:9px; }
+  .photo { border:1px solid var(--line); border-radius:12px; overflow:hidden; background:var(--white); min-width:0; }
+  .photo.warn { border-color:#b56c29; }
+  .photo svg { display:block; width:100%; height:auto; background:#e9efe4; }
+  .photo.warn svg { filter:blur(2px); }
+  .photo .caption { padding:6px 8px; font-size:.74rem; line-height:1.35; }
+  .photo .caption strong { display:block; }
+  .photo-empty { aspect-ratio:2; display:grid; place-items:center; background:#edf0e8; color:#627565; }
+  .track { height:8px; background:#dfe6da; border-radius:9px; overflow:hidden; }
+  .track > span { display:block; height:100%; background:#44815a; }
+  .statuses { list-style:none; padding:0; margin:0; }
+  .statuses li { padding:8px 0; border-bottom:1px solid var(--line); display:flex; align-items:center; justify-content:space-between; gap:8px; }
+  .trace-list { margin:0; padding-left:1.15em; display:grid; gap:5px; font-size:.94rem; }
+  .document { background:white; border:1px solid var(--line); border-top:5px solid var(--green); border-radius:12px; padding:clamp(16px,4vw,36px); }
+  .watermark { color:#53705c; border-bottom:1px dashed #9fb4a3; padding-bottom:9px; font-size:.82rem; letter-spacing:.15em; font-weight:820; }
+  .preserve { white-space:pre-wrap; }
+  .pipeline { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; }
+  .lane { align-content:start; }
+  .job { padding:14px; border:1px solid var(--line); background:var(--white); border-radius:12px; }
+  footer { border-top:1px solid var(--line); color:var(--muted); }
+  footer .frame { min-height:68px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px 16px; }
+  dialog { width:min(570px,calc(100% - 30px)); max-height:85vh; padding:0; border:1px solid var(--line); border-radius:18px; color:var(--ink); background:var(--white); }
+  dialog::backdrop { background:#122a20a8; }
+  .dialog-inner { padding:clamp(17px,4vw,28px); }
+  .dialog-head { display:flex; justify-content:space-between; align-items:center; gap:9px; }
+  .dialog-close { min-width:44px; padding:8px; font-size:1.2rem; }
+  .toast { position:fixed; top:10px; left:50%; transform:translateX(-50%); z-index:1; width:max-content; max-width:calc(100% - 28px); padding:10px 15px; color:white; background:var(--dark); border-radius:9px; box-shadow:0 4px 20px #102d2540; font-size:.9rem; }
+  .toast:empty { display:none; }
+  [hidden] { display:none !important; }
+  @media (max-width:850px) {
+    .pipeline { grid-template-columns:1fr; }
+  }
+  @media (max-width:680px) {
+    .frame { width:calc(100% - 28px); }
+    .demo .frame { display:grid; grid-template-columns:minmax(0,1fr) auto; column-gap:7px; row-gap:3px; }
+    .demo .scenario-list { grid-row:2; grid-column:1 / -1; }
+    .demo button { padding-inline:7px; }
+    .demo .reset { grid-row:1; grid-column:2; }
+    .masthead .frame { min-height:62px; }
+    .split { grid-template-columns:minmax(0,1fr); gap:17px; }
+    main { padding:24px 0 30px; }
+    .screen { gap:17px; }
+    .steps { gap:5px 9px; padding-top:13px; }
+    .steps li + li::before { width:7px; margin-right:1px; }
+    .demo [data-action="phone-frame"] { display:none; }
+    .fields { grid-template-columns:minmax(0,1fr); }
+    .tabs { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .hero svg { max-height:290px; }
+    .hero figcaption { padding:11px 14px; }
+  }
+  @media screen and (min-width:851px) {
+    body.phone { background:#20242b; display:flex; flex-direction:column; height:100vh; height:100dvh; overflow:hidden; }
+    body.phone main.frame { flex:1 1 auto; min-height:0; overflow-y:auto; overscroll-behavior:contain; }
+    body.phone .masthead .frame,
+    body.phone #progress,
+    body.phone main.frame,
+    body.phone footer .frame { width:390px; }
+    body.phone .masthead { background:transparent; border-bottom:none; margin-top:18px; }
+    body.phone .masthead .frame {
+    padding-inline:14px;
+      min-height:62px;
+      background:#fbfbf5;
+      border:1.5px solid #2b2f36;
+      border-bottom:0;
+      border-radius:16px 16px 0 0;
+    }
+    body.phone #progress,
+    body.phone main.frame {
+    padding-inline:14px;
+      background:var(--paper);
+      border-left:1.5px solid #2b2f36;
+      border-right:1.5px solid #2b2f36;
+    }
+    body.phone footer { border-top:none; }
+    body.phone footer .frame {
+    padding-inline:14px;
+      background:var(--paper);
+      border:1.5px solid #2b2f36;
+      border-top:0;
+      border-radius:0 0 16px 16px;
+      margin-bottom:28px;
+    }
+    body.phone .pipeline { grid-template-columns:1fr; }
+    body.phone .split { grid-template-columns:minmax(0,1fr); gap:17px; }
+    body.phone .hero svg { max-height:290px; }
+    body.phone .tabs { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  body.phone main { padding:24px 14px 30px; }
+    body.phone .screen { gap:17px; }
+    body.phone .steps { gap:5px 9px; padding-top:13px; }
+    body.phone .steps li + li::before { width:7px; margin-right:1px; }
+    body.phone h1 { font-size:2.1rem; }
+    body.phone h2 { font-size:1.22rem; }
+    body.phone .metric { font-size:1.65rem; }
+    body.phone .metric.small-metric { font-size:1.25rem; }
+    body.phone .panel { padding:16px; }
+    body.phone .document { padding:16px; }
+    body.phone .dialog-inner { padding:17px; }
+  }
+  @media (max-width:365px) {
+    .fields { grid-template-columns:minmax(0,1fr); }
+    .photos { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  }
+  .photo.actionable { cursor:pointer; }
+  .photo-recovery { grid-column:1 / -1; border:1.5px solid #b56c29; background:var(--sand); border-radius:12px; padding:6px 10px; display:grid; gap:4px; }
+  .photo-recovery .actions { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .photo-recovery .actions button { width:100%; min-height:40px; padding:8px 10px; font-size:.88rem; }
+  .photo-recovery .actions [data-action="photo-why"] { grid-column:1 / -1; justify-content:flex-start; min-height:28px; padding:2px; background:transparent; border-color:transparent; }
+  .capture-step .actions button { min-height:40px; padding:8px 12px; }
+  .capture-step { border:1px solid var(--line); border-radius:12px; padding:10px 12px; background:#edf2e7; display:grid; gap:6px; }
+  details.trace-panel summary { cursor:pointer; font-weight:700; }
+  .photo.actionable:hover { border-color:var(--green); box-shadow:0 0 0 2px var(--mint); }
+  #scope-suggestion { font-weight:400; text-align:left; background:#fff; border:1.5px dashed #8aa48d; }
+  .presenter-zone { border:1.5px dashed #7a6fa0; border-radius:12px; padding:10px 12px; background:#efeaf8; display:grid; gap:9px; }
+  .presenter-tag { font-size:.68rem; letter-spacing:.12em; font-weight:800; color:#4a3f78; text-transform:uppercase; }
+  button.presenter { background:#463d6e; color:#fff; border-color:#463d6e; }
+  button.presenter:hover:not(:disabled) { background:#372e59; color:#fff; border-color:#463d6e; }
+  .estimate-sticky { position:sticky; bottom:-18px; z-index:3; display:flex; flex-direction:column; align-items:flex-start; gap:2px; background:var(--dark); color:#fff; border-radius:14px; padding:10px 16px; box-shadow:0 6px 24px #102d2540; }
+  .estimate-spacer { height:88px; }
+  .estimate-sticky .small { color:#cfe0cf; }
+  .estimate-sticky strong { font-variant-numeric:tabular-nums; }
+  @media print {
+    body { background:white; }
+    .demo,.masthead,#progress,footer,.no-print,.toast { display:none !important; }
+    .frame { width:100%; }
+    main { padding:0; }
+    .document { break-inside:avoid; }
+  }
+</style>
+</head>
+<body class="phone">
+<aside class="demo" aria-label="Demo controls">
+  <div class="frame">
+    <strong>DEMO CONTROLS · PRESENTER</strong>
+    <div class="scenario-list">
+      <button type="button" data-action="scenario" data-value="first_job" aria-pressed="true">Roofer first job</button>
+      <button type="button" data-action="scenario" data-value="explorer" aria-pressed="false">No job yet</button>
+      <button type="button" data-action="scenario" data-value="follow_up" aria-pressed="false">Returning follow-up</button>
+      <button type="button" data-action="phone-frame" aria-pressed="true">Phone frame</button>
+    </div>
+    <button type="button" class="reset" data-action="reset">Reset scenario</button>
+      </div>
+    </aside>
+<header class="masthead">
+  <div class="frame">
+    <div class="brand">
+      <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m3 11 9-7 9 7M5.5 11v7h13v-7M9 18v-5h6v5"/></svg></span>
+      <span>First Job, Finished</span>
+    </div>
+    <div class="mast-actions">
+      <button type="button" class="compact quiet" id="jobs-nav" data-action="jobs">My jobs</button>
+    </div>
+  </div>
+</header>
+<div class="frame" id="progress"></div>
+<main class="frame" id="app"></main>
+<footer>
+  <div class="frame">
+    <p class="small">Independent Hover concept · Offline simulation</p>
+    <button type="button" class="compact quiet" data-action="events">Demo events</button>
+  </div>
+</footer>
+<dialog id="dialog" aria-labelledby="dialog-title"></dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+  'use strict';
+
+  const byId = id => document.getElementById(id);
+  const app = byId('app');
+  const dialog = byId('dialog');
+  const currency = new Intl.NumberFormat('en-US', {style:'currency', currency:'USD', maximumFractionDigits:2, minimumFractionDigits:0});
+  const decimal = new Intl.NumberFormat('en-US', {maximumFractionDigits:2});
+  const money = amount => currency.format(amount);
+  const qty = amount => decimal.format(amount);
+  const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({
+    '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
+  })[char]);
+  const icons = {
+    roof:'<path d="m2 12 10-8 10 8M5 11v9h14v-9M9 20v-6h6v6"/>',
+    layers:'<path d="m2 8 10-5 10 5-10 5-10-5Zm0 4 10 5 10-5M2 16l10 5 10-5"/>',
+    compass:'<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5 5-2Z"/>',
+    camera:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="m8 7 2-3h4l2 3"/><circle cx="12" cy="13.5" r="3"/>',
+    images:'<rect x="6" y="5" width="15" height="14" rx="2"/><path d="M3 8v12a2 2 0 0 0 2 2h12m-8-6 4-4 3 2 2-2 3 3"/><circle cx="10" cy="9" r=".5"/>',
+    link:'<path d="m9 15 6-6M7 16l-1 1a3.5 3.5 0 0 1-5-5l5-5a3.5 3.5 0 0 1 5 0m2 10a3.5 3.5 0 0 0 5 0l5-5a3.5 3.5 0 0 0-5-5l-1 1" transform="translate(1 0) scale(.92 1)"/>',
+    arrow:'<path d="M4 12h15m-6-6 6 6-6 6"/>'
+  };
+  const icon = name => `<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">${icons[name]}</svg>`;
+  const chip = (label, style = '') => `<span class="chip ${style}">${label}</span>`;
+  const button = (action, label, style = '', value = '', extra = '') =>
+    `<button type="button" class="${style}" data-action="${action}" ${value ? `data-value="${escape(value)}"` : ''} ${extra}>${label}</button>`;
+  const primary = (action, label, value = '', extra = '') => button(action, label, 'primary', value, extra);
+  const back = (action, label = 'Back', value = '') => button(action, label, 'quiet', value);
+  const notice = (content, warning = false) => `<div class="notice${warning ? ' warn' : ''}">${content}</div>`;
+  const row = (label, value) => `<div><dt>${label}</dt><dd>${value}</dd></div>`;
+  const heading = (label, title, description = '') => `<header class="heading"><p class="eyebrow">${label}</p><h1 id="screen-title" tabindex="-1">${title}</h1>${description ? `<p class="lede">${description}</p>` : ''}</header>`;
+  const fieldChoice = (action, label, symbol, value, description = '', selected) =>
+    button(action, `${icon(symbol)}<span>${label}${description ? `<small>${description}</small>` : ''}</span>${selected === undefined ? icon('arrow') : '<i class="select-dot" aria-hidden="true"></i>'}`,
+      'choice', value, selected === undefined ? '' : `aria-pressed="${selected}"`);
+
+  const sample = Object.freeze({
+    id:'SAMPLE-001', area:2000, waste:10, labor:180, disposal:600, markup:20,
+    materials:Object.freeze({
+      standard:Object.freeze({name:'Standard shingle', rate:130}),
+      architectural:Object.freeze({name:'Architectural shingle', rate:155})
+    })
+  });
+  const intents = {quote:'Quote a roofing job', materials:'Plan materials', explore:'Just exploring'};
+  const angles = ['Front','Front L','Left','Back L','Back','Back R','Right','Front R'];
+  const sampleTabs = {measure:'Measurements', materials:'Materials', estimate:'Estimate', proposal:'Customer view'};
+  const taxOptions = {separate:'Exclude tax from this preview', confirm:'Confirm applicable tax with the homeowner separately'};
+  const standardScope = 'Remove existing roof covering and install replacement shingles. Include tear-off debris disposal.';
+  const suggestion = 'Confirm underlayment and flashing needs after a site review.';
+  const costFields = [
+    {key:'material', title:'Material ($ per order sq)', max:5000},
+    {key:'labor', title:'Labor ($ per installed sq)', max:5000},
+    {key:'disposal', title:'Disposal / other ($)', max:100000},
+    {key:'markup', title:'Markup (%)', max:200}
+  ];
+  const blankCosts = () => ({material:'', labor:'', disposal:'', markup:''});
+  const fixtureDay = 'today';
+  const exampleInviteText = 'Demo only: Could you take exterior photos from around the house for our roof quote? In a live workflow you would receive a secure capture link with instructions.';
+  const defaultFollowUp = 'Hi, following up on the roof proposal I shared. One choice is still open: standard or architectural shingles — I can walk through how each one changes the quote. Happy to go over the options or answer any questions.';
+  const explorerStorageKey = 'first-job-finished-explorer-v2.1';
+
+  function geometry(area, waste) {
+    const installed = area / 100;
+    const unrounded = area * (100 + waste) / 10000;
+    return {installed, unrounded, order:Math.ceil(unrounded)};
+  }
+
+  function price(area, waste, inputs) {
+    const {installed, order} = geometry(area, waste);
+    const cents = amount => Math.round((amount + Number.EPSILON) * 100);
+    const material = cents(order * Number(inputs.material));
+    const labor = cents(installed * Number(inputs.labor));
+    const disposal = cents(Number(inputs.disposal));
+    const subtotal = material + labor + disposal;
+    const markup = Math.round(subtotal * Number(inputs.markup) / 100);
+    return {material:material / 100, labor:labor / 100, disposal:disposal / 100, subtotal:subtotal / 100,
+      markup:markup / 100, total:(subtotal + markup) / 100};
+  }
+
+  function costProblem(raw, max) {
+    const value = String(raw).trim();
+    if (!value) return 'Enter a value.';
+    if (!/^(?:\d+(?:\.\d{0,2})?|\.\d{1,2})$/.test(value) || Number(value) > max) {
+      return `Enter 0 to ${qty(max)}, with up to two decimal places.`;
+    }
+    return '';
+  }
+
+  function newProject(id, intent, defaults = null) {
+    return {
+      id, intent, label:'', entry:'self', method:'', photos:[], paused:false, manualReview:false,
+      email:'', consent:false, identityTried:false, scopeAccess:'none', uploaded:false,
+      processing:'idle', progress:0, retryNote:'', area:null, waste:defaults?.waste ?? 10,
+      costs:defaults ? {...defaults.costs} : blankCosts(), tax:defaults?.tax ?? '',
+      scope:'', scopeSource:'suggested', suggestionState:'suggested', siteNote:suggestion, estimateStarted:false,
+      reviewed:false, preview:null, saved:false, sendEvidence:'none', followUp:'', followUpState:'none', followUpReviewed:false, materialChoice:null
+    };
+  }
+
+  function seed(scenario, restoredExplorer) {
+    const route = scenario === 'explorer' ? 'explorer' : scenario === 'follow_up' ? 'jobs' : 'welcome';
+    const state = {
+      scenario, route, intent:'quote', hasLiveJob:scenario === 'explorer' ? false : null,
+      baseline:Object.freeze({answer:scenario === 'explorer' ? 'no' : scenario === 'follow_up' ? 'unknown' : 'unrecorded',
+        evidence:scenario === 'explorer' ? 'self-report fixture' : 'none'}),
+      sampleTab:'measure', sampleMaterial:'standard', sampleFrom:'welcome', jobs:[], counter:0, currentId:null,
+      defaults:null, practice:null, inviteToken:'valid', invitationRestricted:false,
+      explorer:restoredExplorer || {shortcut:false, reminder:false, timing:'next_week', date:''}, events:[]
+    };
+    if (scenario === 'follow_up') {
+      const draft = newProject('DEMO-JOB-DRAFT-02','quote');
+      Object.assign(draft, {label:'Cedar roof replacement', scopeAccess:'full', uploaded:true, processing:'ready',
+        area:1900, scope:standardScope, estimateStarted:true, tax:'separate', costs:{material:'',labor:'180',disposal:'600',markup:'20'}});
+      const sent = newProject('DEMO-JOB-SENT-03','quote');
+      Object.assign(sent, {label:'Maple roof proposal', sendEvidence:'user_marked_external', sentAt:'recently', materialChoice:'open'});
+      state.jobs.push(draft, sent);
+    }
+    return state;
+  }
+
+  function loadExplorer() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(explorerStorageKey) || 'null');
+      if (saved && saved.shortcut === true) {
+        return {shortcut:true, reminder:saved.reminder === true,
+          timing:['next_week','month','date'].includes(saved.timing) ? saved.timing : 'next_week',
+          date:typeof saved.date === 'string' ? saved.date : ''};
+      }
+    } catch { /* file:// storage can be unavailable */ }
+    return null;
+  }
+
+  const restoredExplorer = loadExplorer();
+  let state = seed(restoredExplorer ? 'explorer' : 'first_job', restoredExplorer);
+  let toastTimer;
+  let dialogTrigger;
+  let activeDialogName = '';
+  const current = () => state.jobs.find(job => job.id === state.currentId);
+  const jobName = job => escape(job.label || 'Your roof job (simulated)');
+  const canSeeResult = job => Boolean(job && job.uploaded && job.scopeAccess === 'full' && job.processing === 'ready' && job.area !== null);
+  const canSeeJobs = () => !state.invitationRestricted;
+  const captureComplete = job => job.photos.length === 8 && job.photos.every(photo => photo !== 'missing') &&
+    (job.photos.every(photo => photo === 'ready') || job.manualReview);
+  const costsValid = job => costFields.every(({key,max}) => !costProblem(job.costs[key],max));
+  const estimateValid = job => canSeeResult(job) && costsValid(job) && Object.hasOwn(taxOptions,job.tax) && Boolean(job.scope.trim());
+  const previewAllowed = job => estimateValid(job) && job.reviewed;
+
+  function log(event, detail = '') {
+    state.events.push({event, detail});
+    if (state.events.length > 80) state.events.shift();
+  }
+
+  function toast(message) {
+    clearTimeout(toastTimer);
+    byId('toast').textContent = message;
+    toastTimer = setTimeout(() => { byId('toast').textContent = ''; }, 2400);
+  }
+
+  function go(route, focus = true) {
+    closeDialog();
+    state.route = route;
+    render();
+    if (focus) {
+      byId('screen-title')?.focus({preventScroll:true});
+      byId('app').scrollTop = 0;
+      window.scrollTo(0,0);
+    }
+  }
+
+  function redraw(action, value = '') {
+    render();
+    const control = Array.from(app.querySelectorAll('[data-action]')).find(element =>
+      element.dataset.action === action && (!value || element.dataset.value === value));
+    (control || byId('screen-title'))?.focus({preventScroll:true});
+  }
+
+  function setScenario(scenario, resetting = false) {
+    if (scenario === 'explorer' || (resetting && (state.explorer.shortcut || state.explorer.reminder))) {
+      try { localStorage.removeItem(explorerStorageKey); } catch { /* optional persistence */ }
+    }
+    if (location.hash === '#roof-quote-shortcut') clearShortcutHash();
+    state = seed(scenario);
+    if (!resetting) log('onboarding_entry_viewed', 'Scenario fixture opened');
+    go(state.route);
+    toast(resetting ? 'Scenario reset.' : 'Demo scenario loaded.');
+  }
+
+  function clearShortcutHash() {
+    try { history.replaceState(null, '', location.pathname + location.search); } catch { /* sandboxed file browsing */ }
+  }
+
+  function persistExplorer() {
+    try {
+      localStorage.setItem(explorerStorageKey, JSON.stringify(state.explorer));
+      return true;
+    } catch { return false; }
+  }
+
+  function openDialog(name, title, content) {
+    if (!dialog.open) dialogTrigger = document.activeElement;
+    activeDialogName = name;
+    dialog.innerHTML = `<div class="dialog-inner stack"><div class="dialog-head"><h2 id="dialog-title">${title}</h2>
+      ${button('close','<span aria-hidden="true">×</span>','dialog-close','','aria-label="Close dialog"')}</div>${content}</div>`;
+    if (!dialog.open) dialog.showModal();
+    dialog.querySelector('button')?.focus();
+  }
+
+  function closeDialog() {
+    if (dialog.open) dialog.close();
+    activeDialogName = '';
+  }
+
+  dialog.addEventListener('close', () => {
+    if (dialog.open) return;
+    activeDialogName = '';
+    if (dialogTrigger?.isConnected && document.activeElement === document.body) dialogTrigger.focus();
+  });
+
+  function planArt() {
+    return `<svg viewBox="0 0 560 395" role="img" aria-label="Synthetic top-down plan of the sample roof with per-plane quantities">
+      <defs><pattern id="grid" width="25" height="25" patternUnits="userSpaceOnUse"><path d="M25 0H0v25" fill="none" stroke="#9eb59e" stroke-opacity=".38"/></pattern>
+      <pattern id="shingles" width="20" height="11" patternUnits="userSpaceOnUse"><path d="M0 .5h20M5 .5v5m11 0v5.5M0 5.5h20" fill="none" stroke="#193e2b" stroke-opacity=".22"/></pattern></defs>
+      <path fill="#dfe9d8" d="M0 0h560v395H0z"/><path fill="url(#grid)" d="M0 0h560v395H0z"/>
+      <g stroke="#294837" stroke-linejoin="round" stroke-width="2">
+        <path d="M120 80h320l-60 115H180z" fill="#728c76"/>
+        <path d="M120 310h320l-60-115H180z" fill="#638269"/>
+        <path d="M120 310V80l60 115z" fill="#84997f"/>
+        <path d="M440 310V80l-60 115z" fill="#84997f"/>
+        <path d="M120 310h320l-60-115H180z" fill="url(#shingles)" stroke="none"/>
+        <path d="M180 195h200" fill="none" stroke-width="3"/>
+      </g>
+      <g fill="#335b43"><circle cx="280" cy="130" r="3"/><circle cx="280" cy="255" r="3"/><circle cx="138" cy="195" r="3"/><circle cx="422" cy="195" r="3"/></g>
+      <g class="anno-labels" fill="#294c38" font-family="system-ui,sans-serif" font-size="11" font-weight="750" letter-spacing="1.5">
+        <text x="28" y="42">ROOF PLAN · TOP-DOWN TAKEOFF</text>
+        <text x="280" y="122" text-anchor="middle">BACK SLOPE</text>
+        <text x="280" y="142" text-anchor="middle">620 SQ FT</text>
+        <text x="280" y="252" text-anchor="middle">FRONT SLOPE</text>
+        <text x="280" y="272" text-anchor="middle">620 SQ FT</text>
+        <text x="24" y="188">LEFT SLOPE</text>
+        <text x="24" y="206">380 SQ FT</text>
+        <text x="536" y="188" text-anchor="end">RIGHT SLOPE</text>
+        <text x="536" y="206" text-anchor="end">380 SQ FT</text>
+        <text x="280" y="352" text-anchor="middle">TOTAL 2,000 SQ FT · 20.0 INSTALLED SQ → 22 ORDER SQ AT 10% WASTE</text>
+      </g>
+      <path d="M30 28h17m-17 0v17m500-17h-17m17 0v17M30 369h17m-17 0v-17m500 17h-17m17 0v-17" fill="none" stroke="#76947b"/>
+    </svg>`;
+  }
+
+  function splitArt() {
+    return `<svg viewBox="0 0 560 395" role="img" aria-label="Synthetic split view of the same sample roof in standard and architectural shingles">
+      <defs><pattern id="grid" width="25" height="25" patternUnits="userSpaceOnUse"><path d="M25 0H0v25" fill="none" stroke="#9eb59e" stroke-opacity=".38"/></pattern>
+      <pattern id="shingles" width="20" height="11" patternUnits="userSpaceOnUse"><path d="M0 .5h20M5 .5v5m11 0v5.5M0 5.5h20" fill="none" stroke="#193e2b" stroke-opacity=".22"/></pattern></defs>
+      <path fill="#dfe9d8" d="M0 0h560v395H0z"/><path fill="url(#grid)" d="M0 0h560v395H0z"/>
+      <path d="M0 300h560v95H0z" fill="#f4efdc"/>
+      <g stroke="#294837" stroke-linejoin="round" stroke-width="2">
+        <path d="M170 70h110v222H70z" fill="#9c8d77"/>
+        <path d="M280 70h110l100 222H280z" fill="#52745a"/>
+        <path d="M170 70h110v222H70z" fill="url(#shingles)" stroke="none"/>
+        <path d="M280 70h110l100 222H280z" fill="url(#shingles)" stroke="none"/>
+        <path d="M160 70h240" fill="none" stroke-width="5"/>
+      </g>
+      <g stroke="#193e2b" stroke-opacity=".25"><path d="M150 115h260M130 160h300M109 205h342M89 250h382"/></g>
+      <path d="M280 70v222" stroke="#f5f5ee" stroke-width="2" stroke-dasharray="6 5"/>
+      <path d="M60 292h440v10H60z" fill="#496853"/>
+      <g class="anno-labels" fill="#294c38" font-family="system-ui,sans-serif" font-size="11" font-weight="750" letter-spacing="1.5">
+        <text x="70" y="45">STANDARD SHINGLE</text>
+        <text x="490" y="45" text-anchor="end">ARCHITECTURAL SHINGLE</text>
+        <text x="70" y="345">STANDARD · $130 / SQ</text>
+        <text x="490" y="345" text-anchor="end">ARCHITECTURAL · $155 / SQ</text>
+        <text x="280" y="378" text-anchor="middle">SAME MEADOW LANE ROOF · TWO FINISHES</text>
+      </g>
+      <path d="M30 28h17m-17 0v17m500-17h-17m17 0v17M30 369h17m-17 0v-17m500 17h-17m17 0v-17" fill="none" stroke="#76947b"/>
+    </svg>`;
+  }
+
+  function roofArt(highlight = false, architectural = false, lens = 'quote') {
+    if (lens === 'materials') return planArt();
+    if (lens === 'options') return splitArt();
+    const roof = architectural ? '#52745a' : highlight ? '#c7dc89' : '#638269';
+    const annotation = {
+      quote: {
+        leaders:'M130 190H74v-38h-20m337-45 32-33h80m-76 152h55v28h26',
+        dots:'<circle cx="130" cy="190" r="3"/><circle cx="391" cy="107" r="3"/><circle cx="427" cy="226" r="3"/>',
+        labels:'<text x="28" y="137">EXTERIOR</text><text x="420" y="62">ROOF PLANE</text><text x="467" y="271">EAVE</text>'
+      },
+      materials: {
+        leaders:'M365 126l52-56h83M267 142l-55-63H61M415 188h45v92h60',
+        dots:'<circle cx="365" cy="126" r="3"/><circle cx="267" cy="142" r="3"/><circle cx="415" cy="188" r="3"/>',
+        labels:'<text x="418" y="59">ORDER QTY</text><text x="61" y="68">WASTE · 10%</text><text x="528" y="297" text-anchor="end">TEAR-OFF · DISPOSAL</text>'
+      },
+      options: {
+        leaders:'M275 149l-65-73H56M369 157l53-74h100M422 185h50v90h54',
+        dots:'<circle cx="275" cy="149" r="3"/><circle cx="369" cy="157" r="3"/><circle cx="422" cy="185" r="3"/>',
+        labels:'<text x="56" y="64">STANDARD</text><text x="422" y="70">ARCHITECTURAL</text><text x="528" y="292" text-anchor="end">COMPARE FINISHES</text>'
+      }
+    }[lens];
+    return `<svg viewBox="0 0 560 395" role="img" aria-label="Synthetic architectural illustration of a house with highlighted roof planes">
+      <defs><pattern id="grid" width="25" height="25" patternUnits="userSpaceOnUse"><path d="M25 0H0v25" fill="none" stroke="#9eb59e" stroke-opacity=".38"/></pattern>
+      <pattern id="shingles" width="20" height="11" patternUnits="userSpaceOnUse"><path d="M0 .5h20M5 .5v5m11 0v5.5M0 5.5h20" fill="none" stroke="#193e2b" stroke-opacity=".22"/></pattern></defs>
+      <path fill="#dfe9d8" d="M0 0h560v395H0z"/><path fill="url(#grid)" d="M0 0h560v395H0z"/>
+      <circle cx="281" cy="178" r="131" fill="#eaf0dd" stroke="#c6d5bc"/>
+      <path d="m66 312 192-87 232 52-192 94z" fill="#b9cbb0"/><path d="m66 312 232 59 192-94" fill="none" stroke="#8fa78d" stroke-width="1.5"/>
+      <path d="m108 313 146-67 181 44-151 68z" fill="#728c76" opacity=".22"/>
+      <g stroke="#294837" stroke-linejoin="round" stroke-width="2">
+        <path d="M145 215v77l144 40v-91l-69-83z" fill="#f4efdc"/>
+        <path d="m289 241 126-58v94l-126 55z" fill="#cad3b7"/>
+        <path d="m133 215 88-86 82 109-14 7-70-92-70 69z" fill="#476953"/>
+        <path d="m221 129 122-55 84 109-124 55z" fill="${roof}"/>
+        <path d="m221 129 122-55 84 109-124 55z" fill="url(#shingles)" stroke="none"/>
+        ${lens === 'materials' ? '<path d="m221 129 122-55 84 109-124 55z" fill="url(#grid)" stroke="none"/>' : ''}
+        <path d="m155 218 66-65 65 86" fill="none" stroke="#8c9c83"/>
+        <path d="m201 309 30 8v-49l-30-8z" fill="#66846c"/>
+        <path d="m159 239 28 7v26l-28-8zm87 20 26 7v27l-26-7z" fill="#a7c1af"/>
+        <path d="m309 257 31-14v25l-31 14zm58-26 31-14v25l-31 14z" fill="#a7c1af"/>
+        <path d="M173 243v25m86-5v26m65-39v25m59-51v25" fill="none" stroke="#496853" stroke-width="1"/>
+        <path d="m296 316 114-51m-263 12 49 14m39 12 49 14" fill="none" stroke="#96a48a" stroke-width="1"/>
+      </g>
+      <g fill="none" stroke="#54765e" stroke-width="1.2" stroke-dasharray="4 4"><path d="${annotation.leaders}"/></g>
+      <g fill="#335b43">${annotation.dots}</g>
+      <g class="anno-labels" fill="#294c38" font-family="system-ui,sans-serif" font-size="11" font-weight="750" letter-spacing="1.5">
+        ${annotation.labels}
+      </g>
+      <path d="M30 28h17m-17 0v17m500-17h-17m17 0v17M30 369h17m-17 0v-17m500 17h-17m17 0v-17" fill="none" stroke="#76947b"/>
+    </svg>`;
+  }
+
+  function hero({highlight = false, architectural = false, job = false, lens = 'quote', compact = false, bare = false} = {}) {
+    const zoomed = compact && bare && lens === 'quote';
+    const art = zoomed
+      ? roofArt(highlight,architectural,lens).replace('viewBox="0 0 560 395"','viewBox="120 60 320 200" preserveAspectRatio="xMidYMid slice"')
+      : roofArt(highlight,architectural,lens);
+    return `<figure class="hero${compact ? ' compact' : ''}${zoomed ? ' sample-zoom' : ''}">${art}${bare ? '' : `
+      <figcaption><strong>${job ? 'Illustrative roof model' : 'Meadow Lane'}</strong>
+      <span>${job ? 'Synthetic result illustration' : 'Fictional sample property'}</span></figcaption>`}</figure>`;
+  }
+
+  function landingHero(intent) {
+    const lens = {quote:'quote', materials:'materials', explore:'options'}[intent] || 'quote';
+    const art = roofArt(false,false,lens).replace('viewBox="0 0 560 395"','viewBox="0 0 560 395" preserveAspectRatio="xMidYMid slice"');
+    return `<figure class="hero landing-hero" role="img" aria-label="Sample roof preview for ${intents[intent]}">${art}${chip('SAMPLE','sample')}</figure>`;
+  }
+
+  function photoArt(index) {
+    const shift = (index % 4) * 11;
+    return `<svg viewBox="0 0 160 80" aria-hidden="true"><rect width="160" height="80" fill="#dfe9d8"/>
+      <path d="M0 65h160v15H0z" fill="#c4d4b7"/><circle cx="131" cy="20" r="13" fill="#eaf0d7"/>
+      <g transform="translate(${shift} 0)" stroke="#345640" stroke-width="2" stroke-linejoin="round">
+      <path d="M29 42v24h76V42L71 26z" fill="#f6f0dd"/><path d="m22 43 38-26 16 1 36 26H95L60 25 37 44z" fill="#718a6c"/>
+      <path d="M58 65V48h14v17m11-16h13v10H83zm-45-1h12v10H38z" fill="#abc3ad"/></g></svg>`;
+  }
+
+  function photoTile(status, index, caption = angles[index], action = '') {
+    const ready = status === 'ready';
+    const blur = status === 'blur';
+    return `<div class="photo ${blur || status === 'missing' ? 'warn' : ''}${action ? ' actionable' : ''}"${action ? ` data-action="${action}" role="button" tabindex="0" title="Retake photo ${index + 1}"` : ''}>
+      ${ready || blur ? photoArt(index) : `<div class="photo-empty" aria-hidden="true">${icon('camera')}</div>`}
+      <div class="caption"><strong>${index + 1}. ${caption}</strong>${ready ? 'Ready' : blur ? 'Possible blur' : status === 'missing' ? 'Missing angle' : 'Waiting'}</div></div>`;
+  }
+
+
+  function welcomeScreen() {
+    return `<div class="screen">
+      <div class="stack loose">
+        ${heading('Roofing workspace','What do you need to get done today?')}
+        ${landingHero(state.intent)}
+        <fieldset><legend>Pick a goal</legend><div class="choices">
+          ${fieldChoice('intent',intents.quote,'roof','quote','',state.intent === 'quote')}
+          ${fieldChoice('intent',intents.materials,'layers','materials','',state.intent === 'materials')}
+          ${fieldChoice('intent',intents.explore,'compass','explore','',state.intent === 'explore')}
+        </div></fieldset>
+        <fieldset><legend>Do you have a roof to quote today?</legend><div class="seg">
+          ${button('readiness','Yes','','yes',`aria-pressed="${state.hasLiveJob === true}"`)}
+          ${button('readiness','Not yet','','no',`aria-pressed="${state.hasLiveJob === false}"`)}
+        </div></fieldset>
+        <div class="stack tight">
+          <div class="actions">${primary('sample','See a sample roof quote') }
+            ${back('direct','Skip the example and start my job')}</div>
+          <p class="small">Sample prices and job details are illustrative. No account needed to explore.</p>
+          ${state.scenario === 'first_job' ? `<div>${back('open-invite','Open example homeowner invitation')}</div>` : ''}
+        </div>
+      </div>
+    </div>`;
+  }
+
+  function sampleScreen() {
+    const sampleLens = {quote:'quote', materials:'materials', explore:'options'}[state.intent] || 'quote';
+    const lensNote = {
+      quote:'Roof measurements and sample estimate for Meadow Lane.',
+      materials:'See quantities and 10% waste for this sample roof.',
+      options:'Compare standard and architectural shingles. This doesn’t create a job.'
+    }[sampleLens];
+    const material = sample.materials[state.sampleMaterial];
+    const samplePrice = rate => price(sample.area,sample.waste,{material:rate,labor:sample.labor,disposal:sample.disposal,markup:sample.markup});
+    const breakdown = samplePrice(material.rate);
+    const {installed,order} = geometry(sample.area,sample.waste);
+    const label = chip('SAMPLE — NOT YOUR PROPERTY','sample');
+    const difference = breakdown.total - samplePrice(sample.materials.standard.rate).total;
+    const total = `<div class="total"><p class="metric small-metric">${money(breakdown.total)} <small style="font-size:.68rem;letter-spacing:0">before tax</small></p>
+      <small>SAMPLE / ILLUSTRATIVE${difference ? ` · +${money(difference)} vs. standard` : ''}</small></div>`;
+    const panels = {
+      measure:`<h2>Roof measurements</h2><div class="duo"><div><p class="metric small-metric">${qty(sample.area)} sq ft</p><p class="small">Roof area</p></div><div><p class="metric small-metric">${installed.toFixed(1)} squares</p><p class="small">Installed roof area</p></div></div>
+        <p class="small">One roofing square covers 100 sq ft. The marked roof plane illustrates where the area comes from.</p>`,
+      materials:`<h2>Material quantities</h2><p class="metric small-metric">${order} order squares</p><p>${installed} installed squares × ${(1 + sample.waste / 100).toFixed(2)} = ${order} with ${sample.waste}% waste.</p>
+        <p class="small">Roof details and supplier packaging can change real orders.</p>`,
+      estimate:`<h2>Sample estimate</h2><dl class="rows">
+        ${row(`Materials · ${order} × ${money(material.rate)}`,money(breakdown.material))}
+        ${row(`Labor · ${installed} × ${money(sample.labor)}`,money(breakdown.labor))}${row('Disposal',money(breakdown.disposal))}
+        ${row('Subtotal',money(breakdown.subtotal))}${row(`Markup · ${sample.markup}% of subtotal`,money(breakdown.markup))}</dl>`,
+      proposal:`<div class="document stack tight"><p class="watermark">DEMO ONLY · SAMPLE</p><h2>Meadow Lane roof proposal</h2>
+        <p>Replace the existing roof covering with ${material.name.toLowerCase()} and remove tear-off debris.</p>
+        <p class="small">${order} order squares · Fictional homeowner example</p></div>`
+    };
+    const toExplorer = state.sampleFrom === 'explorer' || state.hasLiveJob === false || state.intent === 'explore';
+    return `<div class="screen">
+      ${heading('Finished job example','Explore a sample roof quote')}
+      <div class="stack tight sample-hero">${hero({highlight:state.sampleTab === 'measure', architectural:state.sampleMaterial === 'architectural', lens:sampleLens, compact:true, bare:true})}<p class="lens-note">${lensNote}</p></div>
+      <div class="stack tight">${label}
+        <div class="tabs" aria-label="Sample work steps">
+          ${Object.entries(sampleTabs).map(([key,value]) => button('sample-tab',value,'',key,`aria-pressed="${state.sampleTab === key}"`)).join('')}
+        </div>
+        ${total}
+      </div>
+      <div class="panel stack" aria-label="Sample project details">
+        ${panels[state.sampleTab]}
+        <fieldset><legend>Sample roof material</legend><div class="seg">
+          ${Object.entries(sample.materials).map(([key,item]) => button('sample-material',item.name,'compact',key,`aria-pressed="${state.sampleMaterial === key}"`)).join('')}
+        </div></fieldset>
+      </div>
+      <div class="actions">
+        ${toExplorer ? primary('explorer','No job to quote yet') : primary('new-job','Make this for my customer')}
+        ${toExplorer ? button('new-job','I have a job now') : button('direct','Skip preview and start my job')}
+        ${toExplorer ? '' : back('explorer','Save this idea for later')}
+        ${back(toExplorer ? 'explorer' : 'welcome','Back')}
+      </div>
+    </div>`;
+  }
+
+  function explorerScreen() {
+    const explorer = state.explorer;
+    const reminderText = explorer.reminder ? ({
+      next_week:'Next week', month:'In a month', date:explorer.date
+    })[explorer.timing] : '';
+    return `<div class="screen">
+      ${heading('No job yet','No roof to quote yet?','Explore a completed sample or save a shortcut so you can go straight to a fresh quote when you have a property.')}
+      <div class="screen split">
+        <section class="panel stack">
+          <div class="panel-head"><h2>Explore on a sample</h2>${chip('SAMPLE','sample')}</div>
+          <div class="duo">
+            <p><strong>${qty(sample.area)} sq ft</strong><br><span class="small">Sample roof area</span></p>
+            <p><strong>${geometry(sample.area,sample.waste).order} order squares</strong><br><span class="small">At ${sample.waste}% waste</span></p>
+          </div>
+          <p>Try both shingle options and see how the estimate and homeowner preview change.</p>
+          <div>${primary('explore-sample','Explore the sample')}</div>
+        </section>
+        <section class="panel soft stack">
+          <h2>Save a shortcut for a new roof quote</h2>
+          ${explorer.shortcut
+            ? `${notice('<strong>Roof quote shortcut saved.</strong> Open it below when you have a job.')}
+               <div class="actions">${primary('new-job','Open saved roof quote shortcut')}${button('bookmark','View saved shortcut')}</div>`
+            : `<div>${primary('save-shortcut','Save roof quote shortcut')}</div>`}
+          ${reminderText ? `<p class="small">Reminder preference: ${escape(reminderText)}. No message will be scheduled or sent.</p>` : ''}
+          <div class="actions">${button('reminder',explorer.reminder ? 'Edit reminder preference' : 'Remind me')}${back('explorer-exit','No thanks')}</div>
+        </section>
+      </div>
+      <div class="actions">${button('new-job','I have a job now')}${back('welcome','Back')}</div>
+    </div>`;
+  }
+
+  function explorerExitScreen() {
+    return `<div class="screen narrow">${heading('Next lead','Come back when you have a roof to quote.',
+      state.explorer.shortcut ? 'Your saved shortcut opens a fresh job shell.' : 'You can return to the example or start a fresh job when a lead arrives.')}
+      <div class="actions">${primary(state.explorer.shortcut ? 'new-job' : 'explorer',state.explorer.shortcut ? 'Open saved roof quote shortcut' : 'Back to explorer')}
+        ${state.explorer.shortcut ? back('explorer','Back to explorer') : ''}</div></div>`;
+  }
+
+  function shellScreen(job) {
+    return `<div class="screen narrow">
+      ${heading('Your demo project','Start a roof quote','Pick what you need to do and name the job if you want. The example roof stays separate.')}
+      <section class="panel stack">
+        <div class="panel-head"><h2>Job details</h2>${chip(escape(job.id),'neutral')}</div>
+        <label class="field">Goal<select id="job-intent">${Object.entries(intents).map(([key,value]) =>
+          `<option value="${key}" ${job.intent === key ? 'selected' : ''}>${value}</option>`).join('')}</select></label>
+        <label class="field">Job name <span class="small">Optional. A name for this job.</span>
+          <input id="job-label" maxlength="75" placeholder="e.g. First roof quote" value="${escape(job.label)}"></label>
+        <p class="small">New project${state.defaults ? ' · Using explicitly saved quote defaults' : ''}</p>
+        ${state.scenario === 'first_job' && job.id === 'DEMO-JOB-001' ? `<div>${back('open-invite','Open example homeowner invitation')}</div>` : ''}
+      </section>
+      <div class="actions">${primary('capture-choice','Continue to capture choices')}${back('jobs','Save in this tab')}${back('shell-back','Back')}</div>
+      <section class="panel soft stack tight">
+        <h2>Practice first · optional</h2><p class="small">Try one example roof photo and a retake. This will not add photos to your job.</p>
+        <div>${button('practice-start','Practice first · ~2 min')}</div>
+      </section>
+    </div>`;
+  }
+
+  function captureChoiceScreen(job) {
+    return `<div class="screen narrow">
+      ${heading('Capture options','How will you add roof photos?','This demo uses eight example roof photos. One photo will need a retake.')}
+      <div class="panel stack">
+        <div class="panel-head"><h2>How do you want to start?</h2>${chip('DEMO JOB','neutral')}</div>
+        <div class="panel-head"><p class="small">Goal · ${intents[job.intent]} · ${jobName(job)}</p>${back('job-shell','Change goal')}</div>
+        <div class="choices">
+          ${fieldChoice('take-photos','Try guided photo capture','camera','guided','I’m at the property.')}
+          ${fieldChoice('photos-import','I have existing photos','images','import','Check a simulated photo set.')}
+          ${fieldChoice('invite-homeowner','Invite homeowner','link','invite','Preview a capture invitation.')}
+        </div>
+      </div>
+      <div class="actions">${back('job-shell','Back to job details')}${back('jobs','Save in this tab')}</div>
+    </div>`;
+  }
+
+  function inviteScreen() {
+    const valid = state.inviteToken === 'valid';
+    const reasons = {expired:'This example link has expired.', revoked:'The owner revoked this example link.',
+      wrong_role:'This example link does not grant the contractor capture role.'};
+    return `<div class="screen narrow">
+      ${heading('Demo invitation — simulated access',valid ? 'Help with a roof quote' : 'This invitation can’t open a job',
+        valid ? 'You’ve been invited to add photos to a project.' : reasons[state.inviteToken])}
+      <section class="panel stack">
+        <div class="actions">${valid ? chip('ACCESS AUTHORIZED · CAPTURE ONLY')
+          : `${chip({expired:'LINK EXPIRED', revoked:'LINK REVOKED', wrong_role:'ROLE NOT RECOGNIZED'}[state.inviteToken],'warn')}${chip('ACCESS UNAVAILABLE','warn')}`}</div>
+        ${valid ? `<p><strong>Photo capture only.</strong></p>
+          <p class="small">The project stays with its owner. Viewing results or preparing a quote requires separate contractor access.</p>
+          <div class="actions">${primary('invite-start','Start photos')}${button('invite-help','Need help?')}</div>`
+          : `<p>No project details are available for this link.</p>
+            <div class="actions">${primary('invite-recover','Ask for a new invitation')}${button('invite-help','Need help?')}</div>`}
+      </section>
+      <div>${back('invite-exit','Leave invitation')}</div>
+    </div>`;
+  }
+
+  function practiceScreen() {
+    const rehearsal = state.practice;
+    const steps = {
+      frame:`<h2>Frame one side of the house</h2><p>Step back until the wall and roof edge fit in the frame. Keep the camera steady.</p>
+        <div>${primary('practice-photo','Take simulated photo')}</div>`,
+      blur:`<h2>Try a steadier photo</h2>${notice(`${chip('QUALITY CHECK','warn')} The practice photo looks blurry. Hold steady and retake this angle.`,true)}
+        <div>${primary('practice-retake','Retake practice photo')}</div>`,
+      ready:`<h2>Practice photo retaken.</h2><p>The replacement photo passed this demo quality check.</p>
+        <div>${primary('practice-finish',rehearsal.from === 'capture' ? 'Return to my photos' : 'Start my actual job')}</div>`
+    };
+    return `<div class="screen narrow">
+      ${heading('Optional practice','Take one practice photo.','Try the framing here first. Your job photos are separate.')}
+      <section class="panel stack">
+        ${chip('PRACTICE ONLY','sample')}
+        <div style="max-width:270px">${photoTile(rehearsal.step === 'blur' ? 'blur' : 'ready',0,'Framing example')}</div>
+        ${steps[rehearsal.step]}
+      </section>
+      <div>${back('practice-skip','Skip practice')}</div>
+    </div>`;
+  }
+
+  function nextCaptureIndex(job) {
+    for (let i = 0; i < 8; i++) {
+      if (job.photos[i] === undefined || job.photos[i] === null) return i;
+    }
+    return null;
+  }
+  function captureStepPanel(job, count) {
+    const blurOpen = job.photos[2] === 'blur' && !job.manualReview;
+    const missing = job.photos.includes('missing');
+    if (count >= 8 && !missing) return '';
+    if (blurOpen) return `<div class="capture-step"><p><strong>Photo 3 looks blurry.</strong></p>
+      <p class="small">Fix it with the choices under the photo.</p></div>`;
+    if (missing) return `<div class="capture-step"><p><strong>One angle is missing.</strong></p>
+      <p class="small">Add the right-side photo below to finish coverage.</p>
+      <div class="actions">${primary('photo-simulate','Load eight example roof photos','',job.paused ? 'disabled' : '')}</div></div>`;
+    const next = nextCaptureIndex(job);
+    if (next === null) return '';
+    return `<div class="capture-step">
+      <p><strong>Photo ${next + 1} of 8 · ${angles[next]}</strong></p>
+      <p class="small">Frame the ${angles[next].toLowerCase()} side. Step back until the wall and roof edge fit in the frame.</p>
+      <div class="actions">${primary('photo-take-one','Take demo photo','',job.paused ? 'disabled' : '')}${button('photo-simulate','Load eight example roof photos','',job.paused ? 'disabled' : '')}${chip('DEMO PHOTOS, NOT CAMERA IMAGES','neutral')}</div>
+    </div>`;
+  }
+
+  function captureScreen(job) {
+    const count = job.photos.filter(photo => photo === 'ready' || photo === 'blur').length;
+    const blurred = job.photos.includes('blur');
+    const missing = job.photos.includes('missing');
+    const invited = job.entry === 'invited';
+    const lede = count === 8
+      ? (blurred && !job.manualReview ? 'All eight angles ready. Review the blur flag or continue.' : 'All eight views are ready.')
+      : 'Photograph the house from all eight sides. If a photo looks blurry, you can retake it right away.';
+    let recovery = '';
+    if (blurred && !job.manualReview) {
+      recovery = `<div class="photo-recovery"><p>${chip('QUALITY CHECK','warn')} Photo 3 looks blurry.</p>
+        <div class="actions">${primary('photo-retake','Retake photo 3','',job.paused ? 'disabled' : '')}
+        ${button('photo-review','Keep flagged photo','','',job.paused || missing ? 'disabled' : '')}
+        ${back('photo-why','Why was this photo flagged?')}</div></div>`;
+    }
+    let feedback = '';
+    if (count === 8 && (!blurred || job.manualReview)) {
+      feedback = notice('<strong>All eight views are ready.</strong> Next, confirm who owns this roof job.');
+    }
+    if (missing) feedback += notice(`<div class="stack tight"><p>${chip('NEEDS REVIEW','warn')} The example import is missing a right-side photo. Add it before continuing.</p>
+      <div>${button('photo-missing','Add right-side photo','','',job.paused ? 'disabled' : '')}</div></div>`,true);
+    return `<div class="screen narrow">
+      ${heading(invited ? 'Invited capture · demo' : 'On-site capture','Take photos, sort later',lede)}
+      <section class="panel stack">
+        <div class="panel-head"><h2>Exterior coverage</h2>${chip(`${count}/8 photos${job.paused ? ' · PAUSED' : ''}`,job.paused ? 'warn' : '')}</div>
+        <div class="track" role="progressbar" aria-label="Captured angles" aria-valuemin="0" aria-valuemax="8" aria-valuenow="${count}"><span style="width:${count * 12.5}%"></span></div>
+        ${captureStepPanel(job, count)}
+        <div class="photos">${angles.map((_,index) => photoTile(job.photos[index],index,angles[index],job.photos[index] === 'blur' && !job.paused ? 'photo-retake' : '') + (index === 2 ? recovery : '')).join('')}</div>
+        ${job.paused ? notice('Paused. Photos stay in this open demo tab until you resume, reset, change scenarios, or close the file.') : ''}
+        ${feedback}
+        <div class="actions">
+          ${button('capture-pause',job.paused ? 'Resume' : 'Pause')}
+          ${invited ? back('invite-help','Need help?') : back('practice-start','Help me take good photos')}
+        </div>
+      </section>
+      <div class="actions">
+        ${primary('capture-continue','Continue','',!captureComplete(job) || job.paused ? 'disabled' : '')}
+        ${back(invited ? 'invite-return' : 'capture-choice','Back')}
+        ${invited ? back('invite-pause','Save in this tab') : back('jobs','Save in this tab')}
+      </div>
+    </div>`;
+  }
+
+  function identityScreen(job) {
+    const invited = job.entry === 'invited';
+    const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(job.email.trim());
+    return `<div class="screen narrow">
+      ${heading('Project ownership',invited ? 'Confirm this project’s capture access.' : 'Confirm who owns this job',
+        invited ? 'This example invitation lets you submit photos to the owner’s project. Measurement and estimate access are checked separately.'
+          : 'This example asks for an email to show who would own the job. Nothing is uploaded.')}
+      <form id="identity-form" class="panel stack" novalidate>
+        <div class="panel-head"><h2>${invited ? 'Photos only' : 'Create demo account'}</h2>${chip('8 PHOTOS IN THIS TAB','neutral')}</div>
+        ${invited ? notice('Link recognized. Access authorized for capture only.') : `<label class="field">Demo email
+          <input id="identity-email" type="email" autocomplete="off" maxlength="100" placeholder="demo@example.com" value="${escape(job.email)}"
+            aria-describedby="email-error" aria-invalid="${job.identityTried && !validEmail}">
+          <span class="error" id="email-error">${job.identityTried && !validEmail ? 'Enter a valid example email such as demo@example.com.' : ''}</span></label>`}
+        <label class="check"><input type="checkbox" id="identity-consent" ${job.consent ? 'checked' : ''}>Hover will use these photos to build your measurements.</label>
+        ${job.identityTried && !job.consent ? '<p class="error" role="alert">Confirm the processing acknowledgment to continue.</p>' : ''}
+        <p class="small">DEMO: No photos or email leave this browser.</p>
+        <div class="actions"><button type="submit" class="primary">Continue to demo processing</button>${back('capture-back','Back to photos')}</div>
+      </form>
+    </div>`;
+  }
+
+  function processingScreen(job) {
+    const status = job.processing;
+    const statuses = ['Photos submitted (simulated)','Checking coverage','Building measurements','Result ready'];
+    const context = status === 'delayed' ? 'Still working. Your job is saved in this open demo tab.'
+      : status === 'failed' ? 'We couldn’t complete the model from this capture (demo).' : job.retryNote;
+    const procTitle = status === 'failed' ? 'Processing didn’t finish.' : status === 'delayed' ? 'Processing is taking longer than usual.' : 'Your job is processing.';
+    return `<div class="screen narrow">
+      ${heading('Simulated processing',procTitle,'Follow the status here, or come back to this job later.')}
+      <section class="panel stack">
+        <div class="panel-head"><h2>Processing status</h2>${chip(status === 'failed' ? 'RETRY AVAILABLE' : status === 'delayed' ? 'DELAYED' : 'SIMULATION',status === 'failed' || status === 'delayed' ? 'warn' : '')}</div>
+        ${status === 'failed' || status === 'delayed' ? `<div class="actions">
+          ${status === 'failed' ? primary('processing-retry','Retry processing') : primary('processing-retry','Restart demo check')}
+          ${status === 'failed' ? button('processing-retake','Retake flagged photos') : back('what-next','Show me what’s next')}
+        </div>` : ''}
+        <ol class="statuses">${statuses.map((item,index) => `<li><span>${item}</span>${chip(index < job.progress || index === 0 ? 'COMPLETE'
+          : index === job.progress && status !== 'failed' ? 'IN PROGRESS' : 'PENDING','neutral')}</li>`).join('')}</ol>
+        ${context ? notice(escape(context),status === 'failed' || status === 'delayed') : ''}
+        ${status === 'failed' ? '' : `<div class="actions">${button('processing-progress','View progress')}</div>`}
+      </section>
+      ${status === 'pending' ? `<div class="presenter-zone"><span class="presenter-tag">Demo controls · Presenter</span><p class="small">The presenter loads the simulated result.</p><div class="actions">${button('processing-ready','Show demo result','presenter')}${button('processing-delay','Simulate delay','presenter')}${button('processing-fail','Simulate failure','presenter')}</div></div>` : ''}
+      <div>${job.entry === 'invited' ? back('invite-pause','Save in this tab') : back('jobs','Return to projects')}</div>
+    </div>`;
+  }
+
+  function authorizationScreen(job) {
+    return `<div class="screen narrow">
+      ${heading('Separate project permission','Confirm contractor access.','This invitation authorized photo capture. The project owner controls access to its measurements and quote tools.')}
+      <form id="access-form" class="panel stack" novalidate>
+        <div class="actions">${chip('CAPTURE SUBMISSION COMPLETE')}${chip('RESULT ACCESS REQUIRED','warn')}</div>
+        <label class="field">Invited demo account
+          <input id="access-email" type="email" required autocomplete="off" placeholder="demo@example.com" value="${escape(job.email)}"></label>
+        <p class="small">Use this email to act as the contractor the owner approved.</p>
+        <label class="check"><input id="access-consent" type="checkbox" ${job.accessConsent ? 'checked' : ''}>Confirm the owner approved this account.</label>
+        ${job.accessError ? `<p class="error" role="alert">${escape(job.accessError)}</p>` : ''}
+        <div class="actions"><button class="primary" type="submit">Check contractor access</button>${back('invite-pause','Save in this tab')}</div>
+      </form>
+    </div>`;
+  }
+
+  function invitePausedScreen(job) {
+    return `<div class="screen narrow">
+      ${heading('Invited job · demo','Your place is saved in this tab.','You can resume here while this file stays open.')}
+      <div class="actions">${primary('invite-resume','Resume invited job')}${back('invite-exit','Leave invitation')}</div>
+      <p class="small">${job.photos.length ? 'Captured photos stay in this open tab.' : 'Capture has not started.'}</p>
+    </div>`;
+  }
+
+  function resultScreen(job) {
+    const {installed} = geometry(job.area,job.waste);
+    return `<div class="screen">
+      ${heading('Measurement result','Your roof measurements are ready.')}
+      ${chip('DEMO RESULT — NOT REAL PROPERTY MEASUREMENTS','warn')}
+      <div class="screen split">
+        <section class="panel stack">
+          <div class="panel-head"><h2>${jobName(job)}</h2>${chip('SIMULATED RESULT')}</div>
+          <div><p class="metric">${qty(job.area)} sq ft</p><p><strong>${qty(installed)} roofing squares</strong> ${chip('FROM MEASUREMENT')}</p></div>
+          <p class="small">Demo roof area divided by 100 gives roofing squares. No real scan was processed.</p>
+          ${job.manualReview ? notice('You kept photo 3 after a blur flag. This measurement includes that photo.') : ''}
+          <div class="actions">${primary('estimate','Create draft estimate')}
+            ${button('scope-review','Review measurement scope')}${back('result-help','What can I do with this?')}</div>
+        </section>
+        <div class="stack">
+          ${hero({highlight:true, job:true, compact:true})}
+        </div>
+      </div>
+      <div>${back('jobs','View my jobs')}</div>
+    </div>`;
+  }
+
+  const shortCostName = {material:'Material', labor:'Labor', disposal:'Disposal', markup:'Markup'};
+  function missingCosts(job) {
+    return costFields.filter(({key,max}) => !String(job.costs[key]).trim() || costProblem(job.costs[key],max));
+  }
+  function missingSummary(job) {
+    const costs = missingCosts(job);
+    const taxMissing = !Object.hasOwn(taxOptions,job.tax);
+    const scopeMissing = !job.scope.trim();
+    if (costs.length === 4 && taxMissing && !scopeMissing) return 'Enter four prices and choose how to handle tax';
+    const parts = [];
+    if (costs.length) parts.push(`${costs.length} cost${costs.length === 1 ? '' : 's'} still needed`);
+    if (taxMissing) parts.push('Tax choice still needed');
+    if (scopeMissing) parts.push('Work description still needed');
+    return parts.join(' · ');
+  }
+  function missingLinks(job) {
+    const links = missingCosts(job).map(({key}) => `<a href="#cost-${key}">${shortCostName[key]}</a>`);
+    if (!Object.hasOwn(taxOptions,job.tax)) links.push('<a href="#estimate-tax">Tax choice</a>');
+    if (!job.scope.trim()) links.push('<a href="#quote-scope">Work description</a>');
+    return links.length ? `Still needed: ${links.join(', ')}.` : 'All inputs are in. Review the scope and prices to unlock the preview.';
+  }
+
+  function estimateScreen(job) {
+    return `<div class="screen">
+      ${heading('Estimate review', 'Finish your roof estimate', 'Check the suggested scope and supply your costs before preparing a homeowner preview.')}
+      <section class="panel stack tight" id="estimate-summary">
+        <div class="panel-head"><h2>Roof quantities</h2>${chip('FROM MEASUREMENT')}</div>
+        <p id="summary-numbers"></p>
+        <p class="small" id="summary-missing"></p>
+      </section>
+      <section class="panel stack">
+        <div class="panel-head"><h2>Your pricing inputs</h2><span id="pricing-source"></span></div>
+        <div class="fields">
+          ${costFields.map(({key,title}) => `<label class="field">${title}
+            <input type="text" inputmode="decimal" maxlength="15" id="cost-${key}" data-cost="${key}" value="${escape(job.costs[key])}"
+              aria-describedby="error-${key}" autocomplete="off">
+            <span class="error" id="error-${key}"></span></label>`).join('')}
+        </div>
+        <label class="field">Tax handling<select id="estimate-tax">
+          <option value="">Not yet confirmed</option>
+          ${Object.entries(taxOptions).map(([value,label]) => `<option value="${value}" ${job.tax === value ? 'selected' : ''}>${label}</option>`).join('')}
+        </select></label>
+        <p class="small">Markup is applied to the subtotal. The preview shows the total before tax.</p>
+        <div id="price-breakdown" class="stack tight" aria-live="polite"></div>
+      </section>
+      <section class="panel stack">
+        <div class="panel-head"><h2>Roofing scope</h2><span id="scope-source"></span></div>
+        <label class="field">Work description<textarea id="quote-scope" rows="4" maxlength="550">${escape(job.scope)}</textarea></label>
+        <p class="small">This draft uses the demo roof area. Check the scope against the actual property.</p>
+        ${job.suggestionState === 'dismissed' ? `<div class="actions"><p class="small">Suggested scope item dismissed.</p>${back('scope-restore','Restore suggested item')}</div>`
+          : job.suggestionState === 'not-needed' ? `<div class="actions"><p class="small">You marked the suggested site-review item not needed. It is out of the draft.</p>${back('scope-restore','Restore suggested item')}</div>`
+          : job.suggestionState === 'confirmed' ? `<div class="notice stack tight">
+            <div class="panel-head"><strong>Site review item</strong><span id="suggestion-source"></span></div>
+            <p>${escape(job.siteNote)}</p>
+            <div class="actions">${button('scope-restore','Undo confirmation')}</div>
+          </div>`
+          : `<div class="notice stack tight">
+            <div class="panel-head"><strong>Site review item</strong><span id="suggestion-source"></span></div>
+            <label class="field">Check on site (editable suggestion)<input id="scope-suggestion" maxlength="160" value="${escape(job.siteNote)}"></label>
+            <div class="actions">${primary('suggest-confirm','Confirm item')}${button('suggest-not-needed','Not needed')}${back('suggest-why','Why this suggestion?')}${button('suggest-dismiss','This suggestion is wrong')}</div>
+          </div>`}
+      </section>
+      <section class="panel stack">
+        <div class="panel-head"><h2>Quantities from the demo measurement</h2>${chip('FROM MEASUREMENT')}</div>
+        <p><strong>${qty(job.area)} sq ft</strong> roof area ÷ 100 = <strong>${qty(job.area / 100)} installed squares</strong> ${chip('SIMULATED RESULT')}</p>
+        <label class="field">Waste allowance
+          <select id="estimate-waste">${[0,5,10,15,20,25].map(waste => `<option value="${waste}" ${job.waste === waste ? 'selected' : ''}>${waste}%</option>`).join('')}</select>
+        </label>
+        <p id="order-math"></p>
+        <p class="small">We round up to whole squares. Openings, pitch, and supplier packaging can change the final order.</p>
+      </section>
+      <details class="panel trace-panel stack tight">
+        <summary>How this estimate was prepared</summary>
+        <div id="agent-trace-body" class="stack tight">${agentTraceHTML(job)}</div>
+      </details>
+      <section class="panel soft stack tight">
+        <div class="panel-head"><h2>Contractor review</h2><span id="review-chip"></span></div>
+        <label class="check"><input type="checkbox" id="quote-review" ${job.reviewed ? 'checked' : ''}>I reviewed the scope, quantities, and costs.</label>
+        <p class="small" id="review-gate">Fill in all four costs and pick a tax choice to unlock this.</p>
+        <p class="small" id="review-help"></p>
+        <div class="actions">${primary('preview','Prepare customer view','','id="preview-button" aria-describedby="review-help"')}
+          ${button('save-draft','Save in this tab')}</div>
+      </section>
+      <div class="estimate-sticky" role="region" aria-label="Estimate summary">
+        <strong id="sticky-total">Draft total — costs incomplete</strong>
+        <span class="small" id="sticky-status"></span>
+      </div>
+      <div class="estimate-spacer" aria-hidden="true"></div>
+      <div class="actions">${back('result','Back to measurements')}${back('jobs','My jobs')}</div>
+    </div>`;
+  }
+
+  function agentTraceHTML(job) {
+    const numbers = geometry(job.area,job.waste);
+    const prepared = [];
+    prepared.push(`Quantities taken from the measurement: ${qty(job.area)} sq ft → ${qty(numbers.installed)} installed squares, ${qty(numbers.order)} order squares at ${job.waste}% waste.`);
+    if (job.manualReview) prepared.push('You kept photo 3 after a blur flag — this measurement includes that photo.');
+    if (job.scope.trim()) {
+      prepared.push(job.scopeSource === 'suggested'
+        ? 'I added a work description. Check it against the property.'
+        : 'You edited the work description.');
+    }
+    if (job.suggestionState === 'dismissed') {
+      prepared.push('You dismissed the flagged site-review item; it is out of the draft.');
+    } else if (job.suggestionState === 'not-needed') {
+      prepared.push('You marked the flagged site-review item not needed; it is out of the draft.');
+    } else if (job.suggestionState === 'confirmed') {
+      prepared.push(`You confirmed the site-review item: “${escape(job.siteNote)}”`);
+    } else {
+      prepared.push(`${job.suggestionState === 'edited' ? 'Site-review item, edited by you' : 'Flagged one item to confirm on site'}: “${escape(job.siteNote)}”`);
+    }
+    const rateText = {material:v => `${money(v)} per order square`, labor:v => `${money(v)} per installed square`,
+      disposal:v => money(v), markup:v => `${qty(v)}%`};
+    const entered = [];
+    const needed = [];
+    costFields.forEach(({key,title,max}) => {
+      const raw = String(job.costs[key]).trim();
+      if (!raw) needed.push(title);
+      else if (costProblem(job.costs[key],max)) needed.push(`${title} — the current entry cannot be priced`);
+      else entered.push(`${key} ${rateText[key](Number(raw))}`);
+    });
+    if (!job.scope.trim()) needed.push('Work description');
+    if (!Object.hasOwn(taxOptions,job.tax)) needed.push('Tax handling choice');
+    if (costsValid(job)) {
+      const totals = price(job.area,job.waste,job.costs);
+      prepared.push(`Priced the draft from your rates: materials ${money(totals.material)} (${qty(numbers.order)} order squares × ${money(Number(job.costs.material))}), labor ${money(totals.labor)} (${qty(numbers.installed)} installed squares × ${money(Number(job.costs.labor))}), disposal ${money(totals.disposal)}, markup ${qty(Number(job.costs.markup))}% (${money(totals.markup)}) — draft total ${money(totals.total)} before tax.`);
+    } else if (entered.length) {
+      prepared.push(`Using the rates you have entered so far: ${entered.join(' · ')}.`);
+    }
+    const neededHTML = needed.length
+      ? `<ul class="trace-list">${needed.map(item => `<li>${escape(item)}</li>`).join('')}</ul>`
+      : `<p class="small">${job.reviewed ? 'Nothing. You have reviewed this draft — the customer preview can be opened.' : 'All inputs are filled in. Review the scope and prices to unlock the preview.'}</p>`;
+    return `<p class="small"><strong>Prepared from this job</strong></p>
+      <ul class="trace-list">${prepared.map(item => `<li>${item}</li>`).join('')}</ul>
+      <p class="small"><strong>Still needed from you</strong></p>${neededHTML}`;
+  }
+
+  function followUpRationale(job) {
+    const days = Math.max(0,Math.round((new Date(fixtureDay) - new Date(job.sentAt)) / 86400000));
+    const choiceNote = job.materialChoice === 'open'
+      ? ' The recorded proposal left the material choice open — standard or architectural shingles — so the draft reopens that choice instead of just checking in.'
+      : job.materialChoice ? ` The recorded proposal used ${job.materialChoice} shingles, so the draft does not reopen the material choice.` : '';
+    return `Why this draft: the proposal was marked sent on ${escape(job.sentAt)} — ${days} days ago in the demo timeline — and no response is recorded.${choiceNote}`;
+  }
+
+  function syncEstimate(job) {
+    if (state.route !== 'estimate') return;
+    const numbers = geometry(job.area,job.waste);
+    byId('scope-source').innerHTML = chip(job.scopeSource === 'suggested' ? 'SUGGESTED' : 'YOU ENTERED');
+    byId('pricing-source').innerHTML = costFields.some(({key}) => String(job.costs[key]).trim()) ? chip('YOU ENTERED') : chip('NOT YET ENTERED','warn');
+    const suggestionSource = byId('suggestion-source');
+    if (suggestionSource) suggestionSource.innerHTML = job.suggestionState === 'confirmed' ? chip('CONFIRMED') : job.suggestionState === 'edited' ? chip('YOU ENTERED') : '';
+    byId('order-math').innerHTML = `${qty(numbers.installed)} × ${qty(1 + job.waste / 100)} = ${qty(numbers.unrounded)} → <strong>${qty(numbers.order)} order squares</strong> ${chip('NEEDS REVIEW','warn')}`;
+    costFields.forEach(({key,max}) => {
+      const problem = job.costs[key].trim() ? costProblem(job.costs[key],max) : '';
+      byId(`cost-${key}`).setAttribute('aria-invalid',String(Boolean(problem)));
+      byId(`error-${key}`).textContent = problem;
+    });
+    if (costsValid(job)) {
+      const totals = price(job.area,job.waste,job.costs);
+      byId('price-breakdown').innerHTML = `<dl class="rows">
+        ${row(`Materials · ${qty(numbers.order)} × ${money(Number(job.costs.material))}`,money(totals.material))}
+        ${row(`Labor · ${qty(numbers.installed)} × ${money(Number(job.costs.labor))}`,money(totals.labor))}
+        ${row('Disposal / other',money(totals.disposal))}${row('Subtotal',money(totals.subtotal))}
+        ${row(`Markup · ${qty(Number(job.costs.markup))}%`,money(totals.markup))}</dl>
+        <div class="total"><p class="metric small-metric">${money(totals.total)}</p><small>Draft total before tax · Demo</small></div>`;
+    } else {
+      byId('price-breakdown').innerHTML = notice(`<strong>Add your costs to see a total</strong><p class="small">What is still needed is listed at the top of this screen.</p>`,true);
+    }
+    const summaryNumbers = byId('summary-numbers');
+    if (summaryNumbers) summaryNumbers.innerHTML = `<strong>${qty(job.area)} sq ft</strong> roof area → <strong>${qty(numbers.installed)} installed squares</strong> → <strong>${qty(numbers.order)} order squares</strong> at ${job.waste}% waste`;
+    const summaryMissing = byId('summary-missing');
+    if (summaryMissing) summaryMissing.innerHTML = missingLinks(job);
+    byId('review-chip').innerHTML = job.reviewed ? chip('REVIEWED') : chip('NEEDS REVIEW','warn');
+    const gate = byId('review-gate');
+    if (gate) gate.hidden = estimateValid(job);
+    byId('quote-review').checked = job.reviewed;
+    byId('quote-review').disabled = !estimateValid(job);
+    byId('preview-button').disabled = !previewAllowed(job);
+    byId('review-help').textContent = !estimateValid(job) ? `${missingSummary(job)}.`
+      : job.reviewed ? 'The preview opens in this tab and can be saved to My jobs.' : 'Mark the draft reviewed to enable the preview.';
+    const traceBody = byId('agent-trace-body');
+    if (traceBody) traceBody.innerHTML = agentTraceHTML(job);
+    const stickyTotal = byId('sticky-total');
+    if (stickyTotal) {
+      stickyTotal.textContent = costsValid(job) ? `${money(price(job.area,job.waste,job.costs).total)} draft total before tax` : 'Draft total — costs incomplete';
+      const summary = missingSummary(job);
+      byId('sticky-status').textContent = summary || (job.reviewed ? 'Reviewed — preview ready' : 'All inputs in — your review is the last step');
+    }
+  }
+
+  function previewScreen(job) {
+    const view = job.preview;
+    return `<div class="screen narrow">
+      <div class="no-print">${heading('Homeowner view','Check the quote the homeowner would see','Check the details, then save this quote to My jobs. It will not be sent.')}</div>
+      <section class="panel soft stack tight no-print" id="preview-summary">
+        <p><strong>${money(view.totals.total)} before tax</strong></p>
+        <p class="small">Preview only. Nothing has been sent to the homeowner.</p>
+      </section>
+      <article class="document stack">
+        <p class="watermark">SIMULATED PREVIEW · NOT SENT</p>
+        <div class="panel-head"><h2>Roof replacement proposal</h2>${chip('REVIEWED PREVIEW')}</div>
+        <p>${escape(job.label || 'Your roof job')} · Sample homeowner</p>
+        <p class="preserve">${escape(view.scope)}</p>
+        <dl class="rows">
+          <div class="row-group"><span>Measured quantities</span>${chip('FROM MEASUREMENT')}</div>
+          ${row('Roof area',`${qty(view.area)} sq ft / ${qty(view.installed)} installed squares ${chip('SIMULATED RESULT')}`)}
+          ${row(`Order quantity · ${view.waste}% waste`,`${qty(view.order)} squares`)}
+          <div class="row-group"><span>Your prices</span>${chip('YOU ENTERED')}</div>
+          ${row('Materials',money(view.totals.material))}${row('Labor',money(view.totals.labor))}
+          ${row('Disposal / other',money(view.totals.disposal))}${row('Markup',money(view.totals.markup))}</dl>
+        <div><p class="metric">${money(view.totals.total)}</p><p><strong>Before tax · Demo</strong></p></div>
+        <p class="small">Tax handling · ${taxOptions[view.tax]}.</p>
+        ${job.saved ? `<p class="small">Saved ${fixtureDay} · 4:00 PM UTC (demo timeline)</p>` : ''}
+      </article>
+      <div class="actions no-print">
+        ${job.saved ? primary('jobs','Back to My jobs') : primary('save-preview','Save reviewed quote')}
+        ${button('download-preview','Download demo PDF')}
+        ${back('edit-estimate','Edit estimate')}
+      </div>
+    </div>`;
+  }
+
+  function resumeTarget(job) {
+    if (canSeeResult(job) && job.estimateStarted) return ['Continue estimate','estimate'];
+    if (canSeeResult(job)) return ['View measurements','result'];
+    if (job.uploaded) return ['View processing','processing'];
+    if (job.photos.length || job.method) return ['Resume photos','capture'];
+    return ['Continue job setup','shell'];
+  }
+
+  function jobsScreen() {
+    const pending = state.jobs.filter(job => job.sendEvidence === 'none' && !job.saved &&
+      (job.entry !== 'invited' || job.scopeAccess === 'full'));
+    const ready = state.jobs.filter(job => job.saved && job.sendEvidence === 'none' && job.preview);
+    const awaiting = state.jobs.filter(job => job.sendEvidence === 'user_marked_external' && job.sentAt);
+    const next = `<div class="stack tight"><h2>New job</h2><p class="small">Start a fresh roof quote.</p><div>${primary('pipeline-new',state.scenario === 'follow_up' ? 'New roof quote' : 'Start next job')}</div>
+      ${state.defaults ? `<p class="small">Pricing defaults saved for this demo session.</p>
+        <div class="actions">${button('edit-defaults','Edit defaults','compact')}${back('reset-defaults','Reset defaults')}</div>` : ''}</div>`;
+    return `<div class="screen">
+      ${heading('Contractor workspace','My jobs','Pick up a draft, review a saved preview, or start a fresh roof quote.')}
+      ${ready.map(job => `<section class="panel soft screen split">
+        <div class="stack tight">${chip('PREVIEW — NOT SENT')}<h2>Ready for customer</h2><p><strong>${jobName(job)}</strong> · ${money(job.preview.totals.total)} before tax</p>
+          <p class="small">Preview saved · ${fixtureDay} · Demo timeline</p></div>
+        <div class="actions">${primary('open-saved-preview','Review saved preview',job.id)}
+          ${button('save-defaults','Save this setup','',job.id)}</div></section>`).join('')}
+      ${awaiting.length ? `<section class="panel stack lane"><h2>Awaiting homeowner</h2>
+          ${awaiting.map(job => `<article class="job stack tight"><h3>${jobName(job)}</h3>
+            ${chip('Sent by you','neutral')}
+            <p class="small">recently</p><p><strong>No reply yet.</strong></p>
+            <div>${button('follow-up','Review suggested follow-up','',job.id)}</div></article>`).join('')}
+        </section>` : ''}
+      ${pending.length ? `<section class="panel stack lane"><h2>Needs my action</h2>
+          ${pending.map(job => {
+            const [label,target] = resumeTarget(job);
+            const missingMaterial = target === 'estimate' && !job.costs.material.trim();
+            return `<article class="job stack tight"><h3>${jobName(job)}</h3><p class="small">${escape(job.id)} · Demo project</p>
+              <p>${missingMaterial ? 'Material rate needed' : target === 'estimate' ? 'Quote draft needs review' : 'Job in progress'}</p>
+              <div>${button('resume-job',label,'',job.id)}</div></article>`;
+          }).join('')}
+        </section>` : ''}
+      <section class="panel soft stack">${next}</section>
+      ${pending.length ? '' : '<p class="small">Needs my action: No unfinished jobs.</p>'}
+      ${awaiting.length ? '' : '<p class="small">Awaiting homeowner: Nothing sent yet.</p>'}
+      <div class="actions">${back('sample','View sample project')}${back('welcome','Back to welcome')}</div>
+    </div>`;
+  }
+
+  function followUpScreen(job) {
+    const hasDraft = job.followUpState === 'draft';
+    return `<div class="screen narrow">
+      ${heading('Awaiting homeowner','Review a follow-up draft.',jobName(job))}
+      <section class="panel stack">
+        <div class="panel-head"><h2>Proposal sent</h2>${chip('Sent by you','neutral')}</div>
+        <p>recently</p>
+        <p><strong>No reply yet.</strong></p>
+      </section>
+      <section class="panel soft stack">
+        <div class="panel-head"><h2>Follow-up draft</h2>${hasDraft ? chip('SUGGESTED') : ''}</div>
+        ${hasDraft ? `<label class="field">Editable message<textarea id="follow-up-text" rows="4" maxlength="600">${escape(job.followUp)}</textarea></label>
+           <p class="small">Demo draft · No recipient is attached.</p>
+           <p class="notice" id="follow-rationale">${followUpRationale(job)}</p>
+           <label class="check"><input type="checkbox" id="follow-up-reviewed" ${job.followUpReviewed ? 'checked' : ''}>I reviewed this draft.</label>
+           <div class="actions">${button('follow-copy','Copy draft','','','id="follow-copy"') }${back('follow-dismiss','Dismiss')}</div>`
+          : `<p>${job.followUpState === 'dismissed' ? 'Draft dismissed.' : 'Write a short follow-up about this proposal.'}</p>
+             <div>${primary('follow-prepare','Prepare follow-up')}</div>`}
+      </section>
+      <div>${back('jobs','Back to My jobs')}</div>
+    </div>`;
+  }
+
+  const screenRenderers = {
+    welcome:welcomeScreen, sample:sampleScreen, explorer:explorerScreen, 'explorer-exit':explorerExitScreen,
+    shell:shellScreen, 'capture-choice':captureChoiceScreen, invite:inviteScreen, practice:practiceScreen,
+    capture:captureScreen, identity:identityScreen, processing:processingScreen, authorization:authorizationScreen,
+    'invite-paused':invitePausedScreen, result:resultScreen, estimate:estimateScreen, preview:previewScreen, jobs:jobsScreen, 'follow-up':followUpScreen
+  };
+  const stepNames = ['Sample','My job','Capture','Result','Quote'];
+  const stepFor = {sample:0,shell:1,'capture-choice':1,practice:2,capture:2,identity:2,processing:3,result:3,estimate:4,preview:4};
+
+  function render() {
+    const job = current();
+    const route = state.route;
+    const activeStep = stepFor[route];
+    byId('progress').innerHTML = !canSeeJobs() || activeStep === undefined ? '' :
+      `<ol class="steps" aria-label="Job progress"><li aria-current="step"><span class="step-dot" aria-hidden="true"></span>${stepNames[activeStep]}, step ${activeStep + 1} of 5</li></ol>`;
+    byId('jobs-nav').hidden = !canSeeJobs() || route === 'jobs';
+    document.querySelectorAll('[data-action="scenario"]').forEach(element =>
+      element.setAttribute('aria-pressed',String(element.dataset.value === state.scenario)));
+    app.innerHTML = screenRenderers[route](job);
+    if (route === 'estimate') syncEstimate(job);
+    if (route === 'follow-up' && byId('follow-copy')) byId('follow-copy').disabled = !job.followUp.trim() || !job.followUpReviewed;
+  }
+
+
+  function beginJob(from, intent = state.intent) {
+    if (!canSeeJobs()) return;
+    state.counter += 1;
+    const job = newProject(`DEMO-JOB-${String(state.counter).padStart(3,'0')}`,intent,state.defaults);
+    job.backRoute = from;
+    state.jobs.push(job);
+    state.currentId = job.id;
+    log('job_shell_created', `${job.id} · ${intent}`);
+    log('practice_offered','Job shell');
+    if (state.counter > 1 || state.scenario === 'follow_up') log('project_2_started','Fresh property context');
+    go('shell');
+  }
+
+  function chooseCapture(job, method, photoSet) {
+    const firstChoice = !job.method;
+    job.method = method;
+    if (firstChoice) log('first_real_project_started',method);
+    if (photoSet) installPhotos(job, photoSet);
+    go('capture');
+  }
+
+  function installPhotos(job, fixture) {
+    job.photos = angles.map((_,index) => index === 2 && fixture !== 'complete' ? 'blur'
+      : index === 6 && fixture === 'gap' ? 'missing' : 'ready');
+    job.manualReview = false;
+    job.paused = false;
+    if (job.photos[2] === 'blur') log('capture_quality_flagged','Photo 3 · Possible blur');
+    if (job.photos[6] === 'missing') log('capture_quality_flagged','Photo 7 · Missing coverage');
+  }
+
+  function startPractice() {
+    const from = state.route;
+    const restricted = state.invitationRestricted;
+    if (restricted && !['invite','capture'].includes(from)) return;
+    state.practice = {from, step:'frame'};
+    log('practice_started',from);
+    go('practice');
+  }
+
+  function finishPractice(skipped) {
+    const practice = state.practice;
+    if (!practice) return;
+    if (skipped) log('practice_skipped',practice.from);
+    state.practice = null;
+    go(practice.from === 'shell' ? 'capture-choice' : practice.from);
+  }
+
+  function openInvitation() {
+    if (state.scenario !== 'first_job') return;
+    state.inviteOriginRoute = state.route;
+    state.inviteOriginId = state.currentId;
+    state.invitationRestricted = true;
+    state.inviteToken = 'valid';
+    log('invite_entry_opened','Homeowner invitation fixture · Contractor');
+    log('invite_scope_granted','Capture only · Valid example link');
+    go('invite');
+  }
+
+  function startInvitedJob() {
+    if (state.inviteToken !== 'valid') return;
+    let job = state.jobs.find(item => item.id === 'DEMO-JOB-INVITE-01');
+    if (!job) {
+      job = newProject('DEMO-JOB-INVITE-01','quote');
+      job.entry = 'invited';
+      job.scopeAccess = 'capture_only';
+      state.jobs.push(job);
+      log('job_shell_created','Invited capture · Owner retains project');
+    }
+    state.currentId = job.id;
+    if (canSeeResult(job)) {
+      state.invitationRestricted = false;
+      go('result');
+    } else if (job.uploaded) {
+      resumeInvitation(job);
+    } else {
+      chooseCapture(job,'invited');
+    }
+  }
+
+  function resumeInvitation(job) {
+    if (!job || state.inviteToken !== 'valid' || job.entry !== 'invited') return;
+    job.paused = false;
+    go(job.processing === 'access-required' ? 'authorization' : job.uploaded ? 'processing' : 'capture');
+  }
+
+  function submitIdentity(job) {
+    const invited = job.entry === 'invited';
+    const authorized = invited ? state.inviteToken === 'valid' && job.scopeAccess === 'capture_only'
+      : /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(job.email.trim());
+    job.identityTried = true;
+    if (!authorized || !job.consent || !captureComplete(job) || job.paused) {
+      redraw('capture-back');
+      (!authorized ? byId('identity-email') : byId('identity-consent'))?.focus();
+      return;
+    }
+    if (!invited) job.scopeAccess = 'full';
+    job.uploaded = true;
+    job.processing = 'pending';
+    job.progress = 1;
+    job.retryNote = '';
+    log('identity_gate_completed',invited ? 'Scoped invitation consent' : 'Demo account and consent');
+    log('first_job_uploaded','Simulated submission');
+    go('processing');
+  }
+
+  function processingReady(job) {
+    if (!job.uploaded || !['full','capture_only'].includes(job.scopeAccess)) return;
+    if (job.scopeAccess === 'capture_only') {
+      job.processing = 'access-required';
+      go('authorization');
+      return;
+    }
+    job.processing = 'ready';
+    job.area = 2350;
+    job.progress = 3;
+    log('first_result_ready','Synthetic measurement result');
+    go('result');
+  }
+
+  function submitAccess(job) {
+    if (!job.uploaded || job.processing !== 'access-required' || job.entry !== 'invited') return;
+    if (state.inviteToken !== 'valid' || job.email.trim().toLowerCase() !== 'demo@example.com' || !job.accessConsent) {
+      job.accessError = 'Use the invited demo account and confirm project permission.';
+      render();
+      byId('access-email').focus();
+      return;
+    }
+    job.accessError = '';
+    job.scopeAccess = 'full';
+    state.invitationRestricted = false;
+    log('invite_scope_granted','Separate simulated contractor authorization');
+    processingReady(job);
+  }
+
+  function openEstimate(job, focusMissing = false) {
+    if (!canSeeResult(job)) return;
+    if (!job.estimateStarted) {
+      job.scope = job.intent === 'materials'
+        ? 'Plan replacement shingles from the measured roof area. Confirm the product and supplier packaging before ordering.'
+        : standardScope;
+      job.estimateStarted = true;
+      log('scope_draft_prepared','Suggested scope from simulated roof measurement');
+    }
+    go('estimate');
+    if (focusMissing) {
+      costFields.find(({key,max}) => {
+        if (!costProblem(job.costs[key],max)) return false;
+        byId(`cost-${key}`)?.focus();
+        return true;
+      });
+    }
+  }
+
+  function invalidateReview(job) {
+    job.reviewed = false;
+    job.saved = false;
+    job.preview = null;
+  }
+
+  function snapshot(job) {
+    return {area:job.area,waste:job.waste,...geometry(job.area,job.waste),scope:[job.scope.trim(),
+      ['dismissed','not-needed'].includes(job.suggestionState) ? '' : job.siteNote.trim()].filter(Boolean).join('\n\n'),
+      tax:job.tax,totals:price(job.area,job.waste,job.costs)};
+  }
+
+  function openScopeReview(job) {
+    openDialog('scope','Review measurement scope',`<div class="stack">
+      ${chip('SIMULATED RESULT')}<p>${qty(job.area)} sq ft roof area · ${qty(job.area / 100)} installed squares</p>
+      <label class="field">Scope summary<textarea id="scope-export-text" rows="4" maxlength="550">${escape(job.scope || 'Roof replacement scope: confirm roof condition, underlayment and flashing on site.')}</textarea></label>
+      <label class="check"><input type="checkbox" id="scope-export-check">I reviewed this measurement scope.</label>
+      <div>${primary('scope-export','Download reviewed demo scope','','id="scope-export-button" disabled')}</div>
+    </div>`);
+  }
+
+  function openDefaults(job) {
+    const defaults = job ? {costs:job.costs,waste:job.waste,tax:job.tax} : state.defaults;
+    if (!defaults) return;
+    openDialog('defaults',job ? 'Save this setup' : 'Edit quote defaults',`
+      <p>Reuse these assumptions on a fresh roof quote during this demo session. Review them again for each property.</p>
+      <div class="fields">${costFields.map(({key,title}) => `<label class="field">${title}
+        <input data-default="${key}" inputmode="decimal" value="${escape(defaults.costs[key])}" maxlength="15"></label>`).join('')}</div>
+      <p class="small">Waste · ${defaults.waste}% · Tax · ${taxOptions[defaults.tax]}</p>
+      <label class="check"><input type="checkbox" id="defaults-consent">Use these defaults for future demo roofing jobs.</label>
+      <p id="defaults-error" class="error" role="alert"></p>
+      <div>${primary('confirm-defaults','Save pricing defaults',job?.id || '')}</div>`);
+  }
+
+  function saveDefaults(sourceId) {
+    const source = sourceId ? state.jobs.find(job => job.id === sourceId && job.saved) : state.defaults;
+    if (!source) return;
+    const inputs = Array.from(dialog.querySelectorAll('[data-default]'));
+    const costs = Object.fromEntries(inputs.map(input => [input.dataset.default,input.value]));
+    const invalid = costFields.find(({key,max}) => costProblem(costs[key],max));
+    if (!byId('defaults-consent').checked || invalid) {
+      byId('defaults-error').textContent = invalid ? `${invalid.title}: ${costProblem(costs[invalid.key],invalid.max)}` : 'Opt in before saving these values.';
+      return;
+    }
+    state.defaults = {costs,waste:source.waste,tax:source.tax};
+    log('pricing_defaults_saved','Explicit consent · In this tab');
+    closeDialog();
+    render();
+    toast('Pricing defaults saved for this session.');
+  }
+
+  function openReminder() {
+    const explorer = state.explorer;
+    openDialog('reminder','Choose a reminder preference',`
+      <p class="small">This demo saves the preference locally. No message will be scheduled or sent.</p>
+      <label class="field">Timing<select id="reminder-timing">
+        <option value="next_week" ${explorer.timing === 'next_week' ? 'selected' : ''}>Next week</option>
+        <option value="month" ${explorer.timing === 'month' ? 'selected' : ''}>In a month</option>
+        <option value="date" ${explorer.timing === 'date' ? 'selected' : ''}>Choose a date</option>
+      </select></label>
+      <label class="field" id="reminder-date-field" ${explorer.timing !== 'date' ? 'hidden' : ''}>Preferred date<input id="reminder-date" type="date" value="${escape(explorer.date)}"></label>
+      <label class="check"><input id="reminder-consent" type="checkbox" ${explorer.reminder ? 'checked' : ''}>Save my timing preference for this demo.</label>
+      <p id="reminder-error" class="error" role="alert"></p>
+      <div class="actions">${primary('save-reminder','Save preference')}${explorer.reminder ? back('remove-reminder','Remove preference') : back('close','No thanks')}</div>`);
+  }
+
+  function saveReminder() {
+    const consent = byId('reminder-consent').checked;
+    const timing = byId('reminder-timing').value;
+    const date = byId('reminder-date').value;
+    if (!consent || (timing === 'date' && !date)) {
+      byId('reminder-error').textContent = !consent ? 'Opt in to save a reminder preference.' : 'Choose a preferred date.';
+      return;
+    }
+    Object.assign(state.explorer,{reminder:true,timing,date:timing === 'date' ? date : ''});
+    const persisted = persistExplorer();
+    log('reminder_opt_in_saved',timing);
+    closeDialog();
+    render();
+    toast(`Demo preference saved${persisted ? '' : ' in this tab'} — no message will be scheduled or sent.`);
+  }
+
+  function openImport() {
+    openDialog('import','Use existing photos',`<p>Choose an example set. In a real job, gallery photos would still need eligible exterior coverage.</p>
+      <label class="field">Simulated photo picker<select id="example-photos">
+        <option value="gap">Example exterior set · One missing angle</option><option value="complete">Example exterior set · Complete coverage</option>
+      </select></label>
+      <div class="actions">${primary('import-example','Use example photo set')}${button('import-fallback','Take fresh photos')}</div>`);
+  }
+
+  function homeownerInvite() {
+    openDialog('homeowner-invite','Ask the homeowner to capture',`<p>Example invitation only. Real delivery would require owner authorization, scoped access, and homeowner consent.</p>
+      <label class="field">Demo invitation<textarea id="homeowner-invite-text" readonly rows="4">${exampleInviteText}</textarea></label>
+      <div class="actions">${button('copy-homeowner','Copy simulated invitation')}${primary('homeowner-done','Simulate invitation complete')}</div>`);
+  }
+
+  function invitationHelp() {
+    openDialog('invite-help','Invitation help',`<p>A valid example link allows exterior capture for the owner’s project. The next permission check is for measurement and quote access.</p>
+      ${state.inviteToken === 'valid' ? `<div>${button('practice-start','Practice one photo · optional')}</div>` : ''}
+      ${state.route === 'invite' ? `<div class="stack tight"><label class="field">Demo link status<select id="invite-fixture">
+        ${Object.entries({valid:'Valid capture-only invitation',expired:'Expired invitation',revoked:'Revoked invitation',wrong_role:'Incorrect role'}).map(([key,label]) =>
+          `<option value="${key}" ${state.inviteToken === key ? 'selected' : ''}>${label}</option>`).join('')}</select></label>
+        <div>${button('resolve-invite','Check example link')}</div></div>` : ''}`);
+  }
+
+  async function copyText(value, element) {
+    if (!value.trim()) return;
+    if (navigator.clipboard?.writeText) {
+      try {
+        await navigator.clipboard.writeText(value);
+        toast('Copied to your clipboard.');
+        return;
+      } catch { /* file browsing can restrict clipboard access */ }
+    }
+    if (element?.isConnected) {
+      element.focus();
+      element.select();
+      toast('Text selected. Use your device’s Copy command.');
+    }
+  }
+
+  function download(filename, mime, content) {
+    const url = URL.createObjectURL(new Blob([content],{type:mime}));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url),3000);
+  }
+
+  function previewPdf(job) {
+    const view = job.preview;
+    const ascii = value => String(value).normalize('NFKD').replace(/[\u0300-\u036f]/g,'')
+      .replace(/[–—]/g,'-').replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/[^\x20-\x7e\n]/g,'?');
+    const clean = value => ascii(value).replace(/[\\()]/g,'\\$&');
+    const wrap = value => ascii(value).split('\n').flatMap(line => line.match(/.{1,81}(?:\s|$)|.{1,81}/g) || ['']);
+    const lines = [
+      'SIMULATED PREVIEW | NOT SENT','', 'Roof replacement proposal',
+      ...wrap(job.label || 'Your roof job (simulated)'), '',...wrap(view.scope), '',
+      `Roof area: ${qty(view.area)} sq ft / ${qty(view.installed)} installed squares (simulated)`,
+      `Order quantity: ${qty(view.order)} squares at ${view.waste}% waste`,
+      `Materials: ${money(view.totals.material)} | Labor: ${money(view.totals.labor)}`,
+      `Disposal: ${money(view.totals.disposal)} | Markup: ${money(view.totals.markup)}`,
+      `Total before tax (demo): ${money(view.totals.total)}`,taxOptions[view.tax], '',
+      job.saved ? `Saved ${fixtureDay} (demo timeline)` : 'Reviewed demo quote'
+    ];
+    const objects = [
+      '<< /Type /Catalog /Pages 2 0 R >>',
+      '',
+      '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>'
+    ];
+    const pages = [];
+    const pageSize = 42;
+    for (let start = 0; start < lines.length; start += pageSize) {
+      const pageLines = lines.slice(start,start + pageSize);
+      if (start) pageLines.unshift(lines[0],'');
+      const stream = `BT\n/F1 11 Tf\n15 TL\n48 744 Td\n${pageLines.map(line => `(${clean(line)}) Tj T*`).join('\n')}\nET\n`;
+      const pageObject = objects.length + 1;
+      pages.push(`${pageObject} 0 R`);
+      objects.push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents ${pageObject + 1} 0 R >>`);
+      objects.push(`<< /Length ${stream.length} >>\nstream\n${stream}endstream`);
+    }
+    objects[1] = `<< /Type /Pages /Kids [${pages.join(' ')}] /Count ${pages.length} >>`;
+    let content = '%PDF-1.4\n';
+    const offsets = objects.map((object,index) => {
+      const offset = content.length;
+      content += `${index + 1} 0 obj\n${object}\nendobj\n`;
+      return offset;
+    });
+    const xref = content.length;
+    const count = objects.length + 1;
+    content += `xref\n0 ${count}\n0000000000 65535 f \n${offsets.map(offset => `${String(offset).padStart(10,'0')} 00000 n \n`).join('')}trailer\n<< /Size ${count} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
+    download(`${job.id.toLowerCase()}-simulated-preview.pdf`,'application/pdf',content);
+  }
+
+
+    const actions = {
+      'phone-frame': () => {
+        const button = document.querySelector('[data-action="phone-frame"]');
+        const enabled = document.body.classList.toggle('phone');
+        button.setAttribute('aria-pressed', String(enabled));
+      },
+    scenario(value) { setScenario(value); },
+    reset() { setScenario(state.scenario,true); },
+    close() { closeDialog(); },
+    welcome() { go('welcome'); },
+    jobs() {
+      if (canSeeJobs()) go('jobs');
+    },
+    events() {
+      const history = state.events.length ? `<ol class="statuses">${state.events.map(({event,detail}) =>
+        `<li><span><strong>${escape(event.replaceAll('_',' ').replace(/^./,letter => letter.toUpperCase()))}</strong><br><small>${escape(detail)}</small></span></li>`).join('')}</ol>`
+        : '<p>No demo events yet.</p>';
+      openDialog('events','Simulated events — not Hover analytics',`<p class="small">Demo interactions only. FMO-30 would use all randomized eligible signups and require a reviewed real-property artifact.</p>${history}`);
+    },
+    intent(value) {
+      state.intent = value;
+      log('job_intent_selected',value);
+      redraw('intent',value);
+    },
+    readiness(value) {
+      state.hasLiveJob = value === 'yes';
+      log('job_intent_selected',`${state.intent} · Job ready: ${value}`);
+      if (value === 'no') go('explorer');
+      else redraw('readiness',value);
+    },
+    sample() {
+      if (!canSeeJobs()) return;
+      state.sampleFrom = state.route === 'explorer' ? 'explorer' : 'welcome';
+      state.sampleTab = {quote:'measure', materials:'materials', explore:'estimate'}[state.intent] || 'measure';
+      log('sample_project_viewed',sample.id);
+      go('sample');
+    },
+    'explore-sample'() { actions.sample(); },
+    'sample-tab'(value) {
+      state.sampleTab = value;
+      redraw('sample-tab',value);
+    },
+    'sample-material'(value) {
+      state.sampleMaterial = value;
+      log('sample_material_changed',sample.materials[value].name);
+      redraw('sample-material',value);
+    },
+    direct() {
+      log('sample_skipped','Direct job start');
+      beginJob(state.route);
+    },
+    explorer() { go('explorer'); },
+    'explorer-exit'() { go('explorer-exit'); },
+    'save-shortcut'() {
+      state.explorer.shortcut = true;
+      const persisted = persistExplorer();
+      log('new_job_shortcut_saved','No job created');
+      redraw('new-job');
+      toast(persisted ? 'Roof quote shortcut saved locally.' : 'Roof quote shortcut saved in this tab.');
+    },
+    bookmark() {
+      const persisted = persistExplorer();
+      if (persisted) {
+        openDialog('bookmark','Saved roof quote shortcut','<p>Your roof quote shortcut is saved in this browser. Use the saved shortcut on the explorer screen to begin a new job.</p>');
+      } else {
+        openDialog('bookmark','Shortcut could not be saved','<p>This browser could not save your roof quote shortcut. It stays available in this tab only — keep this tab open to use it.</p>');
+      }
+    },
+    reminder() { openReminder(); },
+    'save-reminder'() { saveReminder(); },
+    'remove-reminder'() {
+      Object.assign(state.explorer,{reminder:false,timing:'next_week',date:''});
+      persistExplorer();
+      closeDialog();
+      render();
+      toast('Reminder preference removed.');
+    },
+    'new-job'() { beginJob(state.route,state.route.startsWith('explorer') ? 'quote' : state.intent); },
+    'pipeline-new'() { beginJob('jobs','quote'); },
+    'job-shell'(_value,job) { if (job) go('shell'); },
+    'shell-back'(_value,job) { go(job.backRoute || 'jobs'); },
+    'capture-choice'(_value,job) {
+      if (state.route === 'shell') log('practice_skipped','Direct to capture choices');
+      if (job?.entry === 'self') go('capture-choice');
+    },
+    'take-photos'(_value,job) { chooseCapture(job,'guided'); },
+    'photos-import'() { openImport(); },
+    'import-example'(_value,job) { chooseCapture(job,'existing',byId('example-photos').value); },
+    'import-fallback'(_value,job) {
+      job.photos = [];
+      job.manualReview = false;
+      job.paused = false;
+      chooseCapture(job,'guided');
+    },
+    'invite-homeowner'() { homeownerInvite(); },
+    'copy-homeowner'() { copyText(exampleInviteText,byId('homeowner-invite-text')); },
+    'homeowner-done'(_value,job) {
+      log('homeowner_capture_simulated','Example photos populated');
+      chooseCapture(job,'homeowner_demo','complete');
+      toast('Example homeowner photos added.');
+    },
+    'open-invite'() { openInvitation(); },
+    'invite-help'() { invitationHelp(); },
+    'resolve-invite'() {
+      state.inviteToken = byId('invite-fixture').value;
+      log('invite_entry_opened',`Token fixture · ${state.inviteToken}`);
+      if (state.inviteToken === 'valid') log('invite_scope_granted','Capture only');
+      go('invite');
+    },
+    'invite-recover'() {
+      openDialog('new-invite','Request a replacement through the owner',`
+        <p>Ask the project owner to provide a fresh link with the contractor capture role. You can load a replacement example for this demo.</p>
+        <div>${primary('test-fresh-invite','Load replacement example invitation')}</div>`);
+    },
+    'test-fresh-invite'() {
+      state.inviteToken = 'valid';
+      log('invite_scope_granted','Replacement fixture · Capture only');
+      go('invite');
+    },
+    'invite-start'() { startInvitedJob(); },
+    'invite-return'() { go('invite'); },
+    'invite-pause'() { go('invite-paused'); },
+    'invite-resume'(_value,job) { resumeInvitation(job); },
+    'invite-exit'() {
+      state.invitationRestricted = false;
+      state.currentId = state.inviteOriginId;
+      go(state.inviteOriginRoute || 'welcome');
+    },
+    'practice-start'() { startPractice(); },
+    'practice-photo'() {
+      state.practice.step = 'blur';
+      redraw('practice-retake');
+    },
+    'practice-retake'() {
+      state.practice.step = 'ready';
+      log('practice_completed','Simulated retake · No processing credit');
+      redraw('practice-finish');
+    },
+    'practice-finish'() { finishPractice(false); },
+    'practice-skip'() { finishPractice(true); },
+    'photo-simulate'(_value,job) {
+      installPhotos(job,'blur');
+      redraw('photo-retake');
+    },
+    'photo-take-one'(_value,job) {
+      const next = nextCaptureIndex(job);
+      if (next === null || job.paused) return;
+      job.photos[next] = next === 2 ? 'blur' : 'ready';
+      if (next === 2) log('capture_quality_flagged','Photo 3 · Possible blur');
+      else log('capture_photo_taken',`Photo ${next + 1} · ${angles[next]}`);
+      redraw(next === 2 ? 'photo-retake' : 'photo-take-one');
+    },
+    'photo-missing'(_value,job) {
+      job.photos[6] = 'ready';
+      log('capture_retake_accepted','Photo 7 · Coverage added');
+      redraw(job.photos[2] === 'blur' ? 'photo-retake' : 'capture-continue');
+    },
+    'photo-retake'(_value,job) {
+      job.photos[2] = 'ready';
+      job.manualReview = false;
+      log('capture_retake_accepted','Photo 3 · Replacement ready');
+      redraw(job.photos.includes('missing') ? 'photo-missing' : 'capture-continue');
+    },
+    'photo-review'(_value,job) {
+      job.manualReview = true;
+      log('capture_manual_review','Photo 3 · User continued with warning');
+      redraw('capture-continue');
+    },
+    'photo-why'() {
+      openDialog('photo-why','Why photo 3?',`<p>${chip('QUALITY CHECK','warn')} The example quality check flagged the left-side view as blurry. A steadier view can show the roof edges more clearly.</p>
+        <p class="small">You can retake that angle or keep the photo anyway.</p>`);
+    },
+    'capture-pause'(_value,job) {
+      job.paused = !job.paused;
+      log(job.paused ? 'capture_paused' : 'project_resumed','Photos kept in this tab');
+      redraw('capture-pause');
+    },
+    'capture-continue'(_value,job) {
+      if (captureComplete(job) && !job.paused && (job.entry === 'self' || state.inviteToken === 'valid')) {
+        log('capture_completed',`${job.photos.length} filled slots`);
+        go('identity');
+      }
+    },
+    'capture-back'() { go('capture'); },
+    'processing-progress'(_value,job) {
+      if (job.progress < 2) {
+        job.progress = 2;
+        redraw('processing-progress');
+      } else {
+        openDialog('progress','Building measurements','<p>The simulated coverage check is complete. Use the processing controls to choose the next outcome.</p>');
+      }
+    },
+    'processing-ready'(_value,job) { processingReady(job); },
+    'processing-delay'(_value,job) {
+      job.processing = 'delayed';
+      job.progress = 2;
+      log('processing_delayed','Photos retained');
+      redraw('processing-retry');
+    },
+    'processing-fail'(_value,job) {
+      job.processing = 'failed';
+      job.progress = 1;
+      log('processing_failed','Photos retained');
+      redraw('processing-retry');
+    },
+    'processing-retry'(_value,job) {
+      job.processing = 'pending';
+      job.progress = 1;
+      job.retryNote = 'Retry started with your existing photo set.';
+      log('processing_retried','Coverage check restarted');
+      redraw('processing-progress');
+    },
+    'processing-retake'(_value,job) {
+      job.uploaded = false;
+      job.processing = 'idle';
+      job.progress = 0;
+      job.photos[2] = 'blur';
+      job.manualReview = false;
+      log('capture_quality_flagged','Photo 3 · Review after processing failure');
+      go('capture');
+    },
+    'what-next'() {
+      openDialog('what-next','What happens after processing?', '<p>The result shows the simulated roof area. From there you can review a scope or build an estimate with your own rates.</p>');
+    },
+    result(_value,job) { if (canSeeResult(job)) go('result'); },
+    'result-help'() {
+      openDialog('result-help','Use your roof measurements','<p>The estimate carries the roof area into installed squares. Choose a waste allowance for ordering and supply your own rates for a quote.</p>');
+    },
+    'scope-review'(_value,job) { if (canSeeResult(job)) openScopeReview(job); },
+    'scope-export'(_value,job) {
+      if (!canSeeResult(job) || !byId('scope-export-check').checked) return;
+      const scope = byId('scope-export-text').value.trim();
+      if (!scope) return;
+      log('simulated_scope_reviewed','Reviewed nonempty measurement scope');
+      download(`${job.id.toLowerCase()}-reviewed-demo-scope.txt`,'text/plain;charset=utf-8',
+        `SIMULATED RESULT / REVIEWED SCOPE\nFROM MEASUREMENT (SIMULATED)\n${qty(job.area)} sq ft / ${qty(job.area / 100)} installed squares\n\n${scope}\n`);
+      toast('Reviewed demo scope downloaded.');
+    },
+    estimate(_value,job) { openEstimate(job); },
+    'save-draft'(_value,job) {
+      if (!canSeeResult(job)) return;
+      log('estimate_draft_saved','Editable estimate saved to the job');
+      go('jobs');
+    },
+    'suggest-why'() {
+      openDialog('suggest-why','Why check underlayment and flashing?',`
+        <p>${chip('SUGGESTED')} The roof-area result supports quantity calculations. A site review can confirm which underlayment and flashing are needed.</p>
+        <p class="small">You can edit or dismiss the item. No charges are added by the suggestion.</p>`);
+    },
+    'suggest-dismiss'(_value,job) {
+      job.suggestionState = 'dismissed';
+      invalidateReview(job);
+      log('suggestion_corrected','Suggested scope item dismissed');
+      redraw('scope-restore');
+    },
+    'suggest-confirm'(_value,job) {
+      if (!job || !['suggested','edited'].includes(job.suggestionState)) return;
+      job.suggestionState = 'confirmed';
+      invalidateReview(job);
+      log('suggestion_confirmed','Site-review item confirmed by contractor');
+      redraw('scope-restore');
+    },
+    'suggest-not-needed'(_value,job) {
+      if (!job || !['suggested','edited'].includes(job.suggestionState)) return;
+      job.suggestionState = 'not-needed';
+      invalidateReview(job);
+      log('suggestion_corrected','Suggested scope item marked not needed');
+      redraw('scope-restore');
+    },
+    'scope-restore'(_value,job) {
+      job.siteNote = suggestion;
+      job.suggestionState = 'suggested';
+      invalidateReview(job);
+      log('suggestion_restored','Suggested scope item restored');
+      redraw('suggest-dismiss');
+    },
+    preview(_value,job) {
+      if (!previewAllowed(job)) return;
+      job.preview = snapshot(job);
+      go('preview');
+    },
+    'save-preview'(_value,job) {
+      if (!previewAllowed(job) || !job.preview) return;
+      job.saved = true;
+      log('quote_ready_for_customer','Reviewed demo preview saved · Not sent');
+      go('jobs');
+      toast('Preview saved to My jobs.');
+    },
+    'download-preview'(_value,job) { if (job?.preview && previewAllowed(job)) previewPdf(job); },
+    'edit-estimate'(_value,job) { openEstimate(job); },
+    'open-saved-preview'(value) {
+      const job = state.jobs.find(item => item.id === value);
+      if (!canSeeJobs() || !job?.saved || !job.preview || !previewAllowed(job)) return;
+      state.currentId = job.id;
+      go('preview');
+    },
+    'resume-job'(value) {
+      const job = state.jobs.find(item => item.id === value && item.sendEvidence === 'none');
+      if (!canSeeJobs() || !job || (job.entry === 'invited' && job.scopeAccess !== 'full')) return;
+      state.currentId = job.id;
+      const [,target] = resumeTarget(job);
+      log('project_resumed',target);
+      if (target === 'estimate') openEstimate(job,true);
+      else go(target);
+    },
+    'save-defaults'(value) {
+      const job = state.jobs.find(item => item.id === value && item.saved);
+      if (job) openDefaults(job);
+    },
+    'edit-defaults'() { openDefaults(); },
+    'confirm-defaults'(value) { saveDefaults(value); },
+    'reset-defaults'() {
+      state.defaults = null;
+      go('jobs');
+      toast('Pricing defaults cleared.');
+    },
+    'follow-up'(value) {
+      const job = state.jobs.find(item => item.id === value && item.sendEvidence === 'user_marked_external' && item.sentAt);
+      if (!job || !canSeeJobs()) return;
+      state.currentId = job.id;
+      go('follow-up');
+    },
+    'follow-prepare'(_value,job) {
+      if (!job || job.sendEvidence !== 'user_marked_external' || !job.sentAt) return;
+      job.followUp = defaultFollowUp;
+      job.followUpState = 'draft';
+      job.followUpReviewed = false;
+      log('follow_up_draft_prepared','Contractor-recorded external send');
+      render();
+      byId('follow-up-text')?.focus();
+    },
+    'follow-copy'(_value,job) { copyText(job.followUp,byId('follow-up-text')); },
+    'follow-dismiss'(_value,job) {
+      job.followUp = '';
+      job.followUpState = 'dismissed';
+      job.followUpReviewed = false;
+      log('follow_up_draft_dismissed','Draft cleared');
+      redraw('follow-prepare');
+    }
+  };
+
+  document.addEventListener('click',event => {
+    const control = event.target.closest('[data-action]');
+    if (!control || control.disabled) return;
+    const action = actions[control.dataset.action];
+    if (action) action(control.dataset.value || '',current());
+  });
+
+  document.addEventListener('keydown',event => {
+    if (event.key !== 'Enter' && event.key !== ' ') return;
+    const tile = event.target.closest?.('.photo[data-action="photo-retake"]');
+    if (!tile || tile.disabled) return;
+    event.preventDefault();
+    tile.click();
+  });
+
+  document.addEventListener('submit',event => {
+    event.preventDefault();
+    const job = current();
+    if (!job) return;
+    if (event.target.id === 'identity-form' && state.route === 'identity') {
+      if (byId('identity-email')) job.email = byId('identity-email').value;
+      job.consent = byId('identity-consent').checked;
+      submitIdentity(job);
+    } else if (event.target.id === 'access-form' && state.route === 'authorization') {
+      job.email = byId('access-email').value;
+      job.accessConsent = byId('access-consent').checked;
+      submitAccess(job);
+    }
+  });
+
+  document.addEventListener('input',event => {
+    const input = event.target;
+    const job = current();
+    if (activeDialogName === 'scope' && ['scope-export-text','scope-export-check'].includes(input.id)) {
+      byId('scope-export-button').disabled = !byId('scope-export-check').checked || !byId('scope-export-text').value.trim();
+      return;
+    }
+    if (!job) return;
+    if (input.id === 'job-label') job.label = input.value.trim();
+    else if (input.id === 'identity-email' || input.id === 'access-email') job.email = input.value;
+    else if (input.id === 'identity-consent') job.consent = input.checked;
+    else if (input.id === 'access-consent') job.accessConsent = input.checked;
+    else if (input.id === 'follow-up-text') {
+      job.followUp = input.value;
+      job.followUpReviewed = false;
+      byId('follow-up-reviewed').checked = false;
+      byId('follow-copy').disabled = !job.followUp.trim() || !job.followUpReviewed;
+    } else if (state.route === 'estimate' && (input.dataset.cost || ['quote-scope','scope-suggestion'].includes(input.id))) {
+      if (input.dataset.cost) job.costs[input.dataset.cost] = input.value;
+      if (input.id === 'quote-scope') {
+        if (job.scopeSource === 'suggested') log('suggestion_corrected','Work description edited');
+        job.scope = input.value;
+        job.scopeSource = 'edited';
+      }
+      if (input.id === 'scope-suggestion') {
+        if (job.suggestionState === 'suggested') log('suggestion_corrected','Suggested item edited');
+        job.siteNote = input.value;
+        job.suggestionState = 'edited';
+      }
+      invalidateReview(job);
+      syncEstimate(job);
+    }
+  });
+
+  document.addEventListener('change',event => {
+    const input = event.target;
+    if (input.id === 'reminder-timing') {
+      byId('reminder-date-field').hidden = input.value !== 'date';
+      return;
+    }
+    const job = current();
+    if (!job) return;
+    if (input.id === 'job-intent') {
+      job.intent = input.value;
+      state.intent = input.value;
+      log('job_intent_selected',input.value);
+    } else if (input.id === 'estimate-waste' || input.id === 'estimate-tax') {
+      if (input.id === 'estimate-waste') job.waste = Number(input.value);
+      else job.tax = input.value;
+      invalidateReview(job);
+      syncEstimate(job);
+    } else if (input.id === 'quote-review') {
+      if (input.checked && estimateValid(job)) {
+        job.reviewed = true;
+        log('estimate_input_confirmed','All contractor inputs valid');
+        log('simulated_scope_reviewed','Scope, assumptions, and price reviewed');
+      } else {
+        invalidateReview(job);
+      }
+      syncEstimate(job);
+    } else if (input.id === 'follow-up-reviewed') {
+      job.followUpReviewed = input.checked && Boolean(job.followUp.trim());
+      input.checked = job.followUpReviewed;
+      const copyButton = byId('follow-copy'); if (copyButton) copyButton.disabled = !job.followUp.trim() || !job.followUpReviewed;
+    }
+  });
+
+  if (restoredExplorer) log('project_resumed','Saved roof quote shortcut opened; no property created');
+  else log('onboarding_entry_viewed','Roofer first job fixture');
+  render();
+</script>
+</body>
+</html>

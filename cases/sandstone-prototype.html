@@ -1,0 +1,1256 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sandstone · AI reply drafts</title>
+<style>
+  :root {
+    color-scheme: light;
+    --ink: #232a28;
+    --muted: #5e6864;
+    --quiet: #65716d;
+    --line: #e3e7e3;
+    --paper: #fff;
+    --canvas: #f8f9f7;
+    --rail: #fcfcfa;
+    --green: #285746;
+    --green-dark: #204637;
+    --green-soft: #eaf3ed;
+    --purple: #5c4a87;
+    --purple-soft: #f2eef9;
+    --amber: #775019;
+    --amber-soft: #f9f2e4;
+    --radius: 11px;
+    font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--canvas); color: var(--ink); }
+  button, textarea, input { font: inherit; }
+  button { cursor: pointer; color: inherit; }
+  button:disabled { cursor: default; opacity: .48; }
+  button:focus-visible, summary:focus-visible, input:focus-visible, textarea:focus-visible {
+    outline: 2px solid #497a65;
+    outline-offset: 3px;
+  }
+  h1, h2, h3, p { margin: 0; }
+  [hidden] { display: none !important; }
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 14px;
+    height: 62px; padding: 0 24px; border-bottom: 1px solid var(--line); background: var(--paper);
+  }
+  .brand, .top-actions, .breadcrumb, .row, .heading-group { display: flex; align-items: center; gap: 9px; }
+  .brand { gap: 10px; font-size: 17px; font-weight: 700; letter-spacing: -.035em; }
+  .brand-mark { display: grid; place-content: center; gap: 3px; width: 29px; height: 29px; background: var(--green-dark); border-radius: 8px; }
+  .brand-mark i { display: block; background: #fff; width: 13px; height: 2px; border-radius: 4px; transform: rotate(-23deg); }
+  .brand-mark i:first-child { width: 8px; margin-left: 4px; }
+  .brand-mark i:last-child { width: 8px; margin-left: 1px; }
+  .brand-divider { align-self: stretch; margin: 5px 3px; width: 1px; background: var(--line); }
+  .brand-caption { font-size: 12px; font-weight: 550; color: var(--muted); letter-spacing: 0; }
+  .top-actions { gap: 13px; }
+  .mode-label { color: var(--muted); font-size: 12px; }
+  .segmented { display: flex; gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: 8px; background: #f4f6f3; }
+  .segmented button { border: 1px solid transparent; border-radius: 5px; padding: 4px 11px; color: var(--muted); background: none; font-size: 12px; font-weight: 600; white-space: nowrap; }
+  .segmented [aria-pressed="true"] { background: var(--paper); border-color: var(--line); color: var(--green-dark); box-shadow: 0 1px 2px #24312912; }
+  .toolbar { min-height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 7px 24px; border-bottom: 1px solid var(--line); background: var(--paper); }
+  .breadcrumb { font-size: 12px; color: var(--muted); }
+  .breadcrumb .slash { color: #919b95; }
+  .issue-id { font: 11px/1.4 ui-monospace, SFMono-Regular, Consolas, monospace; letter-spacing: .025em; color: var(--quiet); white-space: nowrap; }
+  .toolbar .issue-id { color: var(--ink); }
+  .layout { min-height: calc(100vh - 110px); display: grid; grid-template-columns: 252px minmax(0, 1fr) 374px; max-width: 1760px; margin: auto; }
+  .left, .right { background: var(--rail); min-width: 0; }
+  .left { border-right: 1px solid var(--line); padding: 20px 12px; display: flex; flex-direction: column; gap: 22px; }
+  .queue-title { display: flex; justify-content: space-between; align-items: center; padding: 2px 8px 11px; }
+  .queue-title h2, .panel-title h2 { font-size: 14px; font-weight: 680; letter-spacing: -.015em; }
+  .counter { background: #edf0ed; color: var(--muted); border-radius: 5px; min-width: 19px; text-align: center; font-size: 11px; padding: 1px 4px; }
+  .issue-list { display: grid; gap: 7px; }
+  .issue { border: 1px solid transparent; padding: 10px; border-radius: 8px; text-align: left; width: 100%; background: transparent; display: grid; gap: 5px; min-width: 0; }
+  .issue:hover { background: #f1f4f0; }
+  .issue[aria-current="true"] { background: #edf4ee; border-color: #d5e3d9; }
+  .issue-top { display: flex; align-items: center; justify-content: space-between; gap: 5px; }
+  .issue-title { font-size: 13px; font-weight: 650; }
+  .issue-company { font-size: 11.5px; color: var(--muted); }
+  .chip { display: inline-flex; align-items: center; gap: 5px; width: fit-content; border-radius: 5px; padding: 2px 6px; font-size: 11px; font-weight: 600; white-space: nowrap; }
+  .chip.review, .chip.pending { background: var(--amber-soft); color: var(--amber); }
+  .chip.open, .chip.green { background: var(--green-soft); color: var(--green-dark); }
+  .chip.neutral { background: #edf0ee; color: #4c5750; }
+  .chip.ai { background: var(--purple-soft); color: var(--purple); }
+  .chip.dot::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+  .evidence { margin: auto 4px 0; padding: 13px 11px 5px; border-top: 1px solid var(--line); }
+  .overline { font-size: 10px; font-weight: 700; letter-spacing: .085em; text-transform: uppercase; color: var(--quiet); }
+  .evidence-item { display: grid; grid-template-columns: 41px 1fr; align-items: start; gap: 7px; margin-top: 11px; font-size: 11px; line-height: 1.45; color: var(--muted); }
+  .evidence-item strong { color: var(--ink); font-size: 17px; line-height: 1.15; font-variant-numeric: tabular-nums; letter-spacing: -.035em; }
+  .link { font-size: 12px; border: 0; color: var(--green); background: transparent; padding: 0; text-align: left; font-weight: 600; }
+  .link:hover { text-decoration: underline; text-underline-offset: 2px; }
+  .evidence .link { font-size: 11px; margin-top: 12px; }
+  .main { min-width: 0; padding: 26px clamp(20px, 2.5vw, 40px) 40px; }
+  .main-content { max-width: 790px; margin: 0 auto; }
+  .issue-header { margin-bottom: 20px; }
+  .issue-header .row { gap: 8px; }
+  h1 { margin: 7px 0 5px; font-size: clamp(24px, 2.2vw, 33px); line-height: 1.2; font-weight: 680; letter-spacing: -.045em; overflow-wrap: anywhere; }
+  .issue-subtitle { color: var(--muted); font-size: 12px; }
+  .stage { position: relative; isolation: isolate; }
+  .card { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+  .card-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 15px; border-bottom: 1px solid var(--line); }
+  .card-header h2, .activity h2 { font-size: 13px; font-weight: 670; }
+  .card-body { padding: 13px 15px; }
+  .meta { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0; column-gap: 14px; row-gap: 10px; }
+  .meta > div { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  .meta dt { min-width: 72px; color: var(--muted); font-size: 11.5px; }
+  .meta dd { margin: 0; font-weight: 570; font-size: 12px; }
+  .activity { margin: 17px 0; }
+  .activity h2 { margin-bottom: 9px; }
+  .message { display: grid; grid-template-columns: 29px minmax(0, 1fr); gap: 9px; }
+  .message + .message { margin-top: 13px; }
+  .avatar { display: grid; place-items: center; width: 27px; height: 27px; border-radius: 7px; background: #e9eee8; color: #456151; font-size: 11px; font-weight: 750; }
+  .message-name { display: flex; align-items: baseline; gap: 7px; flex-wrap: wrap; }
+  .message-name b { font-size: 12px; }
+  .message-name span { font-size: 11px; color: var(--muted); }
+  .message p { font-size: 13px; margin-top: 3px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .file { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; padding: 4px 8px; color: var(--green-dark); border: 1px solid var(--line); border-radius: 6px; background: var(--paper); font-size: 11px; }
+  .file:hover { border-color: #abbeb2; }
+  .composer { border-color: #d6dfd8; }
+  .composer .card-header { min-height: 46px; }
+  .composer-destination { color: var(--muted); font-size: 11px; }
+  .composer-heading { min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 8px; }
+  .composer-note { display: flex; align-items: start; gap: 7px; padding: 8px 10px; margin: 11px 12px 0; border-radius: 6px; background: #f3f6f3; color: #4e6358; font-size: 11px; }
+  .composer-selections { margin: 11px 12px 0; border: 1px solid var(--line); border-radius: 6px; padding: 2px 4px; }
+  .composer-note.provenance { background: var(--purple-soft); color: var(--purple); }
+  .composer-note.provenance .link { color: var(--purple); font-size: inherit; }
+  .composer textarea { display: block; width: calc(100% - 24px); min-height: 88px; margin: 5px 12px 0; padding: 8px 4px; border: 0; outline-offset: 0; border-radius: 4px; resize: vertical; color: var(--ink); background: #fff; font-size: 13px; line-height: 1.57; }
+  .composer textarea.filled { min-height: 150px; }
+  .composer textarea::placeholder { color: var(--quiet); }
+  .composer-footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; border-top: 1px solid var(--line); padding: 8px 11px; color: var(--muted); font-size: 11px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 6px 9px; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); color: #414e46; font-size: 11.5px; line-height: 1.45; font-weight: 650; text-align: center; }
+  .btn:hover:not(:disabled) { border-color: #afc1b5; background: #f5f8f5; }
+  .btn.primary { color: #fff; background: var(--green); border-color: var(--green); }
+  .btn.primary:hover:not(:disabled) { background: var(--green-dark); }
+  .btn.wide { width: 100%; }
+  .legacy { min-height: 415px; }
+  .scrim { position: absolute; z-index: 1; inset: -4px; border-radius: 11px; background: #e1e6e0a6; }
+  .legacy .composer { position: absolute; z-index: 2; left: 13px; right: 13px; top: 46px; box-shadow: 0 12px 34px #253a2c30, 0 0 0 1px #49397015; border-color: #d5cae7; }
+  .legacy .composer textarea.filled { min-height: 198px; }
+  .legacy .composer .card-header { background: #fcfaff; }
+  .right { border-left: 1px solid var(--line); }
+  .panel-tabs { display: flex; flex-wrap: wrap; column-gap: 14px; padding: 0 15px; border-bottom: 1px solid var(--line); background: var(--paper); }
+  .armbar { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; background: var(--paper); }
+  .tab { position: relative; padding: 12px 1px 10px; border: 0; background: none; font-size: 12px; font-weight: 600; white-space: nowrap; color: var(--muted); }
+  .tab:hover, .tab[aria-pressed="true"] { color: var(--green-dark); }
+  .tab[aria-pressed="true"]::after { position: absolute; content: ""; bottom: -1px; left: 0; right: 0; height: 2px; background: #4e7763; border-radius: 2px; }
+  .panel { padding: 16px 15px 20px; }
+  .panel-title { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 5px; }
+  .panel-copy { color: var(--muted); font-size: 11.5px; line-height: 1.48; }
+  .brief-card { border: 1px solid var(--line); border-radius: 8px; background: var(--paper); margin-top: 11px; overflow: hidden; }
+  .brief-card > h3 { font-size: 12px; border-bottom: 1px solid var(--line); padding: 8px 9px; font-weight: 670; }
+  .brief-card.decisions { border-color: #e9ddc5; }
+  .brief-card.decisions > h3 { background: #fcf8f0; border-color: #eee5d4; }
+  .brief-row { padding: 8px 9px; font-size: 11.5px; }
+  .brief-row + .brief-row { border-top: 1px solid var(--line); }
+  .brief-row .row { align-items: start; justify-content: space-between; flex-wrap: wrap; gap: 3px 6px; }
+  .brief-row p { margin-top: 3px; color: var(--muted); }
+  .brief-row b { font-size: 11.5px; font-weight: 660; }
+  .brief-row .link { font-size: 11px; margin-top: 4px; }
+  .context-note { display: flex; align-items: start; gap: 6px; padding: 8px 9px; margin-top: 10px; border-radius: 6px; background: #f0f2ef; color: #4f5b53; font-size: 11px; }
+  .brief-actions { margin-top: 10px; display: grid; gap: 8px; }
+  .check { display: inline-flex; align-items: start; gap: 6px; color: var(--muted); font-size: 11px; cursor: pointer; }
+  .check input { accent-color: var(--green); width: 13px; height: 13px; margin: 1px 0 0; flex: 0 0 auto; }
+  .context-list { margin: 0; }
+  .context-list div { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 12px; }
+  .context-list dt { color: var(--muted); }
+  .context-list dd { font-weight: 600; margin: 0; text-align: right; }
+  .context-section { margin-top: 17px; }
+  .context-section h3 { margin-bottom: 6px; font-size: 12px; }
+  .tier { background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 9px; margin-top: 8px; }
+  .tier .row { justify-content: space-between; flex-wrap: wrap; gap: 4px; }
+  .tier b { font-size: 12px; }
+  .tier p { margin-top: 4px; }
+  .gate { margin-top: 10px; border-radius: 7px; background: #edf3ee; padding: 8px 9px; }
+  .gate summary { font-size: 11.5px; font-weight: 660; cursor: pointer; }
+  .gate p { margin-top: 5px; }
+  .confirmed-facts > * { display: block; margin-top: 8px; }
+  .confirmed-facts textarea { width: 100%; min-height: 64px; font: inherit; }
+  .controls { margin-top: 14px; }
+  .controls h3 { margin: 0 0 3px; font-size: 12px; }
+  .switch-line { display: flex; align-items: center; justify-content: space-between; gap: 8px; border-bottom: 1px solid var(--line); padding: 8px 1px; cursor: pointer; }
+  .switch-line strong { display: block; font-size: 11.5px; font-weight: 650; }
+  .switch-line small { display: block; margin-top: 1px; color: var(--muted); font-size: 11px; }
+  .switch { appearance: none; width: 29px; height: 17px; flex: 0 0 auto; margin: 0; border: 1px solid #abb7ae; border-radius: 20px; background: #dce3dd; cursor: pointer; position: relative; }
+  .switch::after { content: ""; position: absolute; width: 11px; height: 11px; border-radius: 50%; background: #fff; left: 2px; top: 2px; box-shadow: 0 1px 2px #24312945; }
+  .switch:checked { background: var(--green); border-color: var(--green); }
+  .switch:checked::after { left: 14px; }
+  .preview { max-width: 725px; margin: 0 auto; padding: 28px 20px; }
+  dialog { width: min(440px, calc(100% - 32px)); color: var(--ink); border: 1px solid var(--line); border-radius: 11px; padding: 0; box-shadow: 0 16px 55px #253a2c32; }
+  dialog::backdrop { background: #28352b40; }
+  .dialog-body { padding: 14px 15px 18px; font-size: 13px; }
+  .dialog-body p + p { margin-top: 10px; }
+  .toast { position: fixed; z-index: 5; bottom: 18px; left: 50%; transform: translateX(-50%); padding: 8px 13px; background: var(--green-dark); border-radius: 7px; color: white; text-align: center; font-size: 12px; width: max-content; max-width: calc(100% - 32px); box-shadow: 0 7px 18px #253a2c30; }
+  @media (max-width: 1190px) {
+    .layout { grid-template-columns: 212px minmax(0, 1fr) 334px; }
+    .left { padding-left: 8px; padding-right: 8px; }
+    .main { padding-left: 19px; padding-right: 19px; }
+  }
+  @media (max-width: 990px) {
+    .layout { grid-template-columns: 165px minmax(0, 1fr) 297px; }
+    .panel-tabs { gap: 10px; padding: 0 10px; }
+    .panel { padding: 13px 10px; }
+    .issue-top { flex-wrap: wrap; }
+  }
+  @media (max-width: 850px) {
+    .layout { grid-template-columns: minmax(0, 1fr) 318px; }
+    .left { grid-column: 1 / -1; border-right: 0; border-bottom: 1px solid var(--line); padding: 8px 12px; display: block; }
+    .queue-title, .evidence { display: none; }
+    .issue-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .issue { padding: 6px 9px; gap: 3px; }
+  }
+  @media (max-width: 650px) {
+    .layout { display: block; }
+    .topbar, .toolbar { padding-left: 12px; padding-right: 12px; }
+    .brand-caption, .brand-divider, .mode-label { display: none; }
+    .main { padding: 17px 12px 19px; }
+    .right { border-left: 0; border-top: 1px solid var(--line); }
+    .panel, .panel-tabs { padding-left: 12px; padding-right: 12px; }
+    .issue-top .chip { font-size: 10px; }
+    .legacy .composer { left: 5px; right: 5px; top: 37px; }
+  }
+.decision-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.decision-actions .btn{font-size:12px;padding:3px 10px}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>Sandstone<span class="brand-divider"></span><span class="brand-caption">AI reply drafts</span></div>
+  <div class="top-actions">
+    <span class="mode-label">Experience</span>
+    <div class="segmented" role="group" aria-label="Experience">
+      <button type="button" data-mode="current" aria-pressed="false">Current</button>
+      <button type="button" data-mode="proposed" aria-pressed="true">Proposed</button>
+    </div>
+  </div>
+</header>
+<div class="toolbar">
+  <div class="breadcrumb"><span id="workspaceName">Legal workspace</span><span class="slash" aria-hidden="true">/</span><span id="breadcrumbIssue" class="issue-id">COMM-122</span></div>
+  <button class="btn" type="button" id="viewButton" data-action="view">Requester view</button>
+</div>
+<div class="layout" id="legalView">
+  <aside class="left" aria-label="Issue queue">
+    <div>
+      <div class="queue-title"><h2>Issues</h2><span class="counter">4</span></div>
+      <nav class="issue-list" id="issueList" aria-label="Switch issue"></nav>
+    </div>
+    <section class="evidence" aria-label="Case study usage">
+      <p class="overline">Usage · from the case packet</p>
+      <div class="evidence-item"><strong>85%</strong><span>of third-party contract review drafts removed · median first reply 2.8h removed vs 3.1h kept</span></div>
+      <div class="evidence-item"><strong>61%</strong><span>of policy drafts with knowledge banks sent as-is or lightly edited · median first reply 9 min kept vs 41 min removed</span></div>
+      <p class="panel-copy">Governing metric: net legal-team active minutes per incoming issue. Acceptance rates are diagnostics, not the target.</p>
+      <button class="link" type="button" data-source="usage">Usage data ↗</button>
+    </section>
+    <section class="evidence" aria-label="Pilot experiment">
+      <p class="overline">Experiment</p>
+      <p class="panel-copy"><b>Decision-aware assistance</b> · contract queue</p>
+      <p><span class="chip pending">Designed · not yet run</span></p>
+      <button class="link" type="button" data-goto-scoreboard>View run sheet ↗</button>
+      <p class="panel-copy">Demo note: in the shipped product each lawyer sees one experience — their experiment assignment — never a switcher.</p>
+      <button class="link" type="button" data-action="reset-demo">Reset demo state</button>
+      <p class="panel-copy" id="tryIt">Try it: record a decision in the brief, draft the update, check the manifest under the composer, then compare the requester view.</p>
+    </section>
+  </aside>
+  <main class="main" id="main"></main>
+  <aside class="right" id="right" aria-label="Issue context"></aside>
+</div>
+<main class="preview" id="requesterView" hidden></main>
+<div class="toast" id="toast" role="status" hidden></div>
+<dialog id="sourceDialog" aria-labelledby="sourceTitle">
+  <div class="card-header"><h2 id="sourceTitle"></h2><form method="dialog"><button class="btn" type="submit">Close</button></form></div>
+  <div class="dialog-body" id="sourceBody"></div>
+</dialog>
+<script>
+  "use strict";
+
+  const issues = {
+    contract: {
+      id: "COMM-122", title: "Brightline referral agreement", counterparty: "Brightline Partners", account: "Sandie Labs",
+      type: "Third-party contract review", status: "In review", color: "review",
+      requester: "Marcus", role: "Partner lead", initial: "M", counsel: "Commercial Legal",
+      request: "Could you review the Brightline referral agreement?",
+      currentDraft: "Hi Marcus,\n\nI’ve completed my review of the Brightline referral agreement. I removed the indemnification section, tightened the definition of a qualified referral, and revised the liability cap to fees paid over the prior 12 months. I also made clarifying edits. The redline is attached.\n\nLet me know if you have any questions."
+    },
+    policy: {
+      id: "COMM-123", title: "Where do I submit a legal request?", counterparty: "—", account: "Pennant Software",
+      type: "Policy & FAQ", status: "Open", color: "open",
+      requester: "Pennant employee", role: "Internal requester", initial: "P", counsel: "Legal Operations",
+      request: "Where should I send a new request for Legal?",
+      currentDraft: "You can submit a new legal request through the legal intake form. Legal can follow up in the conversation where you submitted it."
+    },
+    nda: {
+      id: "COMM-124", title: "Mutual NDA — Vertex paper", counterparty: "Vertex Systems", account: "X Labs",
+      type: "Standard paper", status: "Open", color: "open",
+      requester: "Dana", role: "Procurement lead", initial: "D", counsel: "Commercial Legal",
+      request: "Could you clear this mutual NDA from Vertex so we can get it signed?",
+      currentDraft: "Hi Dana,\n\nI’ve reviewed the Vertex mutual NDA and it’s all set — no changes needed. You can send it out for signature.\n\nLet me know if you have any questions.",
+      nextActionDraft: "Hi Dana,\n\nThanks — I’ve picked up the Vertex mutual NDA and queued it against the approved template. I’ll come back to you once the review is complete, with next steps for signature."
+    },
+    halv: {
+      id: "COMM-125", title: "MSA renewal — freight partner paper", counterparty: "Northgate Freight", account: "Halvorsen Logistics",
+      type: "Third-party contract review", status: "In review", color: "review",
+      requester: "Priya", role: "Operations lead", initial: "P", counsel: "Commercial Legal",
+      request: "Could you review the MSA renewal on the freight partner’s paper? It renews next month and Ops needs it back.",
+      currentDraft: "Hi Priya,\n\nI’ve completed my review of the master services agreement. I accepted the liability cap as drafted, removed the audit-rights clause as duplicative, and confirmed the renewal term and rate schedule. The redline is attached and ready to go back.\n\nLet me know if you have any questions."
+    }
+  };
+
+  const sources = {
+    usage: {
+      title: "Usage data — case packet",
+      paragraphs: [
+        "85% of third-party contract review drafts were removed. 61% of policy and FAQ drafts went out as-is or lightly edited where knowledge banks were configured.",
+        "These are request-type figures from the case packet. Named accounts include Halvorsen Logistics, Pennant Software, and X Labs."
+      ]
+    },
+    agreement: {
+      title: "Brightline referral agreement",
+      paragraphs: ["Third-party referral agreement submitted by Marcus for Legal review."]
+    },
+    nda: {
+      title: "Vertex mutual NDA — counterparty paper",
+      paragraphs: ["Mutual NDA on Vertex Systems paper, submitted for clearance against the approved template archetype.", "Straight-through execution stays off until the nine-gate release contract passes for this intent — see Autonomy & controls."]
+    },
+    referral: {
+      title: "AI redline · §2.3 Qualified Referral",
+      paragraphs: ["As submitted (§2.3): a referral counts when the referred client signs, whenever the relationship began.", "Redline proposes: a referral counts only if the client is not already active in Sandie Labs' pipeline.", "Status: agent pass — identified, not yet confirmed by counsel. The confirmed position, once recorded, is what may go to Marcus."]
+    },
+    indemnity: {
+      title: "AI redline · §9 Indemnification",
+      paragraphs: ["As submitted (§9): each party indemnifies the other against third-party claims arising from its performance.", "Redline proposes: delete §9 in full.", "Note: dropping indemnification was Marcus's own suggestion — whether he is credited for it is a recorded decision in the brief, not a default."]
+    },
+    cap: {
+      title: "AI redline · §6.1 Limitation of Liability",
+      paragraphs: ["As submitted (§6.1): liability is capped per the counterparty's standard terms.", "Redline proposes: a mutual cap of fees paid in the prior 12 months.", "Status: agent pass — check the current document version before relying on the proposed edit."]
+    },
+    precedent: {
+      title: "Recorded counsel position",
+      paragraphs: ["Counsel confirmed that clients already active in the pipeline should be excluded from qualifying referrals on this agreement. The takeaway is approved for Marcus on this issue."]
+    },
+    knowledge: {
+      title: "Legal intake FAQ · v1",
+      paragraphs: [
+        "Knowledge bank: Legal Operations · Approved · Applies to Pennant employees.",
+        "Submit a new request through the legal intake form. Legal can respond through the conversation where you submitted the request."
+      ]
+    }
+  };
+
+  const storageKey = "sandstone-codex-preview-v1";
+  const defaults = {
+    controls: { personal: true, team: true, policy: true, contract: true, standard: true },
+    dismissed: {}
+  };
+  let activeAccountKey = "contract";
+  const prefsStore = {};
+  function freshPreferences() { return { controls: { ...defaults.controls }, dismissed: {}, lastChange: null }; }
+  function snapshotPrefs(p) { return { controls: { ...p.controls }, dismissed: { ...p.dismissed }, lastChange: p.lastChange || null }; }
+  function loadPreferences() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(storageKey)) || {};
+      if (saved.accounts && typeof saved.accounts === "object") {
+        for (const [key, value] of Object.entries(saved.accounts)) {
+          if (value && typeof value === "object") prefsStore[key] = { controls: { ...defaults.controls, ...value.controls }, dismissed: value.dismissed || {}, lastChange: value.lastChange || null };
+        }
+      } else if (saved.controls || saved.dismissed) {
+        prefsStore[activeAccountKey] = { controls: { ...defaults.controls, ...saved.controls }, dismissed: saved.dismissed || {}, lastChange: saved.lastChange || null };
+      }
+    } catch { /* Start fresh. */ }
+    if (!prefsStore[activeAccountKey]) prefsStore[activeAccountKey] = freshPreferences();
+    return snapshotPrefs(prefsStore[activeAccountKey]);
+  }
+  const preferences = loadPreferences();
+  function savePreferences() {
+    prefsStore[activeAccountKey] = snapshotPrefs(preferences);
+    try { localStorage.setItem(storageKey, JSON.stringify({ accounts: prefsStore })); } catch { /* In-memory fallback. */ }
+  }
+  function switchAccount(key) {
+    if (key === activeAccountKey) return;
+    savePreferences();
+    activeAccountKey = key;
+    if (!prefsStore[key]) prefsStore[key] = freshPreferences();
+    const snap = snapshotPrefs(prefsStore[key]);
+    preferences.controls = snap.controls;
+    preferences.dismissed = snap.dismissed;
+    preferences.lastChange = snap.lastChange;
+  }
+
+  const state = {
+    mode: "proposed", issue: "contract", tab: "brief", requesterView: false, arm: "C",
+    includePipeline: false, indemnityDecision: null, feeAsk: null, draftStale: false, staleAck: false, pendingDismissKey: null, attachRedline: false, capConfirmed: false, capInclude: false, customDecisions: [], contextVerified: true, policyMatch: true, drafts: new Map()
+  };
+  const byId = id => document.getElementById(id);
+  const draftsKey = storageKey + "-drafts";
+  function saveDrafts() {
+    try { localStorage.setItem(draftsKey, JSON.stringify([...state.drafts])); } catch { /* In-memory fallback. */ }
+  }
+  function loadDrafts() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(draftsKey)) || [];
+      for (const [key, draft] of saved) if (draft && typeof draft.text === "string") { if (Array.isArray(draft.sent)) draft.sent = draft.sent.map(r => typeof r === "string" ? { t: r, att: false } : r); state.drafts.set(key, draft); }
+    } catch { /* Start fresh. */ }
+  }
+  const decisionsKey = storageKey + "-decisions";
+  function saveDecisions() {
+    try { localStorage.setItem(decisionsKey, JSON.stringify({ feeAsk: state.feeAsk, indemnityDecision: state.indemnityDecision, includePipeline: state.includePipeline, capConfirmed: state.capConfirmed, capInclude: state.capInclude, customDecisions: state.customDecisions, contextVerified: state.contextVerified, policyMatch: state.policyMatch })); } catch { /* In-memory fallback. */ }
+  }
+  function loadDecisions() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(decisionsKey)) || {};
+      if ("feeAsk" in saved) state.feeAsk = saved.feeAsk;
+      if ("indemnityDecision" in saved) state.indemnityDecision = saved.indemnityDecision;
+      if ("includePipeline" in saved) state.includePipeline = saved.includePipeline;
+      if ("capConfirmed" in saved) state.capConfirmed = saved.capConfirmed;
+      if ("capInclude" in saved) state.capInclude = saved.capInclude;
+      if (Array.isArray(saved.customDecisions)) state.customDecisions = saved.customDecisions;
+      if ("contextVerified" in saved) state.contextVerified = saved.contextVerified;
+      if ("policyMatch" in saved) state.policyMatch = saved.policyMatch;
+    } catch { /* Start fresh. */ }
+  }
+  const escapeHTML = value => String(value).replace(/[&<>"']/g, char => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[char]);
+
+  function draftKey() { return state.mode + ":" + state.issue; }
+  function activeIssue() { return issues[state.issue]; }
+  function suggestionsEnabled(issue = state.issue) {
+    const { personal, team } = preferences.controls;
+    const key = issue === "nda" ? "standard" : issue;
+    return personal && team && preferences.controls[key];
+  }
+  function initialDraftKind() {
+    if (preferences.dismissed[draftKey()]) return "manual";
+    if (state.mode === "current") return "current";
+    if (state.issue === "policy" && suggestionsEnabled()) return "grounded";
+    if (state.issue === "nda" && suggestionsEnabled()) return "nextaction";
+    return "manual";
+  }
+  function activeDraft() {
+    const key = draftKey();
+    if (!state.drafts.has(key)) {
+      const kind = initialDraftKind();
+      state.drafts.set(key, {
+        kind, text: kind === "manual" ? "" : kind === "nextaction" ? activeIssue().nextActionDraft : activeIssue().currentDraft, edited: false, sent: [],
+        pendingSuggestion: state.mode === "proposed" && state.issue !== "contract" &&
+          kind === "manual" && !preferences.dismissed[key]
+      });
+    }
+    const draft = state.drafts.get(key);
+    if (draft.pendingSuggestion && suggestionsEnabled()) {
+      draft.kind = initialDraftKind();
+      draft.text = draft.kind === "nextaction" ? activeIssue().nextActionDraft : activeIssue().currentDraft;
+      draft.pendingSuggestion = false;
+    }
+    return draft;
+  }
+  function visibleDraft(draft = activeDraft()) {
+    if (state.mode === "proposed" && state.issue === "policy" && draft.kind === "grounded" && !draft.edited && !state.policyMatch) return false;
+    if ((draft.kind === "brief" || draft.kind === "confirmed") && (state.issue === "contract" || state.issue === "halv") && !draft.edited && !suggestionsEnabled("contract")) return false;
+    return !["grounded", "nextaction"].includes(draft.kind) || draft.edited || suggestionsEnabled();
+  }
+  function briefAvailable() { return state.mode === "proposed" && state.issue === "contract" && state.arm === "C" && suggestionsEnabled("contract"); }
+  function defaultTab() {
+    if (state.mode === "current") return "context";
+    return briefAvailable() ? "brief" : "controls";
+  }
+  function feeRecordRow() {
+    if (state.feeAsk === "confirmed") return '<div class="brief-row"><div class="row"><b>Referral fee — the ask for Marcus</b><span class="chip green">Recorded</span></div><div class="decision-actions"><button class="btn" type="button" data-action="fee-reset">Change</button></div></div>';
+    if (state.feeAsk === "dismissed") return '<div class="brief-row"><div class="row"><b>Referral fee</b><span class="chip neutral">Recorded · not the ask</span></div><div class="decision-actions"><button class="btn" type="button" data-action="fee-reset">Change</button></div></div>';
+    return '<div class="brief-row"><div class="row"><b>Referral fee — is this the ask for Marcus?</b><span class="chip pending">Not recorded</span></div><p>Recorded from your review pass. Until you record it, the draft asks for nothing.</p><div class="decision-actions"><button class="btn" type="button" data-action="fee-confirm">Confirm as the ask</button><button class="btn" type="button" data-action="fee-dismiss">Not the ask</button></div></div>';
+  }
+  function indemnityRow() {
+    if (state.indemnityDecision === "credit") return '<div class="brief-row"><div class="row"><b>Indemnity approach</b><span class="chip green">Decided · credit Marcus</span></div><p>Recorded on this issue — the credit line can enter the update.</p><div class="decision-actions"><button class="btn" type="button" data-action="credit-reset">Change decision</button></div></div>';
+    if (state.indemnityDecision === "skip") return '<div class="brief-row"><div class="row"><b>Indemnity approach</b><span class="chip neutral">Decided · no credit</span></div><p>Recorded on this issue — the update will not credit the suggestion.</p><div class="decision-actions"><button class="btn" type="button" data-action="credit-reset">Change decision</button></div></div>';
+    return '<div class="brief-row"><div class="row"><b>Indemnity approach — credit Marcus’s suggestion?</b><span class="chip pending">Not decided</span></div><p>Marcus suggested dropping the indemnification section himself. Undecided content never enters the update.</p><div class="decision-actions"><button class="btn" type="button" data-action="credit-yes">Credit his suggestion</button><button class="btn" type="button" data-action="credit-no">Don’t credit</button></div></div>';
+  }
+  function capRow() {
+    if (state.capConfirmed) return '<div class="brief-row"><div class="row"><b>Liability cap — mutual, at fees paid in the prior 12 months</b><span class="chip green">Confirmed by you</span></div><label class="check"><input type="checkbox" id="capInclude"' + (state.capInclude ? " checked" : "") + '>State it in the update for Marcus</label> <button class="btn" type="button" data-action="cap-reset">Change decision</button></div>';
+    return '<div class="brief-row"><div class="row"><b>Liability cap</b><span class="chip neutral">Agent pass — not yet confirmed by you</span></div><p>The redline changed the cap to a mutual cap of fees paid in the prior 12 months. It enters the update only once you record it as a confirmed position and choose to state it.</p><div class="decision-actions"><button class="btn" type="button" data-action="cap-confirm">Record as a confirmed position</button></div></div>';
+  }
+  function customRecordRows() {
+    return state.customDecisions.map((c, i) => '<div class="brief-row"><div class="row"><b>' + escapeHTML(c.text) + '</b><span class="chip green">Recorded by you</span></div><p>Owner · ' + escapeHTML(c.owner) + '</p><label class="check"><input type="checkbox" data-custom-toggle="' + i + '"' + (c.include ? " checked" : "") + '>Include it in the update</label> <button class="btn" type="button" data-action="custom-remove" data-index="' + i + '">Remove</button></div>').join("");
+  }
+  function customRecordForm() {
+    return '<div class="brief-row"><p><b>Record a decision from your review pass.</b></p>' +
+      '<label for="customText">The ask, in your words — it enters the update exactly as written</label>' +
+      '<textarea id="customText" rows="2"></textarea>' +
+      '<label for="customOwner">Who decides it</label>' +
+      '<input id="customOwner" type="text" placeholder="e.g. Marcus">' +
+      '<div class="decision-actions"><button class="btn" type="button" data-action="custom-add">Record this decision</button></div></div>';
+  }
+  function sourceButton(key, label) {
+    return '<button class="link" type="button" data-source="' + key + '">' + label + ' ↗</button>';
+  }
+  function statusChip(issue) {
+    return '<span class="chip dot ' + escapeHTML(issue.color) + '">' + escapeHTML(issue.status) + '</span>';
+  }
+  function renderQueue() {
+    byId("issueList").innerHTML = Object.entries(issues).map(([key, issue]) =>
+      '<button class="issue" type="button" data-issue="' + key + '" aria-current="' + (state.issue === key) + '">' +
+        '<span class="issue-top"><span class="issue-id">' + escapeHTML(issue.id) + '</span>' + statusChip(issue) + '</span>' +
+        '<span class="issue-title">' + escapeHTML(issue.title) + '</span>' +
+        '<span class="issue-company">' + (key === "contract" ? escapeHTML(issue.counterparty) + " · " : "") + escapeHTML(issue.account) + '</span>' +
+      '</button>'
+    ).join("");
+  }
+  function renderActivity(issue, draft, privateView) {
+    const attachment = state.issue === "contract" && privateView
+      ? '<button class="file" type="button" data-source="agreement"><span aria-hidden="true">▤</span> Referral agreement</button>'
+      : "";
+    return '<section class="activity" aria-labelledby="activityTitle"><h2 id="activityTitle">Activity</h2>' +
+      '<article class="message"><span class="avatar" aria-hidden="true">' + escapeHTML(issue.initial) + '</span><div>' +
+      '<div class="message-name"><b>' + escapeHTML(issue.requester) + '</b><span>Submitted through intake</span></div><p>' + escapeHTML(issue.request) + '</p>' + attachment + '</div></article>' +
+      draft.sent.map(reply => '<article class="message"><span class="avatar" aria-hidden="true">L</span><div>' +
+        '<div class="message-name"><b>Legal</b><span>Reply</span></div><p>' + escapeHTML(typeof reply === "string" ? reply : reply.t) + '</p>' + (reply && reply.att ? '<p><span class="chip neutral">Attachment · Brightline redline — current version, verified</span></p>' : "") + '</div></article>').join("") +
+      '</section>';
+  }
+  function renderIssueHeading(issue) {
+    return '<div class="issue-header"><div class="row"><span class="issue-id">' + escapeHTML(issue.id) + '</span>' + statusChip(issue) +
+      '</div><h1>' + escapeHTML(issue.title) + '</h1><p class="issue-subtitle">' + escapeHTML(issue.account) + ' · ' + escapeHTML(issue.type) + '</p></div>';
+  }
+  function renderOverview(issue) {
+    return '<section class="card" aria-labelledby="overviewTitle"><div class="card-header"><h2 id="overviewTitle">Issue overview</h2></div>' +
+      '<div class="card-body"><dl class="meta">' +
+      '<div><dt>Requester</dt><dd>' + escapeHTML(issue.requester) + '</dd></div><div><dt>Counterparty</dt><dd>' + escapeHTML(issue.counterparty) + '</dd></div>' +
+      '<div><dt>Assigned to</dt><dd>' + escapeHTML(issue.counsel) + '</dd></div><div><dt>Source</dt><dd>Legal intake</dd></div>' +
+      '</dl></div></section>';
+  }
+
+  function renderComposer(issue, draft) {
+    const visible = visibleDraft(draft);
+    const kind = visible ? draft.kind : "manual";
+    const value = visible ? draft.text : "";
+    let note = "";
+    if (kind === "grounded" && draft.groundingLost) {
+      note = '<div class="composer-note" id="composerNote"><span aria-hidden="true">⚠</span><span>Edited draft — the knowledge-bank match was removed, so the grounding no longer applies. Sending sends your words, not a verified answer. Only a newly generated draft carries the grounding claim.</span></div>';
+    } else if (kind === "grounded") {
+      note = '<div class="composer-note provenance" id="composerNote"><span aria-hidden="true">✦</span><span>Grounded in Legal Operations knowledge bank · ' +
+        sourceButton("knowledge", "Legal intake FAQ · v1") + '</span></div>';
+    } else if (kind === "brief") {
+      note = '<div class="composer-note provenance" id="composerNote"><span aria-hidden="true">✦</span> Drafted from issue status and requester-facing decisions. Review before sending.</div>';
+    } else if (kind === "confirmed") {
+      note = '<div class="composer-note provenance" id="composerNote"><span aria-hidden="true">✦</span> Drafted from facts you confirmed. Review before sending.</div>';
+    } else if (kind === "nextaction") {
+      note = '<div class="composer-note provenance" id="composerNote"><span aria-hidden="true">✦</span><span>Deterministic next-action draft · Generated from workflow state — not a judgment draft.</span></div>';
+    } else if (kind === "current") {
+      note = '<div class="composer-note provenance" id="composerNote"><span aria-hidden="true">✦</span> Generated when the issue was created</div>';
+    } else if (state.mode === "proposed" && (state.issue === "contract" || state.issue === "halv")) {
+      if (state.issue === "contract" && state.arm === "A") {
+        note = suggestionsEnabled("contract")
+          ? '<div class="composer-note" id="composerNote"><span aria-hidden="true">ⓘ</span><span><b>Arm A · Lean on-demand.</b> No draft is generated. Write the reply yourself, or draft from facts you confirm.</span></div>' +
+            '<details class="gate"><summary>Request a draft from confirmed facts</summary>' +
+            '<form class="confirmed-facts" id="confirmedFactsForm"><label for="confirmedFacts">Enter only facts you can confirm and share with Marcus.</label>' +
+            '<textarea id="confirmedFacts" name="facts" required></textarea>' +
+            '<button class="btn primary" type="submit">Confirm facts and draft</button></form></details>'
+          : '<div class="composer-note" id="composerNote"><span aria-hidden="true">ⓘ</span><span><b>Arm A · Lean on-demand.</b> Drafting assistance is turned off for contract review. Write the reply yourself.</span></div>';
+      } else if (state.issue === "contract" && state.arm === "B") {
+        if (!state.contextVerified) {
+          note = suggestionsEnabled("contract")
+            ? '<div class="composer-note" id="composerNote"><span aria-hidden="true">ⓘ</span><span><b>Arm B · Post-review drafting.</b> Review context is not verified, so recorded-decision drafting is unavailable. Write the reply, or draft from facts you confirm.</span></div>' +
+              '<details class="gate"><summary>Request a draft from confirmed facts</summary>' +
+              '<form class="confirmed-facts" id="confirmedFactsForm"><label for="confirmedFacts">Enter only facts you can confirm and share with Marcus.</label>' +
+              '<textarea id="confirmedFacts" name="facts" required></textarea>' +
+              '<button class="btn primary" type="submit">Confirm facts and draft</button></form></details>'
+            : '<div class="composer-note" id="composerNote"><span aria-hidden="true">ⓘ</span><span><b>Arm B · Post-review drafting.</b> Drafting assistance is turned off for contract review. Write the reply yourself.</span></div>';
+        } else if (!suggestionsEnabled("contract")) {
+          note = '<div class="composer-note" id="composerNote"><span aria-hidden="true">ⓘ</span><span><b>Arm B · Post-review drafting.</b> Drafting assistance is turned off for contract review. Write the reply yourself.</span></div>';
+        } else {
+          note = '<div class="composer-note" id="composerNote"><span aria-hidden="true">ⓘ</span><span><b>Arm B · Post-review drafting.</b> Drafts are generated from the decisions recorded in the review pass. No brief is shown.</span></div>' +
+            '<div class="brief-actions"><button class="btn primary wide" type="button" data-action="draft-decisions"><span aria-hidden="true">✦</span>Draft requester update from recorded decisions</button></div>' +
+            '<p class="panel-copy">Decisions are recorded from the review pass — redline outcomes and the calls logged on this issue. Undecided content never enters the draft.</p>' +
+            feeRecordRow() + indemnityRow() + capRow() + customRecordRows() + customRecordForm();
+        }
+      } else if (draft.contextLost && draft.text) {
+        note = '<div class="composer-note" id="composerNote"><span aria-hidden="true">⚠</span><span><b>Your edited draft is kept — as your words.</b> Its verified review context changed after it was written, so it is no longer an AI draft: check it before sending, and sending will ask you to confirm.</span></div>';
+      } else {
+        note = '<div class="composer-note" id="composerNote"><span aria-hidden="true">ⓘ</span><span><b>No draft — by design.</b> ' +
+          (state.issue === "halv" ? "Write a reply. This account’s contract queue runs manual-first while the pilot is scoped — nothing is generated by default."
+            : briefAvailable() && state.contextVerified ? "Contract reviews start with an empty composer. Write a reply, or draft an update from the Review Brief." : "Write an update for the requester.") + '</span></div>';
+      }
+    } else if (state.mode === "proposed" && state.issue === "policy" && !state.policyMatch) {
+      note = '<div class="composer-note" id="composerNote"><span aria-hidden="true">ⓘ</span> No verified knowledge match — Sandstone will not draft an answer it cannot ground. The question stays yours to answer; the closest sources are in the Context Map.</div>';
+    } else if (state.mode === "proposed" && state.issue === "policy" && !suggestionsEnabled()) {
+      note = '<div class="composer-note" id="composerNote"><span aria-hidden="true">ⓘ</span> Policy drafts are turned off for this view.</div>';
+    }
+    const badge = kind === "manual" ? "" : kind === "nextaction" ? '<span class="chip neutral">Next-action draft</span>' : kind === "current" ? '<span class="chip ai">✦ Baseline · creation-time draft</span>' : '<span class="chip ai">✦ AI draft</span>';
+    const remove = kind === "manual" ? "" : '<button class="btn" type="button" data-action="remove">Remove</button>';
+    state.draftStale = computeStale(draft);
+    const staleList = state.draftStale ? staleReasons(draft) : [];
+    const staleRow = state.draftStale && draft.text
+      ? '<div class="composer-note provenance"><span aria-hidden="true">⚠</span><span>This draft no longer matches the brief — ' + (staleList.length ? staleList.join(", ") + ' changed after it was written' : 'its selections changed after it was written') + '. Check it before sending; sending will ask you to confirm.</span></div>'
+      : "";
+    const dismissRow = state.pendingDismissKey === draftKey() && draft.text
+      ? '<div class="composer-note"><span>Why remove this draft?</span> <button class="btn" type="button" data-action="dismiss-reason" data-reason="Wrong content">Wrong content</button> <button class="btn" type="button" data-action="dismiss-reason" data-reason="Wrong timing">Wrong timing</button> <button class="btn" type="button" data-action="dismiss-reason" data-reason="Missing context">Missing context</button> <button class="btn" type="button" data-action="dismiss-reason" data-reason="Missing a decision">Missing a decision</button> <button class="btn" type="button" data-action="dismiss-reason" data-reason="I write these myself">I write these myself</button> <button class="btn" type="button" data-action="dismiss-reason" data-reason="">Just remove it</button></div>'
+      : "";
+    const selectionsRow = state.mode === "proposed" && state.issue === "contract" && state.arm === "B" && draft.kind === "brief" && visible
+      ? '<div class="composer-selections">' + feeRecordRow() + indemnityRow() + capRow() + '<label class="check"><input type="checkbox" id="takeaway"' + (state.includePipeline ? " checked" : "") + '>Include the confirmed pipeline point for Marcus</label></div>'
+      : "";
+    const armRow = state.mode === "proposed" && state.issue === "contract" && visible && draft.text && draft.armOrigin && draft.armOrigin !== state.arm
+      ? '<div class="composer-note"><span aria-hidden="true">ⓘ</span><span>This draft was written under Arm ' + draft.armOrigin + '. You are viewing Arm ' + state.arm + ' — regenerate for a clean comparison; switching arms never changes what you wrote.</span></div>'
+      : "";
+    const manifestRow = (() => {
+      if (!(state.mode === "proposed" && state.issue === "contract" && kind === "brief" && visible && !draft.edited)) return "";
+      const items = ["first-pass status"];
+      if (state.feeAsk === "confirmed") items.push("referral-fee ask");
+      if (state.indemnityDecision === "credit") items.push("indemnity credit");
+      if (state.includePipeline) items.push("pipeline point");
+      if (state.capInclude) items.push("liability-cap statement");
+      const customs = state.customDecisions.filter(c => c.include).length;
+      if (customs) items.push(customs === 1 ? "an added decision" : customs + " added decisions");
+      return '<div class="composer-note"><span aria-hidden="true">✦</span><span>Included in this reply: ' + items.join(" · ") + '. Attachment: ' + (state.attachRedline && state.contextVerified ? "Brightline redline — selected for this draft only" : "none") + '.</span></div>';
+    })();
+    return '<section class="card composer" aria-labelledby="composerTitle"><div class="card-header">' +
+      '<div class="composer-heading"><h2 id="composerTitle">Reply to ' + escapeHTML(issue.requester) + '</h2>' + badge + '</div>' + remove + '</div>' +
+      note + staleRow + armRow + manifestRow + selectionsRow + dismissRow + '<textarea id="replyText" aria-label="Reply to ' + escapeHTML(issue.requester) + '"' +
+      (note ? ' aria-describedby="composerNote"' : "") +
+      ' class="' + (value ? "filled" : "") + '" placeholder="Write a reply…"></textarea>' +
+      '<div class="composer-footer"><span>To originating conversation</span>' + (value.trim() ? '<button class="btn" type="button" data-action="clear-draft">Clear draft</button>' : "") + '<button class="btn primary" id="sendButton" type="button" data-action="send"' +
+      (value.trim() ? "" : " disabled") + '>Send reply <span aria-hidden="true">↗</span></button></div></section>';
+  }
+
+  function renderMain() {
+    const issue = activeIssue();
+    const draft = activeDraft();
+    const overlay = draft.kind === "current";
+    byId("main").innerHTML = '<div class="main-content">' + renderIssueHeading(issue) +
+      '<div class="stage' + (overlay ? ' legacy' : '') + '"><div' + (overlay ? ' inert' : '') + '>' +
+      renderOverview(issue) + renderActivity(issue, draft, true) + '</div>' +
+      (overlay ? '<div class="scrim" aria-hidden="true"></div>' : "") + renderComposer(issue, draft) + '</div></div>';
+    byId("replyText").value = visibleDraft(draft) ? draft.text : "";
+    saveDrafts();
+  }
+
+  function contextToggle() {
+    return '<div class="row"><span class="panel-copy">Review context</span><span>' +
+      '<button class="btn' + (state.contextVerified ? " primary" : "") + '" type="button" data-context="verified" aria-pressed="' + state.contextVerified + '">Verified</button> ' +
+      '<button class="btn' + (!state.contextVerified ? " primary" : "") + '" type="button" data-context="incomplete" aria-pressed="' + (!state.contextVerified) + '">Incomplete</button></span></div>';
+  }
+
+  function renderBriefFallback() {
+    return '<div class="panel-title"><h2>Review Brief</h2><span class="chip neutral">Private · Legal team only</span> <span class="chip ai">Pilot arm C · drafting + brief</span></div>' +
+      contextToggle() +
+      '<section class="brief-card"><h3>Review context incomplete</h3>' +
+      '<p>The AI redline pass on the current version has not been verified, and no review milestone has been observed. Sandstone can’t confirm where this review stands, so it generates no findings, no decisions, and no draft.</p></section>' +
+      '<section class="brief-card"><h3>What you can do instead</h3>' +
+      '<div class="brief-row"><b>Keep reviewing</b><p>Nothing in this issue is blocked.</p></div>' +
+      '<div class="brief-row"><b>Compose manually</b><p>Use the composer to write the reply yourself.</p></div>' +
+      '<div class="brief-row"><div class="row"><b>Attachment — Brightline redline</b><span class="chip pending">Unverified</span></div><p>Attachment state is not verified in this state — updates drafted from confirmed facts reference no enclosures.</p></div>' +
+      '<div class="brief-row"><b>Draft from facts you confirm</b><p>Ask for a draft built only from information you explicitly confirm.</p>' +
+      '<details class="gate"><summary>Request a draft from confirmed facts</summary>' +
+      '<form class="confirmed-facts" id="confirmedFactsForm"><label for="confirmedFacts">Enter only facts you can confirm and share with Marcus.</label>' +
+      '<textarea id="confirmedFacts" name="facts" required></textarea>' +
+      '<button class="btn primary" type="submit">Confirm facts and draft</button></form></details></div></section>' +
+      '<div class="context-note"><span aria-hidden="true">ⓘ</span><span>No invented decision · No assertion of completed review · Manual work is never blocked. Requester updates resume when the review context verifies, or when you confirm the facts to use.</span></div>';
+  }
+
+  function renderBrief() {
+    if (!state.contextVerified) return renderBriefFallback();
+    return '<div class="panel-title"><h2>Review Brief</h2><span class="chip neutral">Private · Legal team only</span> <span class="chip ai">Pilot arm C · drafting + brief</span></div>' +
+      contextToggle() +
+      '<p class="panel-copy">Based on the AI redline and recorded decisions.</p>' +
+      '<div class="brief-actions"><button class="btn primary wide" type="button" data-action="draft"><span aria-hidden="true">✦</span>Draft requester update from brief</button></div>' +
+      '<p class="panel-copy">Only confirmed decisions and approved takeaways enter the draft — everything below is the detail behind them.</p>' +
+      '<section class="brief-card decisions"><h3>Decisions needed</h3>' +
+        (state.feeAsk === "confirmed"
+          ? '<div class="brief-row"><div class="row"><b>Confirm the referral fee</b><span class="chip green">Confirmed · the ask for Marcus</span></div>' +
+            '<p>Owner · Marcus. You confirmed this is the ask — the generated update puts it to him and presumes nothing about his answer. <button class="btn" type="button" data-action="fee-reset">Change</button></p></div>'
+          : state.feeAsk === "dismissed"
+          ? '<div class="brief-row"><div class="row"><b>Confirm the referral fee</b><span class="chip neutral">Not the ask</span></div>' +
+            '<p>Owner · Marcus. You set this aside — generated updates carry no ask. <button class="btn" type="button" data-action="fee-reset">Change</button></p></div>'
+          : '<div class="brief-row"><div class="row"><b>Confirm the referral fee</b><span class="chip pending">Suggested · not confirmed</span></div>' +
+            '<p>Owner · Marcus. The brief suggests the fee is the decision he owes. Confirm it as the ask, or set it aside — unconfirmed content stays out of the draft.</p>' +
+            '<div class="decision-actions"><button class="btn" type="button" data-action="fee-confirm">Confirm as the ask</button><button class="btn" type="button" data-action="fee-dismiss">Not the ask</button></div></div>') +
+        (state.indemnityDecision === "credit"
+          ? '<div class="brief-row"><div class="row"><b>Indemnity approach — credit Marcus’s suggestion?</b><span class="chip green">Decided · credit Marcus</span></div>' +
+            '<p>Decider · You. Recorded on this issue — the credit line can enter the draft. <button class="btn" type="button" data-action="credit-reset">Change decision</button></p></div>'
+          : state.indemnityDecision === "skip"
+          ? '<div class="brief-row"><div class="row"><b>Indemnity approach — credit Marcus’s suggestion?</b><span class="chip neutral">Decided · no credit</span></div>' +
+            '<p>Decider · You. Recorded on this issue — the reply will not credit the suggestion. <button class="btn" type="button" data-action="credit-reset">Change decision</button></p></div>'
+          : '<div class="brief-row"><div class="row"><b>Indemnity approach — credit Marcus’s suggestion?</b><span class="chip pending">Pending · your call</span></div>' +
+            '<p>Decider · You. Marcus suggested dropping the indemnification section himself. Decide here, on the issue — one tap records it, and the draft can only use what has been decided.</p>' +
+            '<div class="decision-actions"><button class="btn" type="button" data-action="credit-yes">Credit his suggestion</button><button class="btn" type="button" data-action="credit-no">Don’t credit</button></div></div>') +
+      '</section>' +
+      '<section class="brief-card"><h3>A decision the brief didn’t surface</h3>' +
+      state.customDecisions.map((c, i) => '<div class="brief-row"><div class="row"><b>' + escapeHTML(c.text) + '</b><span class="chip green">Recorded by you</span></div><p>Owner · ' + escapeHTML(c.owner) + '. Yours, in your words — Sandstone did not suggest this one.</p><label class="check"><input type="checkbox" data-custom-toggle="' + i + '"' + (c.include ? " checked" : "") + '>Include it in the update</label> <button class="btn" type="button" data-action="custom-remove" data-index="' + i + '">Remove</button></div>').join("") +
+      '<div class="brief-row"><p><b>Add one.</b> If the decision this reply turns on is not in the brief, record it here. The brief only knows what the review produced — you know what it missed.</p>' +
+      '<label for="customText">The ask, in your words — it enters the update exactly as written</label>' +
+      '<textarea id="customText" rows="2"></textarea>' +
+      '<label for="customOwner">Who decides it</label>' +
+      '<input id="customOwner" type="text" placeholder="e.g. Marcus">' +
+      '<div class="decision-actions"><button class="btn" type="button" data-action="custom-add">Record this decision</button></div></div></section>' +
+      '<section class="brief-card"><h3>Redline findings</h3>' +
+        '<div class="brief-row"><div class="row"><b>Which referrals qualify</b><span class="chip neutral">Agent pass — not yet confirmed by you</span></div><p>The AI redline narrows the qualification language. Check how it treats clients already in the pipeline.</p>' +
+        sourceButton("referral", "AI redline · §2.3") + '</div>' +
+        '<div class="brief-row"><div class="row"><b>Proposed indemnity removal</b><span class="chip neutral">Agent pass — not yet confirmed by you</span></div><p>Removing the clause changes who bears certain losses. Verify the edit in the current version.</p>' +
+        sourceButton("indemnity", "AI redline · §9") + '</div>' +
+        (state.capConfirmed
+          ? '<div class="brief-row"><div class="row"><b>Liability cap</b><span class="chip green">Confirmed by you</span></div><p>Mutual cap of fees paid in the prior 12 months — recorded below as a confirmed position for this matter.</p>' +
+            sourceButton("cap", "AI redline · §6.1") + '</div>'
+          : '<div class="brief-row"><div class="row"><b>Liability cap</b><span class="chip neutral">Agent pass — not yet confirmed by you</span></div><p>The redline changed the cap to a mutual cap of fees paid in the prior 12 months. Check the current language before this goes back.</p>' +
+            sourceButton("cap", "AI redline · §6.1") + '<div class="decision-actions"><button class="btn" type="button" data-action="cap-confirm">Record as a confirmed position</button></div></div>') +
+      '</section>' +
+      '<section class="brief-card"><h3>Confirmed for this matter</h3>' +
+        '<div class="brief-row"><b>Exclude clients already active in the pipeline</b><p>Lawyer-confirmed for this agreement · Approved for Marcus</p>' +
+        sourceButton("precedent", "Recorded counsel position") + '</div>' +
+        (state.capConfirmed ? '<div class="brief-row"><b>Liability cap — mutual, at fees paid in the prior 12 months</b><p>Confirmed by you for this agreement.</p><label class="check"><input type="checkbox" id="capInclude"' + (state.capInclude ? " checked" : "") + '>State it in the update for Marcus</label> <button class="btn" type="button" data-action="cap-reset">Change decision</button></div>' : "") +
+      '</section>' +
+      (state.contextVerified
+        ? '<section class="brief-card"><h3>Attachment</h3><div class="brief-row"><div class="row"><b>Brightline referral agreement — redline</b><span class="chip green">Verified · current version</span></div><p>The version under review. The update never describes its contents to the requester.</p><label class="check"><input type="checkbox" data-attach-toggle' + (state.attachRedline ? " checked" : "") + '>Attach this redline to the requester update — your call, per send</label></div></section>'
+        : '<section class="brief-card"><h3>Attachment</h3><div class="brief-row"><div class="row"><b>Brightline referral agreement — redline</b><span class="chip pending">Unverified</span></div><p>Attachment state is not verified — generated updates reference no enclosures.</p></div></section>') +
+      '<div class="context-note"><span aria-hidden="true">ⓘ</span><span>The brief uses the verified AI redline pass and recorded decisions. Manual lawyer edits and comments are outside its scope.</span></div>' +
+      '<div class="brief-actions"><label class="check"><input type="checkbox" id="takeaway"' + (state.includePipeline ? " checked" : "") +
+      '>Include the confirmed pipeline point for Marcus</label>' +
+      '<p class="panel-copy">' + (state.feeAsk === "confirmed" ? "Referral-fee ask: confirmed — it leads the draft." : state.feeAsk === "dismissed" ? "Referral-fee ask: set aside — the draft carries no ask." : "Referral-fee ask: not confirmed — it stays out of the draft.") + '<br>' + (state.indemnityDecision === "credit" ? "Indemnity credit: decided — the credit line joins the draft." : state.indemnityDecision === "skip" ? "Indemnity credit: decided against — it stays out of the draft." : "Indemnity credit: not decided — undecided content never enters the draft.") + '</p>' +
+      '<button class="btn primary wide" type="button" data-action="draft"><span aria-hidden="true">✦</span>Draft requester update from brief</button></div>';
+  }
+
+  function renderContext() {
+    const issue = activeIssue();
+    const extra = state.issue === "contract"
+      ? '<h3>Documents</h3>' + sourceButton("agreement", "Brightline referral agreement")
+      : state.issue === "nda"
+        ? '<h3>Documents</h3>' + sourceButton("nda", "Vertex mutual NDA — counterparty paper")
+      : state.issue === "halv"
+        ? '<h3>Account</h3><p class="panel-copy">Halvorsen Logistics · 1,900 issues/month · 48% contract review · knowledge banks partly set up · 64% of drafts removed — 88% of contract drafts.</p>'
+        : '<h3>Knowledge banks</h3>' + sourceButton("knowledge", "Legal Operations · Legal intake FAQ");
+    return '<div class="panel-title"><h2>Context Map</h2></div><dl class="context-list">' +
+      '<div><dt>Counterparty</dt><dd>' + escapeHTML(issue.counterparty) + '</dd></div><div><dt>Requester</dt><dd>' + escapeHTML(issue.requester) + '</dd></div>' +
+      '<div><dt>Requester role</dt><dd>' + escapeHTML(issue.role) + '</dd></div><div><dt>Matter type</dt><dd>' + escapeHTML(issue.type) + '</dd></div>' +
+      '<div><dt>Assigned to</dt><dd>' + escapeHTML(issue.counsel) + '</dd></div><div><dt>Status</dt><dd>' + statusChip(issue) + '</dd></div></dl>' +
+      '<section class="context-section">' + extra + '</section>';
+  }
+
+  const controlLabels = {
+personal: ["Drafts for me", "Personal · Delegation is managed by Legal"],
+    team: ["Team AI assistance", "Admin · Legal team"],
+    policy: ["Policy & FAQ drafts", "Admin · This request type"],
+    contract: ["Contract review assistance", "Admin · This request type"],
+    standard: ["Standard paper next-action drafts", "Admin · This request type"]
+  };
+  function renderScoreboard() {
+    return '<div class="panel-title"><h2>Pilot — decision-aware assistance</h2></div>' +
+      '<p class="panel-copy"><span class="chip pending">Designed · not yet run</span> · Guardrail read at four weeks (boundary, interruption, missed issues). Efficacy read when the pre-registered per-arm volume is met — at pilot volume, roughly 8–12 weeks for a 15% effect; a four-week efficacy read at these account sizes would be underpowered.</p>' +
+      '<section class="controls"><h3>Hypothesis</h3>' +
+      '<p class="panel-copy">Drafting from recorded decisions cuts net active minutes per contract issue versus lean on-demand drafting. The private brief earns its place only if it beats drafting alone — it is the expensive, interruptive artifact, so it carries the burden of proof.</p></section>' +
+      '<section class="controls"><h3>Arms — same queue, same window, same metrics</h3>' +
+      '<div class="brief-row"><b>A · Lean on-demand</b><p>No default draft. The lawyer writes, or requests a draft explicitly.</p></div>' +
+      '<div class="brief-row"><b>B · Post-review drafting</b><p>Drafts generated only after a review milestone, from recorded decisions.</p></div>' +
+      '<div class="brief-row"><b>C · B + private brief</b><p>Post-review drafting plus the private review brief — this prototype’s default view.</p></div>' +
+      '<p class="panel-copy">All three arms are switchable on COMM-122 in the Proposed view — the panel can feel the difference the experiment measures.</p></section>' +
+      '<section class="controls"><h3>How the comparison reads</h3>' +
+      '<p class="panel-copy">Primary: net legal-team active minutes per incoming issue — all issues in the denominator. Co-primary: appropriate action within SLA. Guardrails: interruption burden · zero-tolerance boundary integrity · no segment harm, including issues nobody replied to · adjudicated missed-issue rate, so saved minutes cannot hide issues the brief failed to surface.</p>' +
+      '<p class="panel-copy"><b>B vs A</b> tests the package — timing and decision basis move together. <b>C vs B</b> is the critical comparison: it isolates the brief, the weakest joint in the proposal.</p>' +
+      '<p class="panel-copy">Decision rule: if B does not beat A, assistance stops at lean. If C does not beat B, the brief is cut. Removal rates are diagnostics, never the headline.</p></section>';
+  }
+  function gateChecklist() {
+    const gates = [
+      ["1 · Written delegation", "Not granted", "pending"],
+      ["2 · Deterministic predicates", "Defined · any unknown fails closed", "neutral"],
+      ["3 · Offline evaluation", "Not run", "pending"],
+      ["4 · Prospective shadow", "Not started", "pending"],
+      ["5 · Accuracy bar for this intent", "Not measured", "pending"],
+      ["6 · Zero critical failures", "Not evaluated", "pending"],
+      ["7 · Execution controls", "Designed · idempotency, audit, revocation, kill switch", "neutral"],
+      ["8 · Operational benefit", "Not measured", "pending"],
+      ["9 · Joint sign-off", "Pending gates 1–8", "pending"]
+    ];
+    return '<details class="gate" open><summary>Nine-gate release contract — this issue</summary>' +
+      gates.map(([label, status, cls]) => '<div class="brief-row"><div class="row"><b>' + label + '</b><span class="chip ' + cls + '">' + status + '</span></div></div>').join("") +
+      '<p class="panel-copy">Until all nine pass, this issue gets next-action drafts only — no straight-through execution, and no clearance is communicated.</p></details>';
+  }
+  function policyMatchToggle() {
+    return '<div class="row"><span class="panel-copy">Knowledge match</span><span>' +
+      '<button class="btn' + (state.policyMatch ? " primary" : "") + '" type="button" data-match="confident" aria-pressed="' + state.policyMatch + '">Confident</button> ' +
+      '<button class="btn' + (!state.policyMatch ? " primary" : "") + '" type="button" data-match="none" aria-pressed="' + (!state.policyMatch) + '">No match</button></span></div>' +
+      '<p class="panel-copy">Demo control — with no confident match, Sandstone abstains: no draft is generated.</p>';
+  }
+  function renderControls() {
+    const switches = Object.entries(controlLabels).map(([key, values]) =>
+      '<label class="switch-line"><span><strong>' + values[0] + '</strong><small id="control-' + key + '">' + values[1] +
+      '</small></span><input class="switch" type="checkbox" role="switch" data-control="' + key + '" aria-label="' + values[0] +
+      '" aria-describedby="control-' + key + '"' + (preferences.controls[key] ? " checked" : "") + '></label>'
+    ).join("");
+    return '<div class="panel-title"><h2>Autonomy &amp; controls</h2></div><p class="panel-copy">Eligibility is evaluated per intent and account. <span class="chip pending">Illustrative pilot state — designed, not yet run</span></p>' +
+      (state.issue === "halv" ? '<div class="tier"><div class="row"><b>Halvorsen Logistics — delegation</b><span class="chip pending">In negotiation</span></div>' +
+      '<p class="panel-copy">The GC has requested auto-send for all replies, contract reviews included, by Q1 as part of the renewal. Delegated today: nothing. On the table: auto-send for approved policy answers and verified contract-status events behind the release gates, a decision-aware assistance pilot in this queue, and a joint workload-and-safety scoreboard at renewal. Contract auto-send is not delegated.</p></div>' : "") +
+      (state.issue === "halv" ? '<details class="gate" open><summary>Contract pilot — decision-aware assistance</summary>' +
+      '<p class="panel-copy">Unsolicited drafts stay off in this queue — 88% of contract drafts here are removed. Assistance is on-demand: counsel records the decision made in the review pass, and Sandstone drafts the status update from it. No substance, no positions, nothing the review has not established.</p>' +
+      '<div class="brief-row"><div class="row"><b>Recorded decision</b><span class="chip green">From the review pass</span></div><p>Review is under way; Ops gets a status update now and one consolidated response when the review completes — the liability position is not communicated until counsel confirms it.</p></div>' +
+      '<div class="decision-actions"><button class="btn primary" type="button" data-action="halv-draft">Draft the status update from this decision</button></div></details>' : "") +
+      '<div class="tier"><div class="row"><b>Policy &amp; FAQ</b>' + (state.issue === "halv" ? '<span class="chip pending">Not delegated at this account</span>' : '<span class="chip pending">Eligible for evaluation · not enabled</span>') + '</div>' +
+      '<p class="panel-copy">Auto-send activates only when the release gates pass for this intent — ≥99% audited material correctness and written delegation from the account’s legal owner. Until then, every draft in this segment is human-reviewed before it sends.</p>' +
+      '<p class="panel-copy">Why this segment keeps its draft: the answer already exists in approved knowledge — drafting here is retrieval, not judgment.</p>' +
+      (state.issue === "policy" ? policyMatchToggle() : "") + '</div>' +
+      '<div class="tier"><div class="row"><b>Contract review</b><span class="chip neutral">▣ No auto-send · assistance only</span></div>' +
+      '<p class="panel-copy">Legal writes or drafts requester updates on demand and reviews them before sending. The form assistance takes depends on the pilot arm — brief, post-review drafting, or lean on-demand.</p></div>' +
+      (state.issue === "nda" ? '<div class="tier"><div class="row"><b>Standard paper</b><span class="chip open">Draft</span></div>' +
+      '<p class="panel-copy">Next-action drafts only. Straight-through execution requires the nine-gate release contract.</p>' +
+      gateChecklist() + '</div>' : "") +
+      '<details class="gate" open><summary>Auto-send accuracy bar</summary><p class="panel-copy">' +
+      '≥99% audited material correctness · zero critical failures, with representative evidence for the intended scope. Requires Sandstone release approval and explicit delegation from the customer’s legal owner.</p></details>' +
+      '<details class="gate"><summary>Auto-send audit</summary><p class="panel-copy">' +
+      'Auto-sent answers are sampled daily — 5% of sends or 10 sends, whichever is larger, so a systematic failure surfaces within days, not weeks. A critical failure pauses the segment automatically; resuming needs joint sign-off. Audit results feed the renewal scoreboard.</p></details>' +
+      (state.issue !== "nda" ? '<p class="panel-copy">The nine-gate release contract itself lives on the Vertex NDA — the standard-paper intent first in line for delegation. <button class="btn" type="button" data-goto-issue="nda">Open the Vertex NDA</button></p>' : "") +
+      '<section class="controls"><h3>AI assistance settings</h3>' + switches +
+      '<p class="panel-copy">Settings save per account to this browser for the preview' + (preferences.lastChange ? ' · last change ' + new Date(preferences.lastChange).toLocaleString() : '') + '. In production, delegation and per-type changes are written to an audit log.</p></section>';
+  }
+
+  function renderRight() {
+    const tabs = [];
+    if (briefAvailable()) tabs.push(["brief", "Review Brief"]);
+    if (state.mode === "proposed") tabs.push(["controls", "Autonomy & controls"]);
+    if (state.mode === "proposed") tabs.push(["scoreboard", "Pilot scoreboard"]);
+    tabs.push(["context", "Context Map"]);
+    if (!tabs.some(([id]) => id === state.tab)) state.tab = defaultTab();
+    const content = { brief: renderBrief, controls: renderControls, scoreboard: renderScoreboard, context: renderContext }[state.tab]();
+    const contractLock = state.mode === "proposed" && state.issue === "contract"
+      ? '<p class="panel-copy"><b>Contract review · ' + (state.arm === "C" ? "Brief + drafting" : state.arm === "B" ? "Post-review drafting" : "Lean on-demand") + ' — no auto-send of review replies at any tier.</b></p>'
+      : state.mode === "proposed" && state.issue === "halv"
+        ? '<p class="panel-copy"><b>Contract review · Manual-first — no auto-send of review replies at any tier.</b></p>'
+        : "";
+    const armDescriptions = {
+      A: "Lean on-demand — no brief, no default draft. The lawyer writes, or drafts from facts they confirm.",
+      B: "Post-review drafting — drafts are generated from recorded decisions. No brief is shown.",
+      C: "Drafting + private brief — the full proposal. The brief is what C adds over B."
+    };
+    const armBar = state.mode === "proposed" && state.issue === "contract"
+      ? '<div class="armbar"><div class="row"><span class="panel-copy"><b>Pilot arm</b></span><span>' +
+        ["A", "B", "C"].map(a => '<button class="btn' + (state.arm === a ? " primary" : "") + '" type="button" data-arm="' + a + '" aria-pressed="' + (state.arm === a) + '">' + a + '</button>').join(" ") +
+        '</span></div><p class="panel-copy">' + armDescriptions[state.arm] + '</p></div>'
+      : "";
+    byId("right").innerHTML = armBar + '<div class="panel-tabs" role="group" aria-label="Context panels">' + tabs.map(([id, label]) =>
+      '<button class="tab" type="button" data-tab="' + id + '" aria-pressed="' + (id === state.tab) + '">' + label + '</button>'
+    ).join("") + '</div><section class="panel" aria-label="' + tabs.find(([id]) => id === state.tab)[1] + '">' + contractLock + content + '</section>';
+  }
+
+  const tryItText = {
+    contract: {
+      proposed: "Try it: record a decision in the brief, draft the update, check the manifest under the composer, send it, then compare the requester view.",
+      current: "You’re seeing current behavior: one draft, written at issue creation, announcing a completed review. Switch to Proposed to walk the fix."
+    },
+    policy: {
+      proposed: "Try it: in Autonomy & controls, set Knowledge match to No match — Sandstone abstains rather than draft an answer it cannot ground.",
+      current: "You’re seeing current behavior: one draft, written at issue creation. Switch to Proposed to see the grounded version — and what happens with no match."
+    },
+    nda: {
+      proposed: "Try it: read the next-action draft, check the nine gates in Autonomy & controls, then send it by hand: the gates are what straight-through execution must pass first.",
+      current: "You’re seeing current behavior: one draft, written at issue creation. Switch to Proposed for the next-action version and its release gates."
+    },
+    halv: {
+      proposed: "Try it: in Autonomy & controls, draft the status update from the recorded decision. Delegation at this account is still in negotiation — nothing auto-sends.",
+      current: "You’re seeing current behavior: one draft, written at issue creation. Switch to Proposed — this account runs manual-first while the pilot is scoped."
+    }
+  };
+
+  function render() {
+    const issue = activeIssue();
+    const guide = tryItText[state.issue];
+    if (guide) {
+      let line = guide[state.mode];
+      if (state.issue === "contract" && state.mode === "proposed" && state.arm === "A") line = "Try it: this arm has no brief — write the reply yourself, or draft it from facts you confirm, then compare the requester view.";
+      if (state.issue === "contract" && state.mode === "proposed" && state.arm === "B") line = "Try it: this arm has no brief — record a decision in the composer, draft the update from it, send it, then compare the requester view.";
+      byId("tryIt").textContent = line;
+    }
+    byId("workspaceName").textContent = state.requesterView ? "Requester view" : "Legal workspace";
+    byId("breadcrumbIssue").textContent = issue.id;
+    byId("viewButton").textContent = state.requesterView ? "Back to legal view" : "Requester view";
+    document.querySelectorAll("[data-mode]").forEach(button => button.setAttribute("aria-pressed", button.dataset.mode === state.mode));
+    byId("legalView").hidden = state.requesterView;
+    byId("requesterView").hidden = !state.requesterView;
+    if (state.requesterView) {
+      byId("requesterView").innerHTML = renderIssueHeading(issue) + renderActivity(issue, activeDraft(), false) +
+        '<div class="context-note"><span aria-hidden="true">ⓘ</span><span>Private review materials are not shared with requesters.</span></div>';
+      for (const id of ["issueList", "main", "right"]) byId(id).replaceChildren();
+    } else {
+      byId("requesterView").replaceChildren();
+      renderQueue();
+      renderMain();
+      renderRight();
+    }
+  }
+
+  let toastTimer;
+  function announce(message) {
+    const toast = byId("toast");
+    toast.hidden = false;
+    toast.textContent = message;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { toast.hidden = true; }, 4500);
+  }
+
+  function clearDraft(draft) {
+    state.draftStale = false;
+    state.staleAck = false;
+    state.attachRedline = false;
+    draft.contextLost = false;
+    draft.basis = null;
+    draft.ackBasis = null;
+    state.pendingDismissKey = null;
+    draft.kind = "manual";
+    draft.text = "";
+    draft.edited = false;
+    draft.pendingSuggestion = false;
+  }
+  function dismissDraft(draft, reason) {
+    preferences.dismissed[draftKey()] = reason || true;
+    savePreferences();
+    clearDraft(draft);
+  }
+
+  function requesterUpdateText() {
+    const credit = state.indemnityDecision === "credit" ? "Thanks for your suggestion on the indemnity approach." : "";
+    const pipeline = state.includePipeline ? "One point we’re holding firm on: a referral only counts if the client isn’t already active in our pipeline." : "";
+    const cap = state.capInclude ? "We’re holding the liability cap at a mutual cap of fees paid in the prior 12 months." : "";
+    const customs = state.customDecisions.filter(c => c.include).map(c => c.text);
+    const extra = [credit, pipeline, cap, ...customs].filter(Boolean).join(" ");
+    const ask = state.feeAsk === "confirmed" ? " Before it goes back, can you confirm you’re comfortable with the referral fee?" : "";
+    return "Hi Marcus,\n\nFirst pass on the Brightline referral agreement is complete." + ask +
+      (extra ? "\n\n" + extra : "") + "\n\nThanks.";
+  }
+
+  function ackKey(draft) { return decisionBasis() + "|ctx:" + state.contextVerified + "|lost:" + (draft.contextLost ? 1 : 0) + "|txt:" + draft.text; }
+  function decisionBasis() {
+    if (state.issue === "halv") return JSON.stringify({ m: "halv" });
+    return JSON.stringify({ f: state.feeAsk, i: state.indemnityDecision, p: state.includePipeline, c: state.capInclude, x: state.customDecisions.filter(d => d.include).map(d => d.text) });
+  }
+  function staleReasons(draft) {
+    if (draft.contextLost) return ["its verified review context"];
+    if (!draft.basis) return [];
+    if (state.issue === "halv") return [];
+    let b; try { b = JSON.parse(draft.basis); } catch { return []; }
+    if (b.m === "halv") return [];
+    const out = [];
+    if (b.f !== state.feeAsk) out.push("the referral-fee ask");
+    if (b.i !== state.indemnityDecision) out.push("the indemnity credit");
+    if (b.p !== state.includePipeline) out.push("the pipeline takeaway");
+    if (b.c !== state.capInclude) out.push("the liability-cap statement");
+    const now = state.customDecisions.filter(d => d.include).map(d => d.text);
+    if (JSON.stringify(b.x) !== JSON.stringify(now)) out.push("an added decision");
+    return out;
+  }
+  function computeStale(draft) {
+    if (!draft.text || !draft.edited) return false;
+    if (draft.contextLost) return true;
+    return draft.kind === "brief" && Boolean(draft.basis) && draft.basis !== decisionBasis();
+  }
+  function putRequesterDraftInComposer(kind, text) {
+    const draft = activeDraft();
+    if (draft.text.trim() && draft.edited) {
+      announce("Clear the composer to draft a new update.");
+      byId("replyText").focus();
+      return false;
+    }
+    const regenerating = Boolean(draft.text.trim());
+    state.attachRedline = false;
+    draft.text = text;
+    draft.kind = kind;
+    draft.armOrigin = state.arm;
+    draft.basis = kind === "brief" ? decisionBasis() : null;
+    draft.ackBasis = null;
+    draft.contextLost = false;
+    draft.edited = false;
+    state.draftStale = false;
+    renderMain();
+    renderRight();
+    byId("replyText").focus();
+    announce(regenerating ? "Draft regenerated from the current selections." : "Requester update ready for review.");
+    return true;
+  }
+
+  document.addEventListener("submit", event => {
+    if (event.target.id !== "confirmedFactsForm") return;
+    event.preventDefault();
+    const fallbackPath = briefAvailable() && !state.contextVerified;
+    const armAPath = state.mode === "proposed" && state.issue === "contract" && state.arm === "A";
+    const armBFallbackPath = state.mode === "proposed" && state.issue === "contract" && state.arm === "B" && !state.contextVerified;
+    if (!fallbackPath && !armAPath && !armBFallbackPath) return;
+    if (!suggestionsEnabled("contract")) { announce("Drafting assistance is off for contract review."); return; }
+    const facts = byId("confirmedFacts").value.trim();
+    if (!facts) {
+      byId("confirmedFacts").focus();
+      return;
+    }
+    if (putRequesterDraftInComposer("confirmed", "Hi Marcus,\n\n" + facts + "\n\nThanks.")) {
+      event.target.reset();
+      event.target.closest("details").open = false;
+    }
+  });
+
+  document.addEventListener("click", event => {
+    const button = event.target.closest("button");
+    if (!button || button.disabled) return;
+    const { mode, issue, tab, source, action, context, match, gotoScoreboard, arm } = button.dataset;
+    if (context) {
+      state.contextVerified = context === "verified";
+      state.attachRedline = false;
+      saveDecisions();
+      const draft = activeDraft();
+      if (!state.contextVerified && draft.kind === "brief") {
+        if (draft.edited) {
+          draft.kind = "manual";
+          draft.contextLost = true;
+          state.draftStale = true;
+          state.staleAck = false;
+        } else {
+          clearDraft(draft);
+        }
+      }
+      renderMain();
+      renderRight();
+      document.querySelector('[data-context="' + context + '"]').focus();
+      return;
+    }
+    if (match) {
+      state.policyMatch = match === "confident";
+      saveDecisions();
+      const policyDraft = state.drafts.get(state.mode + ":policy");
+      if (policyDraft && policyDraft.kind === "grounded" && policyDraft.edited && !state.policyMatch) policyDraft.groundingLost = true;
+      saveDrafts();
+      renderMain();
+      renderRight();
+      document.querySelector('[data-match="' + match + '"]').focus();
+      return;
+    }
+    if (gotoScoreboard !== undefined) {
+      state.mode = "proposed";
+      state.tab = "scoreboard";
+      render();
+      document.querySelector('[data-tab="scoreboard"]').focus();
+      return;
+    }
+    if (arm) {
+      state.arm = arm;
+      state.attachRedline = false;
+      const d = activeDraft();
+      if ((d.kind === "brief" || d.kind === "confirmed") && !d.edited) clearDraft(d);
+      if (state.tab === "brief" && arm !== "C") state.tab = "controls";
+      if (arm === "C" && state.tab === "controls") state.tab = "brief";
+      render();
+      document.querySelector('[data-arm="' + arm + '"]').focus();
+      return;
+    }
+    if (button.dataset.gotoIssue) {
+      switchAccount(button.dataset.gotoIssue);
+      state.issue = button.dataset.gotoIssue;
+      state.attachRedline = false;
+      state.tab = state.issue === "nda" ? "controls" : defaultTab();
+      render();
+      return;
+    }
+    if (mode || issue) {
+      if (mode) state.mode = mode;
+      if (issue) { switchAccount(issue); state.issue = issue; state.attachRedline = false; }
+      state.tab = defaultTab();
+      render();
+      if (issue) document.querySelector('[data-issue="' + issue + '"]').focus();
+      return;
+    }
+    if (tab) {
+      state.tab = tab;
+      renderRight();
+      document.querySelector('[data-tab="' + tab + '"]').focus();
+      return;
+    }
+    if (source) {
+      const entry = sources[source];
+      byId("sourceTitle").textContent = entry.title;
+      byId("sourceBody").innerHTML = entry.paragraphs.map(paragraph => "<p>" + escapeHTML(paragraph) + "</p>").join("");
+      byId("sourceDialog").showModal();
+      return;
+    }
+    if (action === "view") {
+      state.requesterView = !state.requesterView;
+      byId("toast").hidden = true;
+      byId("sourceTitle").replaceChildren();
+      byId("sourceBody").replaceChildren();
+      render();
+    } else if (action === "remove") {
+      state.pendingDismissKey = draftKey();
+      renderMain();
+      announce("Tell us why — a labeled reason teaches the team more than a silent removal.");
+    } else if (action === "dismiss-reason") {
+      const reason = button.dataset.reason || "";
+      state.pendingDismissKey = null;
+      dismissDraft(activeDraft(), reason);
+      renderMain();
+      renderRight();
+      byId("replyText").focus();
+      announce(reason ? "Draft removed — reason recorded: " + reason + "." : "Draft removed.");
+    } else if (action === "draft") {
+      if (briefAvailable() && state.contextVerified) {
+        putRequesterDraftInComposer("brief", requesterUpdateText());
+      }
+    } else if (action === "draft-decisions") {
+      if (state.mode === "proposed" && state.issue === "contract" && state.arm === "B" && state.contextVerified && suggestionsEnabled("contract")) {
+        putRequesterDraftInComposer("brief", requesterUpdateText());
+      }
+    } else if (action === "credit-yes" || action === "credit-no" || action === "credit-reset") {
+      state.indemnityDecision = action === "credit-yes" ? "credit" : action === "credit-no" ? "skip" : null;
+      const current = activeDraft();
+      if (current.kind === "brief" && !current.edited) { current.text = requesterUpdateText(); current.basis = decisionBasis(); }
+      if (current.kind === "brief" && current.edited) { state.draftStale = true; state.staleAck = false; }
+      renderMain();
+      renderRight();
+      saveDecisions();
+      announce(action === "credit-reset" ? "Decision cleared." : "Decision recorded on this issue.");
+    } else if (action === "fee-confirm" || action === "fee-dismiss" || action === "fee-reset") {
+      state.feeAsk = action === "fee-confirm" ? "confirmed" : action === "fee-dismiss" ? "dismissed" : null;
+      const current = activeDraft();
+      if (current.kind === "brief" && !current.edited) { current.text = requesterUpdateText(); current.basis = decisionBasis(); }
+      if (current.kind === "brief" && current.edited) { state.draftStale = true; state.staleAck = false; }
+      renderMain();
+      renderRight();
+      saveDecisions();
+      announce(action === "fee-reset" ? "Ask cleared." : "Ask recorded on this issue.");
+    } else if (action === "cap-confirm") {
+      state.capConfirmed = true;
+      saveDecisions();
+      const current = activeDraft();
+      if (current.kind === "brief" && current.edited) { state.draftStale = true; state.staleAck = false; }
+      renderMain();
+      renderRight();
+      announce("Liability cap recorded as a confirmed position.");
+    } else if (action === "cap-reset") {
+      state.capConfirmed = false;
+      state.capInclude = false;
+      saveDecisions();
+      const draft = activeDraft();
+      if (draft.kind === "brief" && !draft.edited) { draft.text = requesterUpdateText(); draft.basis = decisionBasis(); }
+      renderMain();
+      renderRight();
+      announce("Liability-cap position withdrawn. The brief no longer treats it as confirmed.");
+    } else if (action === "custom-add") {
+      const text = byId("customText").value.trim();
+      if (!text) { byId("customText").focus(); return; }
+      const owner = byId("customOwner").value.trim() || "the requester";
+      state.customDecisions.push({ text, owner, include: true });
+      saveDecisions();
+      const current = activeDraft();
+      if (current.kind === "brief" && !current.edited) { current.text = requesterUpdateText(); current.basis = decisionBasis(); }
+      if (current.kind === "brief" && current.edited) { state.draftStale = true; state.staleAck = false; }
+      renderMain();
+      renderRight();
+      announce("Decision recorded.");
+    } else if (action === "custom-remove") {
+      state.customDecisions.splice(Number(button.dataset.index), 1);
+      saveDecisions();
+      const current = activeDraft();
+      if (current.kind === "brief" && !current.edited) { current.text = requesterUpdateText(); current.basis = decisionBasis(); }
+      if (current.kind === "brief" && current.edited) { state.draftStale = true; state.staleAck = false; }
+      renderMain();
+      renderRight();
+      announce("Decision removed.");
+    } else if (action === "reset-demo") {
+      try { localStorage.removeItem(storageKey); localStorage.removeItem(draftsKey); localStorage.removeItem(decisionsKey); } catch { /* ignore */ }
+      location.reload();
+    } else if (action === "halv-draft") {
+      if (!suggestionsEnabled("contract")) { announce("Contract assistance is off — turn it on in Autonomy & controls to draft."); return; }
+      putRequesterDraftInComposer("brief", "Hi Priya,\n\nQuick update on the MSA renewal: our review is under way, and we’ll come back with one consolidated response once it’s complete, and I’ll update you at each milestone.\n\nThanks.");
+    } else if (action === "clear-draft") {
+      clearDraft(activeDraft());
+      renderMain();
+      renderRight();
+      announce("Draft cleared.");
+    } else if (action === "send") {
+      const draft = activeDraft();
+      if (!visibleDraft(draft) || !draft.text.trim()) return;
+      if (state.draftStale && draft.ackBasis !== ackKey(draft)) {
+        draft.ackBasis = ackKey(draft);
+        const reasons = staleReasons(draft);
+        announce("This draft no longer matches the brief — " + (reasons.length ? reasons.join(", ") + " changed after it was written" : "its selections changed") + ". Click Send again to send it exactly as written.");
+        return;
+      }
+      draft.sent.push({ t: draft.text.trim(), att: draft.kind === "brief" && state.issue === "contract" && state.contextVerified && state.attachRedline });
+      if (draft.kind === "brief" && state.issue === "contract") state.attachRedline = false;
+      clearDraft(draft);
+      renderMain();
+      renderRight();
+      byId("replyText").focus();
+      announce("Reply sent.");
+    }
+  });
+
+  document.addEventListener("input", event => {
+    if (event.target.id !== "replyText") return;
+    const draft = activeDraft();
+    if (!visibleDraft(draft)) clearDraft(draft);
+    draft.text = event.target.value;
+    draft.edited = true;
+    draft.pendingSuggestion = false;
+    saveDrafts();
+    event.target.classList.toggle("filled", Boolean(draft.text));
+    byId("sendButton").disabled = !draft.text.trim();
+    if (draft.text === "" && draft.kind !== "manual") {
+      dismissDraft(draft);
+      renderMain();
+      byId("replyText").focus();
+    }
+  });
+
+  document.addEventListener("change", event => {
+    if (event.target.hasAttribute && event.target.hasAttribute("data-attach-toggle")) {
+      state.attachRedline = event.target.checked;
+      renderMain();
+      announce(state.attachRedline ? "The verified redline will be attached when you send this draft." : "The redline will not be attached.");
+      return;
+    }
+    if (event.target.id === "capInclude") {
+      state.capInclude = event.target.checked;
+      saveDecisions();
+      const draft = activeDraft();
+      if (draft.kind === "brief" && !draft.edited) {
+        draft.text = requesterUpdateText(); draft.basis = decisionBasis();
+        renderMain();
+      } else if (draft.kind === "brief" && draft.edited) {
+        state.draftStale = true;
+        state.staleAck = false;
+        renderMain();
+      }
+    }
+    if (event.target.hasAttribute("data-custom-toggle")) {
+      const c = state.customDecisions[Number(event.target.getAttribute("data-custom-toggle"))];
+      if (c) {
+        c.include = event.target.checked;
+        saveDecisions();
+        const draft = activeDraft();
+        if (draft.kind === "brief" && !draft.edited) {
+          draft.text = requesterUpdateText(); draft.basis = decisionBasis();
+          renderMain();
+        } else if (draft.kind === "brief" && draft.edited) {
+          state.draftStale = true;
+          state.staleAck = false;
+          renderMain();
+        }
+      }
+    }
+    if (event.target.id === "takeaway") {
+      state.includePipeline = event.target.checked;
+      saveDecisions();
+      const draft = activeDraft();
+      if (draft.kind === "brief" && !draft.edited) {
+        draft.text = requesterUpdateText(); draft.basis = decisionBasis();
+        renderMain();
+      } else if (draft.kind === "brief" && draft.edited) {
+        state.draftStale = true;
+        renderMain();
+      }
+    }
+    const key = event.target.dataset.control;
+    if (!key) return;
+    if (key === "contract" || key === "team" || key === "personal") state.attachRedline = false;
+    preferences.controls[key] = event.target.checked;
+    preferences.lastChange = new Date().toISOString();
+    savePreferences();
+    renderMain();
+    renderRight();
+    document.querySelector('[data-control="' + key + '"]').focus();
+  });
+
+  loadDrafts();
+  loadDecisions();
+  render();
+</script>
+</body>
+</html>

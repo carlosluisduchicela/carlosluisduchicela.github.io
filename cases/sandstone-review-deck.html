@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Reply Drafts — what the drafts become next · Sandstone case review</title>
+<style>
+  :root {
+    --ink: #17251e; --muted: #5a6e62; --line: #d8e0d9; --accent: #1d5c3f;
+    --accent-soft: #e8f1ea; --warn: #8a5a12; --warn-soft: #faf1de; --bg: #f6f7f5;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body { font-family: Georgia, "Liberation Serif", serif; background: var(--bg); color: var(--ink); }
+  .deck { height: 100vh; overflow: hidden; position: relative; }
+  .slide { position: absolute; inset: 0; display: none; padding: 6vh 8vw; flex-direction: column; }
+  .slide.active { display: flex; }
+  .kicker { font-family: Helvetica, Arial, sans-serif; font-size: 12px; letter-spacing: 2.2px; text-transform: uppercase; color: var(--accent); margin-bottom: 14px; }
+  h1 { font-size: clamp(30px, 4.6vw, 54px); line-height: 1.12; font-weight: normal; max-width: 20ch; }
+  h2 { font-size: clamp(24px, 3.4vw, 40px); line-height: 1.18; font-weight: normal; max-width: 26ch; margin-bottom: 22px; }
+  .lede { font-size: clamp(17px, 2vw, 23px); line-height: 1.45; color: var(--muted); max-width: 58ch; margin-top: 16px; }
+  .body { font-size: clamp(15px, 1.6vw, 19px); line-height: 1.5; max-width: 62ch; }
+  .body p + p { margin-top: 12px; }
+  .big { font-size: clamp(40px, 6vw, 76px); line-height: 1; color: var(--accent); }
+  .grid { display: grid; gap: 18px; margin-top: 10px; }
+  .grid.c3 { grid-template-columns: repeat(3, 1fr); }
+  .grid.c2 { grid-template-columns: repeat(2, 1fr); }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 20px 22px; }
+  .card h3 { font-family: Helvetica, Arial, sans-serif; font-size: 13px; letter-spacing: 1.4px; text-transform: uppercase; color: var(--accent); margin-bottom: 10px; }
+  .card p { font-size: clamp(14px, 1.5vw, 17.5px); line-height: 1.45; }
+  .card .sub { color: var(--muted); font-size: 0.86em; }
+  table { border-collapse: collapse; width: 100%; background: #fff; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  th, td { text-align: left; padding: 13px 16px; font-size: clamp(14px, 1.5vw, 17.5px); line-height: 1.4; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-family: Helvetica, Arial, sans-serif; font-size: 12px; letter-spacing: 1.4px; text-transform: uppercase; color: var(--accent); background: var(--accent-soft); }
+  tr:last-child td { border-bottom: none; }
+  ul { list-style: none; }
+  ul li { font-size: clamp(15px, 1.7vw, 20px); line-height: 1.45; padding: 10px 0 10px 26px; position: relative; border-bottom: 1px solid var(--line); max-width: 68ch; }
+  ul li:last-child { border-bottom: none; }
+  ul li::before { content: "—"; position: absolute; left: 0; color: var(--accent); }
+  ul li b { font-weight: bold; }
+  .quote { background: var(--accent-soft); border-left: 4px solid var(--accent); border-radius: 0 10px 10px 0; padding: 20px 24px; font-size: clamp(15px, 1.7vw, 20px); line-height: 1.5; max-width: 72ch; }
+  .warnbox { background: var(--warn-soft); border-left: 4px solid var(--warn); border-radius: 0 10px 10px 0; padding: 18px 22px; font-size: clamp(14px, 1.6vw, 18.5px); line-height: 1.5; max-width: 72ch; margin-top: 18px; }
+  .foot { margin-top: auto; display: flex; justify-content: space-between; align-items: center; font-family: Helvetica, Arial, sans-serif; font-size: 12px; color: var(--muted); padding-top: 24px; }
+  .nav { position: fixed; right: 18px; bottom: 14px; display: flex; gap: 8px; z-index: 10; }
+  .nav button { font-family: Helvetica, Arial, sans-serif; font-size: 13px; border: 1px solid var(--line); background: #fff; color: var(--ink); border-radius: 999px; padding: 7px 14px; cursor: pointer; }
+  .nav button:hover { border-color: var(--accent); color: var(--accent); }
+  .rule { width: 56px; height: 3px; background: var(--accent); margin: 20px 0 24px; }
+  @media (max-height: 760px) {
+    .slide { padding: 3.5vh 8vw; }
+    h2 { margin-bottom: 13px; }
+    ul li { padding: 7px 0 7px 26px; }
+    th, td { padding: 9px 16px; }
+  }
+  @media print {
+    .deck { height: auto; overflow: visible; }
+    .slide { position: static; display: flex !important; height: 100vh; page-break-after: always; }
+    .nav { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="deck" id="deck">
+
+<section class="slide active">
+  <div class="kicker">Sandstone · PM case study · AI Reply Drafts</div>
+  <h1>Stop treating reply drafting as one universal job.</h1>
+  <p class="lede">Preserve grounded answers. Generate next-action communication for repeatable workflows. Provide decision-aware assistance for complex reviews.</p>
+  <div class="foot"><span>Carlos Duchicela · case review</span><span>1</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">The evidence</div>
+  <h2>Three numbers carry the case</h2>
+  <div class="grid c3">
+    <div class="card"><div class="big">61% vs 14%</div><p>Policy &amp; FAQ drafts sent as-is or lightly edited — with knowledge banks configured, against without.</p><p class="sub">The lever is verified knowledge coverage, not the presence of a bank.</p></div>
+    <div class="card"><div class="big">85% removed</div><p>Of contract-review drafts. 3% are sent as-is or lightly edited. Role cuts as deep as type: X Labs' senior counsel removes 94% of hers; its paralegals, 19%.</p></div>
+    <div class="card"><div class="big">31.81% → 41.93%</div><p>What acceptance would do if we simply suppressed contract drafts — a 10-point “improvement” with zero change in any legal outcome.</p><p class="sub">A metric that rewards hiding the hardest work cannot govern this program.</p></div>
+  </div>
+  <div class="foot"><span>The evidence</span><span>2</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Exhibit A</div>
+  <h2>The Brightline draft fails on audience, purpose, and authority</h2>
+  <ul>
+    <li><b>Audience</b> — it discloses clause-level analysis to the requester.</li>
+    <li><b>Purpose</b> — it describes work instead of asking Marcus — the partner lead who sent the agreement — for his decision.</li>
+    <li><b>Authority</b> — it asserts a completed review it cannot verify.</li>
+  </ul>
+  <p class="body" style="margin-top:18px">The lawyer instead chose what was worth communicating and advanced the fee decision. None of the three is a prose error a better model fixes. Marcus's fee decision is not in the redline — the system never infers what only the lawyer knows.</p>
+  <div class="foot"><span>Exhibit A</span><span>3</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Behavior by job</div>
+  <h2>One feature, four different products</h2>
+  <table>
+    <tr><th>Job</th><th>Share</th><th>Behavior</th></tr>
+    <tr><td><b>Answer</b> — policy &amp; FAQ</td><td>46%</td><td>Preserve assisted drafting; verify coverage and provenance before any automation.</td></tr>
+    <tr><td><b>Advance</b> — standard paper</td><td>21%</td><td>Next-action replies from verified workflow state. The healthy segment (69% retained): expansion, not rescue.</td></tr>
+    <tr><td><b>Judgment</b> — contract review</td><td>26%</td><td>Empty, nonblocking composer. Drafting from explicit lawyer input and recorded decisions; the private brief is the tested increment, not the starting point.</td></tr>
+    <tr><td><b>Unclassified</b></td><td>7%</td><td>Clarify or reclassify. No proactive substantive answer. (70% of these drafts are removed.)</td></tr>
+  </table>
+  <div class="foot"><span>Behavior by job</span><span>4</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">What I would explicitly not do</div>
+  <h2>Four exclusions, each preventing a plausible mistake</h2>
+  <ul>
+    <li><b>No unrestricted substantive contract-review auto-send</b>, and no autonomous legal judgment, without explicit delegation and separate validation. Acceptance establishes neither authority nor safety.</li>
+    <li><b>No silent learning from sent replies.</b> A lawyer's call on one deal is a precedent for that deal, not the next; knowledge enters only through an authorized owner's approval, per account, never across tenants.</li>
+    <li><b>No per-account product forks.</b> Halvorsen gets sequencing and a pilot, not a branch.</li>
+    <li><b>No new generalized execution platform this quarter.</b> Delegated intents get narrow send, audit, and kill-switch support only.</li>
+  </ul>
+  <div class="foot"><span>What I would not do</span><span>5</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Sequencing</div>
+  <h2>Ship the reversible thing first; make the brief earn its place</h2>
+  <div class="grid c3">
+    <div class="card"><h3>Ship first</h3><p>Today's knowledge-bank policy answers, unchanged; a reply box that never blocks; dismissal that sticks and asks why, once; an off switch per lawyer. Suppression of unsolicited contract drafts is the committed baseline.</p><p class="sub">One engineer on the drafting surface, redline time on observability, CS on coverage.</p></div>
+    <div class="card"><h3>Test next</h3><p><b>A</b> lean on-demand · <b>B</b> decision-aware drafting · <b>C</b> B plus the private brief.</p><p class="sub">Advance B only if it beats A, C only if it beats B — and any arm must beat writing without help, or none ships.</p></div>
+    <div class="card"><h3>Deploy conditionally</h3><p>The gated Halvorsen automation; standard-paper autonomy only behind all nine gates.</p><p class="sub">The linked prototype walks the Brightline decision — brief, recorded decisions, draft — as the first of six guided scenarios.</p></div>
+  </div>
+  <div class="foot"><span>Sequencing</span><span>6</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Halvorsen · the Q1 commitment</div>
+  <h2>Urgency is not readiness to delegate judgment</h2>
+  <p class="body">Halvorsen's general counsel demands auto-send, contract reviews included, by Q1 as part of renewal. Her team removes <b>88% of its contract drafts — about 803 a month, 1,216 across all types</b>; at a labeled 30–60 seconds each, roughly <b>10–20 team-hours a month</b> of deletion work.</p>
+  <div class="quote" style="margin-top:20px">By the end of Q1, subject to jointly agreed release gates, Sandstone will enable auto-send for approved, knowledge-grounded policy answers and verified contract-status events, pilot decision-aware assistance in the contract queue, and review a joint workload and safety scorecard at renewal; autonomous substantive legal decisions remain out of scope until separately authorized and validated.</div>
+  <p class="body" style="margin-top:18px">Status events are workflow state — receipt, routing, missing-information — never review substance. Evidence accrues fastest where coverage exists: Pennant (banks configured, 546 policy issues a month) likely clears the bar first.</p>
+  <div class="foot"><span>Halvorsen</span><span>7</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">The release bar · decision rights</div>
+  <h2>A floor for release judgment</h2>
+  <ul>
+    <li>An intent auto-sends only at <b>≥99% audited material correctness with zero critical failures</b> in offline evaluation and prospective shadow, on representative evidence — ≈300 audited cases per intent, jointly adjudicated.</li>
+    <li>Monitored live use continues the same audit; <b>any critical failure suspends the intent</b>.</li>
+    <li>Decision rights are asymmetric: <b>Sandstone owns the safety floor</b>, which cannot be bargained down; <b>the customer's legal owner owns delegation</b>, which cannot be inferred from model performance.</li>
+    <li>If the GC demands the gates be waived, that escalates to the founders as a commercial decision. <b>My recommendation: hold the floor and take the renewal risk</b> — a boundary incident prices against the whole book, not one account.</li>
+  </ul>
+  <div class="foot"><span>The release bar</span><span>8</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Success metrics</div>
+  <h2>Minutes and appropriate action govern; acceptance is a diagnostic</h2>
+  <table>
+    <tr><th>Layer</th><th>Measure</th></tr>
+    <tr><td><b>Primary</b></td><td>Net legal-team active minutes per incoming issue — verification and rework counted, abstained and unresolved included.</td></tr>
+    <tr><td><b>Co-primary</b></td><td>Appropriate next action within the workflow's SLA, adjudicated against the customer's legal owner's rubric. An acknowledgement satisfies a receipt SLA only.</td></tr>
+    <tr><td><b>Guardrails</b> · read at 4 weeks</td><td>Boundary integrity (zero unauthorized disclosures; any incident pauses the path) · interruption burden per 100 issues · segment no-harm.</td></tr>
+    <tr><td><b>Diagnostics</b></td><td>Displacement and acceptance with its exposure and abstention — never a headline.</td></tr>
+  </table>
+  <div class="warnbox"><b>Graduation rule:</b> richer assistance graduates only on a ≥15% cut in net active minutes per issue <b>with no regression in the co-primary</b>, at the pre-registered read. Both thresholds are planning floors, re-based with the GC before launch — the safety floor is not re-based.</div>
+  <div class="foot"><span>Success metrics</span><span>9</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Open questions · as conditional paths</div>
+  <h2>Every open question is a decision rule, not a discovery list</h2>
+  <ul>
+    <li>If <b>obstruction</b> dominates removal reasons → ship lean. If <b>missing edits</b> dominate → context ingestion first. If <b>missing decisions</b> dominate → the brief is the bet.</li>
+    <li>If <b>review state cannot be observed</b> — today's drafts exclude manual edits and comments — judgment support stays at explicit-input drafting.</li>
+    <li>If <b>Halvorsen's verified coverage is low</b> → Q1 narrows to status events plus assisted drafting, said pre-renewal.</li>
+    <li>If <b>the GC's real need is review capacity</b> → the pilot re-scopes to review throughput. Same test if communication is a small share of her team's active time.</li>
+    <li>Three facts gate the negotiation itself: <b>renewal date, the GC's success measure, ARR at risk</b>.</li>
+  </ul>
+  <div class="foot"><span>Open questions</span><span>10</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">The opportunity</div>
+  <h1 style="max-width:24ch">Own the transition from legal analysis to business action.</h1>
+  <p class="lede">If decision-aware assistance earns its cost and delegated workflows prove reliable, approved knowledge compounds into execution.</p>
+  <div class="rule"></div>
+  <div class="foot"><span>Carlos Duchicela</span><span>11</span></div>
+</section>
+
+</div>
+<div class="nav">
+  <button type="button" id="prevBtn">← Prev</button>
+  <button type="button" id="nextBtn">Next →</button>
+</div>
+<script>
+  const slides = [...document.querySelectorAll(".slide")];
+  let i = 0;
+  function show(n) {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s, k) => s.classList.toggle("active", k === i));
+  }
+  document.getElementById("nextBtn").addEventListener("click", () => show(i + 1));
+  document.getElementById("prevBtn").addEventListener("click", () => show(i - 1));
+  document.addEventListener("keydown", e => {
+    if (e.key === "ArrowRight" || e.key === " ") show(i + 1);
+    if (e.key === "ArrowLeft") show(i - 1);
+  });
+</script>
+</body>
+</html>

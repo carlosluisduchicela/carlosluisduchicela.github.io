@@ -1,0 +1,1586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alpaca Health — Prior Authorization (Prototype v4)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --ink: #1f2937; --muted: #64748b; --line: #e2e8f0; --bg: #f8fafc; --card: #ffffff;
+    --accent: #0d968b; --accent-dark: #0b7a71; --ok: #1e7d32; --ok-bg: #e6f4ea;
+    --warn: #b06000; --warn-bg: #fef7e0; --bad: #b3261e; --bad-bg: #fce8e6;
+    --hold: #5f6368; --hold-bg: #eceef1;
+  }
+  body { font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: var(--bg); color: var(--ink); font-size: 14px; line-height: 1.45; }
+  button { font: inherit; cursor: pointer; border: 1px solid var(--line); background: var(--card); border-radius: 6px; padding: 7px 14px; }
+  button:hover:not(:disabled) { border-color: var(--accent); }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  button.primary:hover:not(:disabled) { background: var(--accent-dark); }
+  button.ghost { border-color: transparent; background: transparent; color: var(--accent); }
+  input[type=text], textarea, select { font: inherit; width: 100%; border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; background: #fff; }
+  textarea { resize: vertical; min-height: 54px; }
+  .topbar { background: var(--accent-dark); color: #fff; padding: 10px 20px; display: flex; align-items: center; gap: 16px; }
+  .topbar .brand { font-weight: 700; font-size: 15px; }
+  .topbar .org { color: #c7d3ea; font-size: 12.5px; }
+  .topbar .spacer { flex: 1; }
+  .topbar select { width: auto; background: #fff; }
+  .demo-tag { font-size: 11.5px; color: #ffd9a8; border: 1px solid #8a6d3b; border-radius: 4px; padding: 2px 10px; }
+  .shell { display: flex; min-height: calc(100vh - 45px); }
+  .side { width: 218px; background: var(--card); border-right: 1px solid var(--line); padding: 14px 0; flex-shrink: 0; }
+  .side .who { padding: 0 16px 12px; border-bottom: 1px solid var(--line); margin-bottom: 10px; }
+  .side .who .nm { font-weight: 700; }
+  .side .who .rl { color: var(--muted); font-size: 12.5px; }
+  .side a { display: flex; justify-content: space-between; align-items: center; padding: 9px 16px; color: var(--ink); text-decoration: none; cursor: pointer; }
+  .side a:hover { background: var(--bg); }
+  .side a.on { background: #e8eefb; color: var(--accent-dark); font-weight: 600; border-right: 3px solid var(--accent); }
+  .side .cnt { background: var(--bad); color: #fff; font-size: 11px; border-radius: 10px; padding: 0 7px; font-weight: 700; }
+  .main { flex: 1; padding: 22px 26px 60px; max-width: 1060px; }
+  h1 { font-size: 21px; margin-bottom: 4px; }
+  h2 { font-size: 16px; margin: 22px 0 8px; }
+  .sub { color: var(--muted); margin-bottom: 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; margin-bottom: 14px; }
+  .card.flat { box-shadow: none; }
+  .row { display: flex; gap: 12px; align-items: flex-start; }
+  .row.between { justify-content: space-between; align-items: center; }
+  .grow { flex: 1; }
+  .chip { display: inline-block; font-size: 11.5px; font-weight: 700; border-radius: 999px; padding: 2px 10px; white-space: nowrap; }
+  .chip.ok { background: var(--ok-bg); color: var(--ok); }
+  .chip.warn { background: var(--warn-bg); color: var(--warn); }
+  .chip.bad { background: var(--bad-bg); color: var(--bad); }
+  .chip.hold { background: var(--hold-bg); color: var(--hold); }
+  .chip.mut { background: #eceef1; color: var(--muted); }
+  .chip.acc { background: #e6f7f3; color: var(--accent-dark); }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: 12.5px; }
+  tr.clickable { cursor: pointer; }
+  tr.clickable:hover td { background: var(--bg); }
+  .quote { border-left: 3px solid var(--accent); background: #e9f9f4; padding: 10px 14px; font-style: italic; margin: 8px 0; border-radius: 0 8px 8px 0; }
+  .qlabel { font-size: 11px; font-weight: 700; letter-spacing: .08em; color: var(--accent-dark); margin-top: 10px; }
+  .small { font-size: 12.5px; color: var(--muted); }
+  .num { font-variant-numeric: tabular-nums; font-weight: 700; }
+  .bar-wrap { background: #eceef1; border-radius: 6px; height: 10px; overflow: hidden; }
+  .bar { height: 100%; background: var(--accent); }
+  .bar.ok { background: var(--ok); } .bar.bad { background: var(--bad); }
+  .steps { display: flex; gap: 0; margin: 14px 0 18px; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; background: #fff; }
+  .steps .st { flex: 1; padding: 10px 12px; border-right: 1px solid var(--line); font-size: 13px; }
+  .steps .st:last-child { border-right: none; }
+  .steps .st .t { font-weight: 700; }
+  .steps .st.done { background: var(--ok-bg); }
+  .steps .st.cur { background: #e6f7f3; }
+  .steps .st .s { color: var(--muted); font-size: 12px; }
+  .finding { border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; margin-bottom: 12px; background: #fff; }
+  .finding.req { border-left: 4px solid var(--bad); }
+  .finding.wrng { border-left: 4px solid var(--warn); }
+  .finding .acts { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; align-items: center; }
+  .finding .acts button.pencil { background: none; border: none; color: var(--muted); font-size: 12.5px; padding: 4px 6px; }
+  .finding .acts button.pencil:hover { color: var(--ink); text-decoration: underline; }
+  .role-grid { display: grid; grid-template-columns: 1fr; gap: 10px; max-width: 720px; margin: 22px auto; }
+  .role-card { background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 16px 20px; cursor: pointer; text-align: left; width: 100%; }
+  .role-card:hover { border-color: var(--accent); background: #fbfcfe; }
+  .role-card .rt { font-weight: 700; font-size: 16px; margin-bottom: 4px; }
+  .role-card .rd { color: var(--muted); font-size: 13px; }
+  .role-card .badge { margin-top: 10px; }
+  .toast { position: fixed; top: 58px; right: 22px; background: #134e4a; color: #fff; padding: 12px 16px; border-radius: 8px; box-shadow: 0 4px 16px rgba(0,0,0,.25); max-width: 360px; z-index: 80; }
+  .phone { max-width: 380px; margin: 0 auto; background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 22px 20px; }
+  .sigpad { border: 1.5px dashed var(--line); border-radius: 8px; height: 90px; display: flex; align-items: center; justify-content: center; color: var(--muted); font-style: italic; margin: 10px 0; background: #fbfbfc; }
+  .sigpad.signed { font-family: cursive; font-size: 22px; color: var(--ink); font-style: normal; border-style: solid; border-color: var(--ok); }
+  .kv { display: grid; grid-template-columns: 190px 1fr; gap: 6px 14px; font-size: 13.5px; }
+  .kv dt { color: var(--muted); } .kv dd { font-weight: 500; }
+  .gate-note { border-radius: 8px; padding: 10px 14px; font-size: 13px; margin-top: 10px; }
+  .gate-note.pass { background: var(--ok-bg); color: var(--ok); }
+  .gate-note.fail { background: var(--bad-bg); color: var(--bad); }
+  .footer-note { max-width: 720px; margin: 10px auto 30px; color: var(--muted); font-size: 12.5px; text-align: left; padding: 0 16px; }
+  label.fld { display: block; font-weight: 600; font-size: 13px; margin: 12px 0 5px; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .chips button.sel { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .excl { color: var(--bad); font-weight: 600; }
+  .src-tag { display: inline-block; font-size: 11px; font-weight: 600; color: var(--muted); border: 1px solid var(--line); border-radius: 4px; padding: 1px 7px; white-space: nowrap; background: #fbfbfc; }
+  .docmodel { list-style: none; margin-top: 6px; }
+  .docmodel li { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 13.5px; }
+  .docmodel li:last-child { border-bottom: none; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; margin-top: 12px; }
+  .seg button { border: none; border-radius: 0; padding: 6px 12px; background: #fff; }
+  .seg button.sel { background: var(--accent); color: #fff; font-weight: 600; }
+
+  .lifecycle { font-size: 12.5px; color: var(--muted); border-left: 3px solid var(--accent); padding: 6px 10px; margin: 12px 0 4px; background: var(--bg); }
+  .lifecycle strong { color: var(--ink); }
+  .finding.resolved { border-left: 4px solid var(--ok); background: #f4fbf7; }
+  .demo-bar { background: #111827; color: #e5e7eb; padding: 7px 16px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; position: sticky; top: 0; z-index: 60; }
+  .demo-bar .dt { font-size: 11px; font-weight: 700; letter-spacing: .09em; color: #fbbf24; border: 1px dashed #fbbf24; border-radius: 4px; padding: 2px 8px; white-space: nowrap; }
+  .demo-bar label { font-size: 12.5px; display: flex; align-items: center; gap: 6px; }
+  .demo-bar select { width: auto; padding: 4px 8px; font-size: 12.5px; }
+  .demo-bar .note { font-size: 12px; color: #9ca3af; }
+  .ptop { background: #fff; border-bottom: 1px solid var(--line); padding: 10px 22px; display: flex; align-items: center; gap: 14px; }
+  .ptop .brand { font-weight: 700; font-size: 15px; color: var(--accent-dark); }
+  .ptop .org { color: var(--muted); font-size: 12.5px; }
+  .ptop .search { color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 4px 14px; font-size: 12.5px; background: var(--bg); }
+  .ptop .who { font-size: 12.5px; color: var(--muted); }
+  .tabs { background: #fff; border-bottom: 1px solid var(--line); padding: 0 22px; display: flex; gap: 22px; }
+  .tabs a { padding: 9px 2px; font-size: 13.5px; color: var(--muted); cursor: pointer; text-decoration: none; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+  .tabs a.on { color: var(--accent-dark); font-weight: 600; border-bottom-color: var(--accent); }
+  .main-col { max-width: 1060px; margin: 0 auto; padding: 22px 26px 60px; }
+  .crumb { font-size: 12.5px; color: var(--muted); margin-bottom: 10px; }
+  .crumb a { color: var(--accent-dark); cursor: pointer; text-decoration: none; font-weight: 600; }
+  .drawer { position: fixed; top: 0; right: 0; width: min(700px, 96vw); height: 100vh; background: var(--bg); box-shadow: -12px 0 32px rgba(15, 40, 38, .18); z-index: 70; display: flex; flex-direction: column; border-left: 1px solid var(--line); }
+  .drawer-head { background: #fff; border-bottom: 1px solid var(--line); padding: 12px 18px; display: flex; justify-content: space-between; align-items: center; }
+  .drawer-body { overflow-y: auto; padding: 18px 20px 50px; }
+  .tabs .cnt { background: var(--bad); color: #fff; font-size: 11px; border-radius: 10px; padding: 0 7px; font-weight: 700; margin-left: 6px; }
+  .demo-bar .cue { background: #134e4a; border: 1px solid var(--accent); color: #e6f7f3; border-radius: 6px; padding: 3px 10px; font-size: 12.5px; display: inline-flex; gap: 8px; align-items: center; }
+  .demo-bar .cue button { padding: 2px 10px; font-size: 12px; }
+  .drawer-status { background: #fff; border-bottom: 1px solid var(--line); padding: 10px 18px; font-size: 13px; }
+  .acc { border: 1px solid var(--line); border-radius: 12px; background: #fff; margin-bottom: 12px; overflow: hidden; }
+  .acc-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 13px 16px; cursor: pointer; }
+  .acc-head:hover { background: var(--bg); }
+  .acc-head .ttl { font-weight: 700; font-size: 15px; }
+  .acc-head .sum { color: var(--muted); font-size: 12.5px; text-align: right; }
+  .acc-head .car { color: var(--muted); font-size: 12px; white-space: nowrap; }
+  .acc-body { border-top: 1px solid var(--line); padding: 14px 16px 6px; }
+  .finding.waiting { border-left: 4px solid var(--accent); background: #f2fbf9; }
+  .conseq { font-size: 12.5px; color: var(--muted); margin-top: 4px; max-width: 300px; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+"use strict";
+/* ============ DATA ============ */
+const SRC = { denial: 1.0, portal: 0.7, phone: 0.5 };
+const SRC_LABEL = { denial: "Written denial", portal: "Portal note", phone: "Phone report" };
+function weightOf(r) { return SRC[r.source] * Math.pow(0.5, r.ageDays / 45); }
+
+/* Evidence records behind the Cigna parent-signature candidate.
+   Weights are computed at render time from source x decay (halves every 45 days). */
+const records = [
+  { id: "e1", dir: "support", source: "denial", ageDays: 10, practice: "Cedar Grove ABA", admissible: true, captureGated: true,
+    text: "Denial — plan returned: no parent/guardian signature on the signature page." },
+  { id: "e2", dir: "support", source: "portal", ageDays: 25, practice: "Harbor Kids Therapy", admissible: true,
+    text: "Pend — reviewer note: signature page unsigned; resubmit with signed page." },
+  { id: "e3", dir: "support", source: "denial", ageDays: 40, practice: "Bright Path ABA", admissible: true,
+    text: "Denial — missing parent signature and date on the signature page." },
+  { id: "e4", dir: "support", source: "phone", ageDays: 70, practice: "Bright Path ABA", admissible: true, independent: false,
+    text: "Phone report — PA specialist notes reviewer asked for a signed signature page." },
+  { id: "e5", dir: "counter", source: "portal", ageDays: 20, practice: "Harbor Kids Therapy", admissible: true, verified: true,
+    text: "Approval without a parent signature — packet verified as the packet transmitted." },
+  { id: "e6", dir: "support", source: "phone", ageDays: 12, practice: "Northgate ABA", admissible: false, verified: false,
+    text: "Phone report — secondhand account of a denial; no denial letter or packet reference on file." }
+];
+
+const state = {
+  role: null,
+  view: "inbox",
+  escalation: { resolved: true, captured: false, cause: null, resolution: null, note: "", routed: null },
+  escB: { captured: false, cause: null, resolution: null, note: "" },   // BCBS form-edition close-out
+  escU: { captured: false, cause: null, resolution: null, note: "" },   // UHC co-signature close-out
+  closeoutTarget: "maya",          // maya | bcbs | uhc — which escalation the close-out shows
+  accStep: null,                   // clinician drawer accordion: null = auto (the current step)
+  rule: { status: "candidate", decision: null },           // candidate | warning (published) | held | rejected
+  benched: { status: "candidate" },
+  adminTab: "candidates",          // candidates | rules | log
+  drawerOpen: false,
+  log: [
+    { what: "UHC co-signature warning auto-demoted to Watch at its 90-day review — support recomputed at 0.90", who: "System (review job)", when: "This week", view: "review" },
+    { what: "Aetna progress-summary rule published as a Warning", who: "Rule Board", when: "14 weeks ago", view: "promo" }
+  ],
+  promo: { status: "warning" },        // warning | required | kept
+  killed: { status: "candidate" },     // candidate | rejected | held
+  retired: { status: "watch" },        // watch (auto-demoted at review) | retired | kept
+  disp: { status: "none", reason: "", ruling: null, note: "" }, // none | awaiting | upheld | overturned
+  plan: {
+    version: 3,
+    source: "generated",     // generated | uploaded
+    cptFix: "open",          // open | failed | fixed
+    cptEditing: false,
+    cptFailReason: "",
+    sigDismissed: false,     // clinician dismissed the signature warning (settles the page-form question only)
+    sigPageComplete: false,  // signature page carries signature AND date (portal) vs undated (paper)
+    suggestion: "open",      // open | adopted
+    sigWarningReason: "",
+    audGoal: "open",         // open | dismissed | fixed
+    audGoalReason: "",
+    audG1: "Abigail will improve her reading fluency and classroom attention.",
+    audG2: "Abigail will demonstrate improved social skills with peers.",
+    audEditing: false, audFail: "",
+    datedReq: false,         // a dated signature page has been requested (the paper signature on file still counts)
+    finalized: false,
+    signature: "not-requested", // not-requested | requested | signed
+    signatureSource: null,   // portal | paper
+    signedVersion: null
+  },
+  auth: { cigna: "not-submitted", tricare: "not-submitted" }, // not-submitted | received | submitted | partial | pending
+  altPlan: null,                   // the other plan example's saved state (demo-bar switch keeps each example's own)
+  pendingOutcome: null,            // warning context of an in-flight Cigna submission, for outcome ingestion
+  outcomePortalSeen: false,        // the family-facing outcome view has been visited since the outcome landed
+  lastCapture: null,               // maya | bcbs | uhc — the most recent confirmed close-out; drives that story's handoff cue
+  ruleStats: { fired: 46, verifiedFixes: 28, dismissed: 9, open: 9, overrides: 3, feedback: 4, live: null, ruleSubmits: 0, outcomes: [],
+    reasons: [["Signature on the diagnostic evaluation", 4], ["payer confirmed not required for this plan type", 3], ["signed page attached under a different file name", 2]] }
+};
+
+/* Pristine copies for the demo-bar Reset. */
+const PRISTINE_STATE = JSON.parse(JSON.stringify(state));
+const PRISTINE_RECORDS = JSON.parse(JSON.stringify(records));
+function resetDemo() {
+  Object.keys(state).forEach(k => delete state[k]);
+  Object.assign(state, JSON.parse(JSON.stringify(PRISTINE_STATE)));
+  records.forEach((r, i) => { Object.keys(r).forEach(k => delete r[k]); Object.assign(r, JSON.parse(JSON.stringify(PRISTINE_RECORDS[i]))); });
+  render();
+  toast("Demo reset — every role's state is back where the story starts.");
+}
+function evidence() {
+  let sup = 0, ctr = 0, supCases = 0; const practices = new Set();
+  records.forEach(r => {
+    if (!r.admissible) return;
+    if (r.captureGated && !(state.escalation.captured && (state.escalation.routed === "evidence" || state.escalation.routed === "counter"))) return;
+    const w = weightOf(r);
+    const dir = r.captureGated && state.escalation.routed === "counter" ? "counter" : r.dir;
+    if (dir === "support") { sup += w; if (r.independent !== false) supCases++; practices.add(r.practice); }
+    else { ctr += w; }
+  });
+  return { sup, ctr, ratio: sup > 0 ? ctr / sup : 0, supCases, practices: practices.size };
+}
+function evidenceBar() {
+  const e = evidence();
+  return { pass: e.sup >= 2.0 && e.supCases >= 3 && e.practices >= 2 && e.ratio < 1/3, e };
+}
+/* Close-out routing: the cause decides where a captured record goes.
+   Payer-requirement causes feed the candidate's supporting evidence; a payer
+   enforcing its own rule unevenly argues AGAINST the rule; our own process
+   errors become operations fixes; anything else is saved unclassified and
+   counts for nothing until a person classifies it. */
+function routeOf(cause) {
+  if (cause === "Our submission error") return "ops";
+  if (cause === "Payer applied rule inconsistently") return "counter";
+  if (cause === "Other") return "unclassified";
+  return "evidence";
+}
+/* Burden gate — two candidates, two profiles. Publish requires BOTH bars. */
+const BURDEN = {
+  signature: { flags: 11, paSaved: 214, clinAdded: 96, falsePer100: 6.4 },
+  sessionNotes: { flags: 24, paSaved: 389, clinAdded: 192, falsePer100: 10.5 }
+};
+function burdenGate(b) {
+  const ratio = b.paSaved / b.clinAdded;
+  return { ratio, minutesPass: ratio >= 1.5, falsePass: b.falsePer100 <= 10, pass: ratio >= 1.5 && b.falsePer100 <= 10 };
+}
+function fmt(n, d) { return n.toFixed(d === undefined ? 2 : d); }
+</script>
+<script>
+"use strict";
+/* ============ SHELL ============ */
+const ROLES = {
+  pa:        { name: "Dana Whitfield", title: "PA Specialist", area: "Prior Auth team" },
+  steward:   { name: "Priya Nair", title: "Rule Steward", area: "PA Lead office" },
+  clinician: { name: "Dr. Elena Brooks, BCBA", title: "Clinician", area: "Bright Path ABA" },
+  caregiver: { name: "Maria Clark", title: "Parent / caregiver", area: "Abigail Clark's family" }
+};
+const NAV = {
+  pa: [ ["inbox", "PA Work Inbox"], ["closeout", "Escalation Close-Out"] ],
+  steward: [ ["queue", "Rules Needing Review"], ["rule", "Rule Decision"] ],
+  clinician: [ ["workspace", "Client Authorization"] ],
+  caregiver: [ ["sign", "Sign the treatment plan"] ]
+};
+function dispBadge() { return state.disp.status === "awaiting" ? '<span class="cnt">1</span>' : ""; }
+function handoffCue() {
+  const p = state.plan;
+  if (state.disp.status === "awaiting" && state.role === "clinician")
+    return { text: "Next: the PA Specialist rules on the challenged fix", act: "jumpTo('pa','disposition')", btn: "Go to the ruling" };
+  if (state.lastCapture === "uhc" && state.escU.captured && state.escU.routed !== "ops" && state.role === "pa")
+    return state.escU.routed === "unclassified"
+      ? { text: "Next: Sofia's record needs classifying in the UHC co-signature rule's file", act: "jumpTo('steward','review')", btn: "Open UHC review" }
+      : { text: "Next: See whether the UHC co-signature rule should remain active", act: "jumpTo('steward','review')", btn: "Open UHC review" };
+  if (state.lastCapture === "bcbs" && state.escB.captured && state.escB.routed !== "ops" && state.role === "pa")
+    return state.escB.routed === "unclassified"
+      ? { text: "Next: Jonah's record needs classifying in the BCBS form-edition candidate", act: "jumpTo('steward','killed')", btn: "Open BCBS decision" }
+      : { text: "Next: Review Jonah's evidence in the BCBS form-edition candidate", act: "jumpTo('steward','killed')", btn: "Open BCBS decision" };
+  if (state.auth.cigna === "partial" && state.role === "clinician" && !state.outcomePortalSeen)
+    return { text: "Next: see the outcome as the family sees it — in the Parent Portal", act: "jumpTo('caregiver','sign')", btn: "Go to the Parent Portal" };
+  if (state.auth.cigna === "partial" && (state.role === "clinician" || state.role === "caregiver"))
+    return { text: "Next: the PA specialist's to-dos — the next case is waiting", act: "jumpTo('pa','inbox')", btn: "Go to My To Dos" };
+  if (state.role === "caregiver" && p.signature === "signed" && state.auth.cigna === "not-submitted" && state.auth.tricare === "not-submitted")
+    return { text: "Next: back to the clinician to submit the packets", act: "jumpTo('clinician','workspace')", btn: "Go to the clinician" };
+  if (state.role === "clinician" && p.signature === "requested")
+    return { text: "Next: Maria Clark has the signature request in the Parent Portal", act: "jumpTo('caregiver','sign')", btn: "Go to the Parent Portal" };
+  if ((state.disp.status === "upheld" || state.disp.status === "overturned") && state.role === "pa")
+    return { text: "Next: the clinician sees the ruling land in the plan", act: "jumpTo('clinician','workspace')", btn: "Go to the clinician" };
+  if ((state.auth.cigna === "received" || state.auth.cigna === "submitted") && state.role === "clinician")
+    return { text: "Next: the parent sees where things stand", act: "jumpTo('caregiver','sign')", btn: "Go to the Parent Portal" };
+  if (p.sigDismissed && state.role === "clinician" && state.rule.status === "warning")
+    return { text: "Next: the dismissal landed in the Decision log", act: "jumpTo('steward', null, 'log')", btn: "Go to the log" };
+  if (state.rule.status === "warning" && state.role === "steward")
+    return { text: "Next: the clinician meets this warning in the Check step", act: "jumpTo('clinician','workspace')", btn: "Go to the clinician" };
+  if (state.escalation.captured && state.escalation.routed === "unclassified" && state.role === "pa")
+    return { text: "Next: the record needs classifying in Rule Governance", act: "jumpTo('steward','rule')", btn: "Go classify it" };
+  if (state.escalation.captured && state.escalation.routed !== "ops" && state.escalation.routed !== "unclassified" && state.rule.status === "candidate" && state.role === "pa")
+    return { text: "Next: the Rule Steward decides on this evidence", act: "jumpTo('steward','queue')", btn: "Go to the queue" };
+  return null;
+}
+function jumpTo(role, view, tab) {
+  setRole(role);
+  if (view) state.view = view;
+  if (tab) state.adminTab = tab;
+  render();
+}
+/* The demo bar is the presenter's thread: its cue must stay clickable even
+   with the treatment-plan drawer open. So the drawer starts below the bar
+   instead of covering it — and the drawer's own Close control stays visible. */
+function fitDrawer() {
+  const db = document.querySelector(".demo-bar");
+  const dr = document.querySelector(".drawer");
+  if (!db || !dr) return;
+  const h = db.offsetHeight;
+  dr.style.top = h + "px";
+  dr.style.height = "calc(100vh - " + h + "px)";
+}
+window.addEventListener("resize", fitDrawer);
+function demoBar() {
+  const cue = state.role ? handoffCue() : null;
+  return `<div class="demo-bar">
+    <span class="dt">PROTOTYPE DEMO — NOT PRODUCT UI</span>
+    <label>View as
+      <select id="roleSelect" onchange="setRole(this.value)">
+        ${Object.keys(ROLES).map(k => `<option value="${k}" ${k === state.role ? "selected" : ""}>${ROLES[k].title}</option>`).join("")}
+      </select></label>
+    <label>Plan example
+      <select id="srcSelect" onchange="setPlanSource(this.value)">
+        <option value="generated" ${state.plan.source === "generated" ? "selected" : ""}>Generated in Alpaca</option>
+        <option value="uploaded" ${state.plan.source === "uploaded" ? "selected" : ""}>Uploaded by the clinic</option>
+      </select></label>
+    ${cue ? `<span class="cue"><strong>${cue.text}</strong><button onclick="${cue.act}">${cue.btn}</button></span>` : ""}
+    <button onclick="resetDemo()">Reset demo</button>
+    <span class="note">Demo controls only — everything below this bar is the product. Wired for this demo: Prior Auth Tasking, Rule Governance, this client's Prior Authorizations, and the Parent Portal. Alpaca's other tabs aren't part of the demo. All data is fictional.</span>
+  </div>`;
+}
+function ptop(area) {
+  const r = ROLES[state.role];
+  return `<div class="ptop"><span class="brand">Alpaca Health</span><span class="org">${area}</span>
+    <span class="spacer" style="flex:1"></span><span class="search">Search&hellip; &#8984;K</span>
+    <span class="who">${r.name} · ${r.title}</span></div>`;
+}
+function framePA(content) {
+  const cm = ESC_META[state.closeoutTarget];
+  const crumb = state.view === "closeout" ? `<div class="crumb"><a onclick="go('inbox')">&lsaquo; My To Dos</a> &nbsp;·&nbsp; Case — ${cm.patient} · ${cm.payer}</div>`
+    : state.view === "disposition" ? `<div class="crumb"><a onclick="go('inbox')">&lsaquo; My To Dos</a> &nbsp;·&nbsp; Disposition task — Abigail Clark · Cigna</div>` : "";
+  return `${ptop("Central Intake · Prior Auth Tasking")}
+  <div class="tabs"><a class="on">My To Dos ${dispBadge()}</a><a>All Tasks</a><a>Reports</a></div>
+  <div class="main-col">${crumb}${content}</div>`;
+}
+function frameSteward(content) {
+  const tab = state.adminTab;
+  const body = tab === "rules" ? vRulesTab() : tab === "log" ? vLogTab() : content;
+  return `${ptop("Central Intake · Admin")}
+  <div class="tabs"><a class="${tab === "candidates" ? "on" : ""}" onclick="goAdmin('candidates')">Candidates</a><a class="${tab === "rules" ? "on" : ""}" onclick="goAdmin('rules')">Rules</a><a class="${tab === "log" ? "on" : ""}" onclick="goAdmin('log')">Decision log</a></div>
+  <div class="main-col">${body}</div>`;
+}
+function frameClinician(content) {
+  return `${ptop("Central Intake")}
+  <div class="tabs"><a>Overview</a><a>Documents</a><a class="on">Prior Authorizations</a><a>Billing</a></div>
+  <div class="main-col">${content}</div>`;
+}
+function framePortal(content) {
+  return `<div class="ptop"><span class="brand">Alpaca Health</span><span class="org">Parent Portal</span>
+    <span class="spacer" style="flex:1"></span><span class="who">Maria Clark</span></div>
+  <div class="main-col" style="max-width:760px">${content}</div>`;
+}
+function vRulesTab() {
+  const sig = state.rule.status === "warning" ? "Warning — live" : state.rule.status === "held" ? "Watch — held" : state.rule.status === "rejected" ? "Rejected" : "Candidate — undecided";
+  const pro = state.promo.status === "required" ? "Required fix — live" : state.promo.status === "kept" ? "Warning — kept as a Warning" : "Live warning — up for promotion to required fix";
+  const kil = state.killed.status === "rejected" ? "Rejected — counter-evidence" : state.killed.status === "held" ? "Watch — held" : "Candidate — at the board";
+  const ret = state.retired.status === "retired" ? "Retired" : state.retired.status === "kept" ? "Watch — kept for one more cycle" : "Warning — demoted to Watch at review";
+  const row = (name, st, view) => `<div class="card" style="cursor:pointer" onclick="go('${view}')"><div class="row between"><strong>${name}</strong><span class="chip mut">${st}</span></div></div>`;
+  return `<h1>Rules</h1><p class="sub">Every rule and candidate there is, in one list. Click one to open it. If a rule isn't on this list, it doesn't exist.</p>
+  ${row("Cigna · Treatment authorization — parent/guardian signature and date on the signature page", sig, "rule")}
+  ${row("Aetna · Reauthorization — progress summary for the prior authorization period", pro, "promo")}
+  ${row("BCBS · Initial authorization — the assessment must use the payer's current form edition", kil, "killed")}
+  ${row("UHC · Treatment authorization — attending BCBA co-signature", ret, "review")}
+  ${row("Multi-payer · Treatment authorization — session notes start and stop times", "Watch — burden gate refuses it", "benched")}`;
+}
+function vLogTab() {
+  const rows = state.log.map(e => `<tr ${e.view ? `class="clickable" onclick="go('${e.view}')"` : ""}><td>${e.what}</td><td>${e.who}</td><td>${e.when}</td></tr>`).join("");
+  return `<h1>Decision log</h1><p class="sub">Every decision and automatic change, in order. Click a row to open the decision behind it.</p>
+  <div class="card"><table><thead><tr><th>What changed</th><th>Who</th><th>When</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+function goAdmin(tab) { state.adminTab = tab; if (tab === "candidates" && state.role === "steward") state.view = "queue"; render(); }
+function logEvent(what, view) { state.log.unshift({ what, who: ROLES[state.role] ? ROLES[state.role].title : "Rule Board", when: "This session", view: view || null }); }
+function render() {
+  const app = document.getElementById("app");
+  const oldBody = document.querySelector(".drawer-body");
+  const keepScroll = oldBody ? oldBody.scrollTop : null;
+  if (!state.role) { app.innerHTML = demoBar() + roleEntry(); return; }
+  const frame = { pa: framePA, steward: frameSteward, clinician: frameClinician, caregiver: framePortal }[state.role];
+  app.innerHTML = demoBar() + frame(VIEWS[state.view]());
+  const newBody = document.querySelector(".drawer-body");
+  if (newBody && keepScroll !== null) newBody.scrollTop = keepScroll;
+  if (state.scrollToEditor) {
+    state.scrollToEditor = false;
+    const ed = document.getElementById("cptEditor");
+    if (ed && newBody) newBody.scrollTop += ed.getBoundingClientRect().top - newBody.getBoundingClientRect().top - 90;
+  }
+  fitDrawer();
+}
+function roleEntry() {
+  return `
+  <div style="padding:34px 16px 0;max-width:720px;margin:0 auto">
+    <h1 style="font-size:24px">Prior Authorization</h1>
+    <p class="sub" style="margin-top:6px">Sign in to your work. Each role sees its own queue, its own clients, its own decisions — inside the product surfaces that already exist.</p>
+  </div>
+  <div class="role-grid">
+    <button class="role-card" onclick="setRole('pa')"><div class="rt">PA Specialist</div>
+      <div class="rd">Work the inbox: close out resolved escalations, rule on challenged fixes.</div>
+      <div class="badge"><span class="chip acc">Prior Auth Tasking</span></div></button>
+    <button class="role-card" onclick="setRole('steward')"><div class="rt">Rule Steward</div>
+      <div class="rd">Decide which possible rules go live: publish them as warnings, hold them, or reject them.</div>
+      <div class="badge"><span class="chip acc">Rule Governance</span></div></button>
+    <button class="role-card" onclick="setRole('clinician')"><div class="rt">Clinician (BCBA)</div>
+      <div class="rd">Get one client authorized: plan, check, signatures, submit — one workspace per client.</div>
+      <div class="badge"><span class="chip acc">Client Authorization</span></div></button>
+    <button class="role-card" onclick="setRole('caregiver')"><div class="rt">Parent / Caregiver</div>
+      <div class="rd">Review and sign your child's treatment plan, and see what signing does and does not mean.</div>
+      <div class="badge"><span class="chip acc">Parent Portal</span></div></button>
+  </div>
+  <p class="footer-note">Working prototype built for the Alpaca Health Head of Product case. All people, payers' decisions, and numbers are fictional or labeled demo values. Nothing here connects to a live system.</p>`;
+}
+function setRole(role) {
+  state.role = role;
+  if (role === "caregiver" && state.auth.cigna === "partial") state.outcomePortalSeen = true;
+  state.view = { pa: "inbox", steward: "queue", clinician: "workspace", caregiver: "sign" }[role];
+  state.adminTab = "candidates";
+  state.drawerOpen = role === "clinician";
+  render();
+}
+function go(view) { state.view = view; if (state.role === "steward") state.adminTab = "candidates"; render(); }
+function toast(msg) {
+  const t = document.createElement("div");
+  t.className = "toast"; t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 4200);
+}
+
+/* ============ PA SPECIALIST ============ */
+const ESC_META = {
+  maya: { payer: "Cigna", patient: "Maya Rivera", auth: "treatment authorization",
+    quote: "\"Treatment plan returned. The plan does not include a parent/guardian signature and date on the signature page. Resubmit with the signed signature page.\"",
+    sourceNote: "Pulled from the denial letter by AI, and checked against the packet Alpaca actually sent.",
+    goes: "The Rule Steward's list — the possible Cigna signature rule, decided this week" },
+  bcbs: { payer: "BCBS", patient: "Jonah Ellis", auth: "initial authorization",
+    quote: "\"Assessment returned. The assessment was submitted on a superseded form edition. Resubmit on the current edition.\"",
+    sourceNote: "Pulled from the denial letter by AI, and checked against the packet Alpaca actually sent.",
+    goes: "The BCBS form-edition case file — the record joins the file now and is weighed on the next scoring run" },
+  uhc: { payer: "UHC", patient: "Sofia Marino", auth: "treatment authorization",
+    quote: "\"Treatment plan returned. The plan does not carry the attending BCBA's co-signature. Resubmit with the co-signature.\"",
+    sourceNote: "Pulled from the payer's portal note by AI, and checked against the packet Alpaca actually sent.",
+    goes: "The UHC co-signature rule's file — the record joins the file now and is weighed on the next scoring run" }
+};
+function escTarget() { return state.closeoutTarget === "bcbs" ? state.escB : state.closeoutTarget === "uhc" ? state.escU : state.escalation; }
+function openCloseout(t) { state.closeoutTarget = t; go("closeout"); }
+function inboxRows() {
+  const rows = [];
+  if (!state.escalation.captured) rows.push({
+    t: "Cigna — Maya Rivera · confirm what went wrong",
+    d: "Cigna held the treatment authorization, then approved it after the plan was resent. The case is finished — this step records what went wrong, so the next plan doesn't hit the same wall.",
+    chip: '<span class="chip warn">To confirm</span>', q: "Prior Auth Tasking · Escalation queue", act: "openCloseout('maya')", btn: "Close it out" });
+  if (state.disp.status === "awaiting") rows.push({
+    t: "Cigna — Abigail Clark · a ruling is waiting on you",
+    d: "A clinician says a required fix doesn't apply to this plan. The packet waits until you decide.",
+    chip: '<span class="chip hold">Waiting for your decision</span>', q: "Prior Auth Tasking · Escalation queue", act: "go('disposition')", btn: "Decide" });
+  if (state.disp.status === "upheld") rows.push({
+    t: "Cigna — Abigail Clark · you ruled: the fix doesn't apply",
+    d: "The fix is cleared in the clinician's plan, marked PA confirmed, and your ruling is on the rule's record.",
+    chip: '<span class="chip ok">Ruled — upheld</span>', act: "go('disposition')", btn: "See the ruling" });
+  if (state.disp.status === "overturned") rows.push({
+    t: "Cigna — Abigail Clark · you ruled: the fix stands",
+    d: "The required fix is open again in the clinician's plan, with your note attached.",
+    chip: '<span class="chip bad">Ruled — overturned</span>', act: "go('disposition')", btn: "See the ruling" });
+  if (state.escalation.captured && state.escalation.routed === "ops") rows.push({
+    t: "Operations fix opened · Maya Rivera case",
+    d: "The cause was our own submission error, so this case went to the PA Lead as an operations fix. It doesn't count as evidence about Cigna's rules, and the Cigna rule's numbers didn't change.",
+    chip: '<span class="chip acc">Operations fix</span>', q: "Prior Auth Tasking · Escalation queue", act: "openCloseout('maya')", btn: "See the record" });
+  if (state.escalation.captured && state.escalation.routed === "unclassified") rows.push({
+    t: "Maya Rivera's record needs classifying",
+    d: "Her close-out is saved, but the cause didn't fit the list — so the record counts for nothing until someone classifies it. That's the Rule Steward's call, on the rule's page.",
+    chip: '<span class="chip warn">Needs classifying</span>', q: "Prior Auth Tasking · Escalation queue", act: "openCloseout('maya')", btn: "See the record" });
+  if (!state.escB.captured) rows.push({
+    t: "BCBS — Jonah Ellis · confirm what went wrong",
+    d: "BCBS denied the first authorization over the form edition, then approved it after resubmission. The case is finished — this step records what went wrong.",
+    chip: '<span class="chip warn">To confirm</span>', q: "Prior Auth Tasking · Escalation queue", act: "openCloseout('bcbs')", btn: "Close it out" });
+  if (!state.escU.captured) rows.push({
+    t: "UHC — Sofia Marino · confirm what went wrong",
+    d: "UHC held the treatment authorization over the attending BCBA's co-signature, then approved it after resubmission. The case is finished — this step records what went wrong.",
+    chip: '<span class="chip warn">To confirm</span>', q: "Prior Auth Tasking · Escalation queue", act: "openCloseout('uhc')", btn: "Close it out" });
+  return rows;
+}
+function vInbox() {
+  const rows = inboxRows();
+  const body = rows.length ? rows.map(r => `
+    <div class="card"><div class="row between"><div class="grow">
+      <div style="font-weight:700">${r.t}</div>${r.q ? `<div class="small">${r.q}</div>` : ""}<div class="small" style="margin-top:3px">${r.d}</div></div>
+      <div style="text-align:right">${r.chip}<div style="margin-top:8px"><button class="primary" onclick="${r.act}">${r.btn}</button></div></div>
+    </div></div>`).join("")
+    : `<div class="card"><strong>Nothing waiting.</strong><div class="small" style="margin-top:4px">Every case in your queue is finished and confirmed, and no rulings are waiting on you.</div></div>`;
+  return `<h1>My To Dos</h1><p class="sub">Your assigned work in Prior Auth Tasking, oldest first.</p>${body}`;
+}
+function vCloseout() {
+  const e = escTarget(), m = ESC_META[state.closeoutTarget];
+  if (e.captured) {
+    const routed = e.routed || "evidence";
+    const dl = `<dl class="kv" style="margin-top:12px">
+      <dt>What went wrong</dt><dd>${e.cause}</dd><dt>How it got fixed</dt><dd>${e.resolution}</dd>
+      ${e.note ? `<dt>Case note</dt><dd>${e.note}</dd>` : ""}`;
+    const ruleName = state.closeoutTarget === "maya" ? "the possible Cigna signature rule"
+      : state.closeoutTarget === "bcbs" ? "the BCBS form-edition candidate" : "the UHC co-signature rule";
+    const fileName = state.closeoutTarget === "bcbs" ? "the BCBS form-edition case file" : "the UHC co-signature rule's file";
+    if (routed === "ops") return `<h1>Close out this case</h1><p class="sub">${m.patient} · ${m.payer} · ${m.auth}</p>
+    <div class="card"><span class="chip acc">Operations fix opened</span>
+    <p style="margin-top:10px">The cause was <strong>our own submission error</strong> — our mistake, not something ${m.payer} requires. So this record doesn't count as evidence about ${m.payer}'s rules. It goes to the PA Lead as an operations fix, and no rule's numbers change because of it.</p>
+    ${dl}<dt>Where it goes</dt><dd>Operations fix — the PA Lead's queue</dd></dl></div>`;
+    if (routed === "counter") return `<h1>Close out this case</h1><p class="sub">${m.patient} · ${m.payer} · ${m.auth}</p>
+    <div class="card"><span class="chip warn">Saved — counts against the rule</span>
+    <p style="margin-top:10px">You marked the cause as <strong>${m.payer} applying its own rule unevenly</strong>. That argues against the rule, so this record counts on the "against" side of ${ruleName}'s evidence. The "for" numbers don't move.${state.closeoutTarget === "maya" ? "" : " The record joins the file now and is weighed on the next scoring run — the totals on that page are the historical count until then."}</p>
+    ${dl}<dt>Where it goes</dt><dd>${state.closeoutTarget === "maya" ? "The Rule Steward's list — the possible Cigna signature rule, on the against side" : fileName + " — on the against side"}</dd></dl></div>`;
+    if (routed === "unclassified") return `<h1>Close out this case</h1><p class="sub">${m.patient} · ${m.payer} · ${m.auth}</p>
+    <div class="card"><span class="chip warn">Saved — needs classifying</span>
+    <p style="margin-top:10px">The cause didn't fit the list, so this record is saved but counts for nothing — not for the rule, not against it — until someone classifies it. ${state.closeoutTarget === "maya" ? "It sits on the Rule Steward's list, marked as waiting." : "It sits in " + fileName + ", marked as waiting."}</p>
+    ${dl}<dt>Where it goes</dt><dd>${state.closeoutTarget === "maya" ? "The Rule Steward's list — waiting for classification" : fileName + " — waiting for classification"}</dd></dl></div>`;
+    if (state.closeoutTarget !== "maya") return `<h1>Close out this case</h1><p class="sub">${m.patient} · ${m.payer} · ${m.auth}</p>
+    <div class="card"><span class="chip ok">Saved — counts as evidence</span>
+    <p style="margin-top:10px">This record is saved and joins the evidence in ${fileName}. It counts as evidence — and it is weighed on the next scoring run, so the totals on that page stay the historical count until then. The case itself was already finished — ${m.payer} approved the resubmission; this step only records what Alpaca learned from it, with ${m.payer}'s own words attached.</p>
+    ${dl}<dt>Where it goes</dt><dd>${m.goes}</dd></dl></div>`;
+    return `<h1>Close out this case</h1><p class="sub">${m.patient} · ${m.payer} · ${m.auth}</p>
+    <div class="card"><span class="chip ok">Saved — counts as evidence</span>
+    <p style="margin-top:10px">This record now counts as evidence. The case itself was already finished — ${m.payer} approved the resubmission; this step only records what Alpaca learned from it, with ${m.payer}'s own words attached.</p>
+    ${dl}<dt>Where it goes</dt><dd>${m.goes}</dd></dl></div>`;
+  }
+  return `<h1>Close out this case</h1>
+  <p class="sub">${m.patient} · ${m.payer} · ${m.auth} · <span class="chip ok">Case finished</span> <span class="chip warn">Not yet confirmed</span></p>
+  <div class="card">
+    <h2 style="margin-top:0">What ${m.payer} said</h2>
+    <div class="quote">${m.quote}</div>
+    <div class="small">${m.sourceNote} These exact words stay on the record — any rule that comes from this case can be traced back to them.</div>
+    <label class="fld">What went wrong</label>
+    <div class="chips" id="causeChips">
+      ${["Missing document", "Document present but non-compliant", "Plan content gap", "Wrong units / dates", "Signature / credential issue", "Payer applied rule inconsistently", "Our submission error", "Other"].map(c =>
+        `<button ${e.cause === c ? 'class="sel"' : ""} onclick="pickCause(this,'${c}')">${c}</button>`).join("")}
+    </div>
+    <label class="fld">How it got fixed</label>
+    <div class="chips" id="resChips">
+      ${["Supplied missing item", "Corrected item", "Explained / justified", "Payer reversed on review", "Withdrew and resubmitted"].map(c =>
+        `<button ${e.resolution === c ? 'class="sel"' : ""} onclick="pickRes(this,'${c}')">${c}</button>`).join("")}
+    </div>
+    <label class="fld">Anything the next person should know <span class="small">(optional)</span></label>
+    <textarea id="caseNote" placeholder="One line, if anything — it stays on this record.">${e.note || ""}</textarea>
+    <div style="margin-top:16px"><button class="primary" id="confirmBtn" ${e.cause && e.resolution ? "" : "disabled"} onclick="confirmCapture()">Confirm and save</button>
+    </div>
+  </div>`;
+}
+function pickCause(btn, val) { escTarget().cause = val; selChip("causeChips", btn); gateConfirm(); }
+function pickRes(btn, val) { escTarget().resolution = val; selChip("resChips", btn); gateConfirm(); }
+function selChip(groupId, btn) { document.querySelectorAll("#" + groupId + " button").forEach(b => b.classList.remove("sel")); btn.classList.add("sel"); }
+function gateConfirm() { const b = document.getElementById("confirmBtn"); if (b) b.disabled = !(escTarget().cause && escTarget().resolution); }
+function confirmCapture() {
+  const e = escTarget();
+  e.note = ((document.getElementById("caseNote") || {}).value || "").trim();
+  e.captured = true;
+  e.routed = routeOf(e.cause);
+  state.lastCapture = state.closeoutTarget;
+  if (state.closeoutTarget === "maya") {
+    if (e.routed === "ops") { toast("Saved as an operations fix. It was our mistake, so it doesn't count as evidence about Cigna's rules — the candidate's numbers didn't change."); render(); return; }
+    if (e.routed === "counter") { toast("Saved — and it counts against the rule. A payer enforcing its own rule unevenly is evidence the rule may not be real."); render(); return; }
+    if (e.routed === "unclassified") { toast("Saved, but unclassified — it counts for nothing until someone classifies it. It's marked on the Rule Steward's list."); render(); return; }
+    toast("Saved. Maya Rivera's record now counts as evidence for the possible Cigna signature rule — the Rule Steward's numbers just changed.");
+  } else if (state.closeoutTarget === "bcbs") {
+    if (e.routed === "ops") toast("Saved as an operations fix. It was our mistake, so it doesn't count as evidence about BCBS's rules — it goes to the PA Lead, and no rule's numbers change.");
+    else if (e.routed === "counter") toast("Saved — and it counts against the candidate. BCBS enforcing its own rule unevenly is evidence the rule may not be real. The record joins the case file and is weighed on the next scoring run.");
+    else if (e.routed === "unclassified") toast("Saved, but unclassified — it counts for nothing until someone classifies it. It sits in the BCBS form-edition case file, marked as waiting.");
+    else toast("Saved. Jonah Ellis's record joins the BCBS form-edition case file — it is weighed on the next scoring run; the totals there are the historical count until then.");
+  } else {
+    if (e.routed === "ops") toast("Saved as an operations fix. It was our mistake, so it doesn't count as evidence about UHC's rules — it goes to the PA Lead, and no rule's numbers change.");
+    else if (e.routed === "counter") toast("Saved — and it counts against the rule. UHC enforcing its own rule unevenly is evidence the rule may not be real. The record joins the rule's file and is weighed on the next scoring run.");
+    else if (e.routed === "unclassified") toast("Saved, but unclassified — it counts for nothing until someone classifies it. It sits in the UHC co-signature rule's file, marked as waiting.");
+    else toast("Saved. Sofia Marino's record joins the UHC co-signature rule's file — it is weighed on the next scoring run; the totals there are the historical count until then.");
+  }
+  render();
+}
+function vDisposition() {
+  const d = state.disp;
+  if (d.status === "none") return `<h1>PA Disposition Review</h1><div class="card">No disposition is waiting. When a clinician challenges a required fix, the item arrives in your inbox as a task — you never have to go looking for it.</div>`;
+  let ruling = "";
+  if (d.status === "awaiting") ruling = `
+    <label class="fld">Your note to the clinician</label>
+    <textarea id="dispNote" placeholder="Required either way: what you checked, and what happens next."></textarea>
+    <div class="row" style="margin-top:14px">
+      <button class="primary" onclick="ruleDisp('upheld')">Uphold — the fix does not apply</button>
+      <button onclick="ruleDisp('overturned')">Overturn — the fix stands</button>
+    </div>
+    <p class="small" style="margin-top:8px">Upholding clears the fix, marked "PA confirmed." Overturning reopens it in the clinician's plan, with your note as the next step. Either way, the ruling goes on the rule's record.</p>`;
+  else ruling = `<div class="gate-note ${d.status === "upheld" ? "pass" : "fail"}">Ruled: <strong>${d.status}</strong>. ${d.status === "upheld" ? "The fix is cleared in the clinician's workspace, stamped PA confirmed." : "The fix has reopened in the clinician's workspace with your note attached."}</div>
+    ${d.note ? `<p style="margin-top:10px"><strong>Your note:</strong> ${d.note}</p>` : ""}`;
+  return `<h1>PA Disposition Review</h1>
+  <p class="sub">Abigail Clark · Cigna · treatment authorization packet</p>
+  <div class="card">
+    <div class="row between"><strong>Required fix challenged: the treatment plan is missing the CPT code table</strong><span class="chip hold">Packet held — with the PA team</span></div>
+    <h2>The clinician's reason</h2>
+    <div class="quote">"${d.reason}"</div>
+    <dl class="kv">
+      <dt>The plan the check ran on</dt><dd>The current plan (version ${state.plan.version})</dd>
+      <dt>Meanwhile</dt><dd>This packet can't be submitted until you rule. The clinician can keep working on everything else.</dd>
+      <dt>Where your ruling goes</dt><dd>Back into Abigail's plan, and onto the rule's record.</dd>
+    </dl>
+    ${ruling}
+  </div>`;
+}
+function ruleDisp(outcome) {
+  const note = (document.getElementById("dispNote") || {}).value || "";
+  if (!note.trim()) { toast("Add the note first — the clinician acts on it, and it is recorded against the rule."); return; }
+  state.disp.status = outcome; state.disp.note = note.trim();
+  logEvent("PA disposition — Abigail Clark's CPT challenge " + outcome + ": \"" + note.trim() + "\"", "disposition");
+  toast(outcome === "upheld" ? "Ruling sent: upheld. The fix is cleared, PA confirmed." : "Ruling sent: overturned. The fix has reopened with your note.");
+  render();
+}
+
+
+/* ============ THE LOOP, AS A LIVE STRIP ============ */
+function loopStrip() {
+  const eb = evidenceBar();
+  const cap = state.escalation.captured, st = state.rule.status;
+  let line;
+  if (st === "warning") line = "<strong>Published as a Warning</strong> \u00B7 live in the Checker and the packet preflight \u00B7 review-by 90 days \u00B7 what happens on real plans flows back as evidence";
+  else if (st === "held") line = "<strong>On hold</strong> \u00B7 still gathering evidence \u00B7 asks nothing of any clinician";
+  else if (st === "rejected") line = "<strong>Rejected</strong> \u00B7 the reason is in the decision log \u00B7 the candidate stops here";
+  else if (state.escalation.routed === "ops") line = "<strong>Candidate · one record routed away</strong> · Maya Rivera's case became an operations fix — our submission error is not payer evidence, so the bar below is judged without it";
+  else if (state.escalation.routed === "counter") line = "<strong>Candidate · one record counts against it</strong> · Maya Rivera's close-out marked the payer enforcing its own rule unevenly — that record sits on the 'against' side of the evidence below";
+  else if (state.escalation.routed === "unclassified") line = "<strong>Candidate · one record waiting for classification</strong> · Maya Rivera's record is saved but unclassified — it counts for nothing until someone classifies it, so the bar below is judged without it";
+  else if (!cap) line = "<strong>Candidate · waiting on one case</strong> · Maya Rivera's close-out hasn't been confirmed yet, so the evidence below isn't complete";
+  else if (!eb.pass) line = "<strong>Candidate \u00B7 still gathering evidence</strong> \u00B7 the bar below hasn't cleared \u00B7 it asks nothing of anyone yet";
+  else line = "<strong>Candidate \u00B7 ready for a decision</strong> \u00B7 the evidence clears the bar and the cost is shown below \u00B7 your decision is the next step";
+  return '<div class="lifecycle">' + line + "</div>";
+}
+
+/* ============ RULE STEWARD ============ */
+function vQueue() {
+  const eb = evidenceBar(), bg = burdenGate(BURDEN.signature);
+  const sigState = state.escalation.routed === "unclassified" && state.rule.status === "candidate" ? '<span class="chip warn">Needs classifying</span>'
+    : state.rule.status === "warning" ? '<span class="chip ok">Published — Warning</span>'
+    : state.rule.status === "held" ? '<span class="chip mut">Held in Watch</span>'
+    : state.rule.status === "rejected" ? '<span class="chip bad">Rejected</span>'
+    : (eb.pass && bg.pass) ? '<span class="chip acc">Ready for decision</span>' : '<span class="chip warn">In Watch</span>';
+  const sigLine = state.rule.status === "warning" ? "Live as a Warning in the Checker and the packet preflight. Review-by in 90 days — if the evidence stops arriving, it demotes itself back to Watch."
+    : state.rule.status === "held" ? "Held in Watch. It keeps collecting evidence and asks nothing of any clinician."
+    : state.rule.status === "rejected" ? "Rejected at the board. The reason is in the decision log."
+    : state.escalation.routed === "ops" ? "Maya Rivera's case routed to an operations fix — our submission error, not payer evidence. The candidate stands on the remaining records, and they are short of the bar."
+    : state.escalation.routed === "counter" ? "Maya Rivera's record counted against this rule — her close-out marked Cigna enforcing its own rule unevenly. It's on the 'against' side of the evidence now."
+    : state.escalation.routed === "unclassified" ? "Maya Rivera's record is saved but unclassified — it counts for nothing until someone classifies it. Open the decision to classify it."
+    : !state.escalation.captured ? "One case hasn't been confirmed yet — Maya Rivera's close-out. Until it is, the evidence is short of the bar."
+    : (eb.pass && bg.pass) ? "The evidence clears the bar, and the warning pays for itself in minutes. Waiting on your decision."
+    : "Still in Watch — the evidence has not cleared the bar yet. It asks nothing of anyone.";
+  const promoChip = state.promo.status === "required" ? '<span class="chip ok">Required fix</span>'
+    : state.promo.status === "kept" ? '<span class="chip mut">Warning — kept</span>' : '<span class="chip acc">Live warning — up for promotion to required fix</span>';
+  const promoLine = state.promo.status === "required" ? "Promoted to a Required fix — production pend rates earned it. Review-by in 180 days."
+    : state.promo.status === "kept" ? "Kept as a Warning at the board's call. Production keeps recording."
+    : "Live as a warning for 14 weeks. The outcomes since: plans that ignored it were held up 40% of the time; plans that fixed it, 6%. The board can promote it.";
+  const killedChip = state.killed.status === "rejected" ? '<span class="chip bad">Rejected — counter-evidence</span>'
+    : state.killed.status === "held" ? '<span class="chip mut">Held in Watch</span>' : '<span class="chip warn">At the board</span>';
+  const killedLine = state.killed.status === "rejected" ? "Rejected — the payer approves without this too often for a rule to be honest. Reopens only on a new kind of evidence."
+    : state.killed.status === "held" ? "Held in Watch. New evidence can change the count."
+    : "The denials look strong — until the approvals are counted. The evidence against comes to nearly half the evidence for; the bar is a third.";
+  const retChip = state.retired.status === "retired" ? '<span class="chip mut">Retired</span>'
+    : state.retired.status === "kept" ? '<span class="chip mut">In Watch</span>' : '<span class="chip warn">Review due — demoted to Watch</span>';
+  const retLine = state.retired.status === "retired" ? "Retired. It no longer fires anywhere; the record stays in the decision log."
+    : state.retired.status === "kept" ? "Kept in Watch for one more cycle at the board's call. It fires nothing there."
+    : "Its evidence has gone quiet: no new case in 63 days, and the plans it flags are held up no more than any others. At its review it dropped back to Watch on its own — retire it, or keep it watching.";
+  return `<h1>Rules Needing Review</h1>
+  ${loopStrip()}
+  <p class="sub">Possible rules, built from confirmed cases. A candidate becomes a rule only when its evidence is strong enough and its cost to clinicians is worth it — and a person decides.</p>
+  <div class="card"><div class="row between"><div class="grow">
+    <strong>Cigna · Treatment authorization — the plan must include a parent/guardian signature and date on the signature page</strong>
+    <div class="small" style="margin-top:4px">${sigLine}</div></div>
+    <div style="text-align:right">${sigState}<div style="margin-top:8px"><button class="primary" onclick="go('rule')">Open decision</button></div></div></div></div>
+  <div class="card"><div class="row between"><div class="grow">
+    <strong>Aetna · Reauthorization — the packet must include a progress summary for the prior authorization period</strong>
+    <div class="small" style="margin-top:4px">${promoLine}</div></div>
+    <div style="text-align:right">${promoChip}<div style="margin-top:8px"><button onclick="go('promo')">Open review</button></div></div></div></div>
+  <div class="card"><div class="row between"><div class="grow">
+    <strong>BCBS · Initial authorization — the assessment must use the payer's current form edition</strong>
+    <div class="small" style="margin-top:4px">${killedLine}</div></div>
+    <div style="text-align:right">${killedChip}<div style="margin-top:8px"><button onclick="go('killed')">Open decision</button></div></div></div></div>
+  <div class="card"><div class="row between"><div class="grow">
+    <strong>Multi-payer · Treatment authorization — session notes must record start and stop times for every session</strong>
+    <div class="small" style="margin-top:4px">Its evidence clears. Its cost doesn't: ${BURDEN.sessionNotes.falsePer100} false warnings per 100 submissions (the limit is 10) — it would warn clinicians wrongly once in every ten plans.</div></div>
+    <div style="text-align:right"><span class="chip bad">Can't publish — costs too much</span><div style="margin-top:8px"><button onclick="go('benched')">See why</button></div></div></div></div>
+  <h2 style="margin-top:22px">Published rules — review due</h2>
+  <div class="card"><div class="row between"><div class="grow">
+    <strong>UHC · Treatment authorization — the plan must carry the attending BCBA's co-signature</strong>
+    <div class="small" style="margin-top:4px">${retLine}</div></div>
+    <div style="text-align:right">${retChip}<div style="margin-top:8px"><button onclick="go('review')">Open review</button></div></div></div></div>`;
+}
+function evidenceTable() {
+  const rows = records.map(r => {
+    const routed = state.escalation.routed;
+    const counted = r.captureGated ? (state.escalation.captured && (routed === "evidence" || routed === "counter")) : true;
+    const gated = r.captureGated && !counted;
+    const w = r.admissible && !gated ? weightOf(r) : 0;
+    const note = gated ? (!state.escalation.captured
+        ? ' · <span class="excl">waiting on Maya Rivera\'s close-out — this record counts only once that case is confirmed, and only if the cause was something the payer required</span>'
+        : routed === "ops"
+        ? ' · <span class="excl">went to an operations fix instead — our submission error is not evidence about a payer\'s rules; this record never counts</span>'
+        : routed === "unclassified"
+        ? ' · <span class="excl">saved but unclassified — it counts for nothing until someone classifies it</span>'
+        : "")
+      : r.captureGated && routed === "counter" ? ' · <span class="excl">counted against the rule — the close-out marked the payer applying its own rule unevenly</span>'
+      : r.independent === false ? ' · same practice as the 40-day written denial — counts toward weight, not toward the independent-case count'
+      : r.dir === "counter" ? " · packet verified as transmitted" : "";
+    const excl = r.verified === false ? ' · <span class="excl">secondhand — no denial letter or packet on file to check it against; it can\'t count until a packet check confirms what was actually sent</span>'
+      : !r.admissible ? ' · <span class="excl">kept out by the steward — a verified record, held out of this count</span>' : "";
+    let action;
+    if (gated && routed === "unclassified") action = '<div class="chips"><button onclick="classifyRecord(\'evidence\')">Counts for the rule</button><button onclick="classifyRecord(\'counter\')">Counts against</button><button onclick="classifyRecord(\'ops\')">Our error — ops fix</button></div>';
+    else if (gated) action = routed === "ops" ? '<span class="small">Went to ops fix</span>' : '<span class="small">Waiting on the close-out</span>';
+    else if (r.verified === false) action = r.packetCheck === "requested"
+      ? '<span class="small">Packet check requested — not in the score</span>'
+      : `<button onclick="requestPacketCheck('${r.id}')">Request packet check</button>`;
+    else action = `<button onclick="toggleAdm('${r.id}')">${r.admissible ? "Mark inadmissible" : "Restore"}</button>`;
+    return `<tr>
+      <td>${r.captureGated && routed === "counter" ? "Counter" : (r.dir === "support" ? "Supports" : "Counter")}</td>
+      <td>${r.text}<div class="small">${r.practice}${note}${excl}</div></td>
+      <td>${SRC_LABEL[r.source]}</td>
+      <td>${r.ageDays}d</td>
+      <td class="num">${r.admissible && !gated ? fmt(w) : "—"}</td>
+      <td>${action}</td></tr>`;
+  }).join("");
+  return `<table><thead><tr><th>Direction</th><th>Case</th><th>Source</th><th>Age</th><th>Weight</th><th>Admissibility</th></tr></thead><tbody>${rows}</tbody></table>
+  <p class="small" style="margin-top:8px">The totals below are computed from these records as you look at them. A verified record marked "not admissible" stays visible, moves no totals, and can be restored. The secondhand record can't be restored — there is no packet on file to check it against — so its only action is asking for a packet check, and it counts for zero until that check confirms what was actually sent. The first record is Maya Rivera's, the case being closed out now.</p>
+  <details style="margin-top:6px"><summary class="small" style="cursor:pointer">How the weighting works</summary>
+  <p class="small" style="margin-top:6px">Each record's weight is its source quality (written denial 1.0 · portal note 0.7 · phone report 0.5) cut by age — the weight halves every 45 days, because payers change their minds and a 90-day-old signal may already be stale. Older cases count for less for the same reason. Change a record above and the totals — and the decision — recompute.</p></details>`;
+}
+function classifyRecord(r) {
+  state.escalation.routed = r;
+  logEvent("Maya Rivera's record classified by the Rule Steward — " + (r === "evidence" ? "counts as evidence for the Cigna signature rule" : r === "counter" ? "counts as evidence against the Cigna signature rule" : "our error — routed to an operations fix"), "rule");
+  toast(r === "evidence" ? "Classified: the record now counts as evidence for the rule." : r === "counter" ? "Classified: the record now counts against the rule." : "Classified as our error — the record goes to an operations fix and counts for nothing here.");
+  render();
+}
+function requestPacketCheck(id) { const r = records.find(x => x.id === id); r.packetCheck = "requested"; toast("Packet check requested. This record stays out of the count until the check confirms what was actually sent."); render(); }
+function gateBlock(kind, b, eb) {
+  if (kind === "evidence") {
+    const ok = eb.pass;
+    return `<div class="gate-note ${ok ? "pass" : "fail"}">Evidence bar: <strong>${ok ? "CLEARS" : "DOES NOT CLEAR"}</strong> — the cases for this rule ${ok ? "outweigh" : "do not yet outweigh"} the cases against. Weighted support ${fmt(eb.e.sup)} against a bar of 2.0, from ${eb.e.supCases} independent cases at ${eb.e.practices} practices (bar: 3 cases, 2 practices); the evidence against totals ${fmt(eb.e.ctr)} — ${fmt(eb.e.ratio, 2)} of the evidence for (bar: under a third).${state.escalation.routed === "ops" ? "<br>Maya Rivera's record went to an operations fix (our submission error) — it is not evidence about a payer's rules and never enters this score." : state.escalation.routed === "counter" ? "<br>Maya Rivera's record sits on the 'against' side — her close-out marked the payer applying its own rule unevenly, and uneven enforcement argues against a rule, not for it." : state.escalation.routed === "unclassified" ? "<br>Maya Rivera's record is in none of these numbers — it is saved but unclassified, and counts only once someone classifies it." : state.escalation.captured ? "" : "<br>Waiting on one record: Maya Rivera's — her close-out is still open, so it isn't counted yet. Confirm it in Prior Auth Tasking and the evidence recomputes."}</div>`;
+  }
+  const g = burdenGate(b);
+  const mins = `Minutes: <strong>${g.minutesPass ? "clears" : "fails"}</strong> — saves ${b.paSaved} PA minutes for every ${b.clinAdded} clinician minutes it costs (${fmt(g.ratio, 1)}×; bar 1.5×)`;
+  const fals = `False warnings: <strong>${g.falsePass ? "clears" : "fails"}</strong> — ${b.falsePer100} in 100 submissions would be warned needlessly (bar: 10)`;
+  return `<div class="gate-note ${g.pass ? "pass" : "fail"}">Burden gate: <strong>${g.pass ? "CLEARS" : "DOES NOT CLEAR"}</strong> — a warning has to pay for the attention it takes.<br>${mins}<br>${fals}${b === BURDEN.signature ? "<br>These burden figures are modeled from the captured escalation sample — estimates, until production data replaces them." : ""}</div>`;
+}
+function vRule() {
+  const eb = evidenceBar(), bg = burdenGate(BURDEN.signature);
+  const canPublish = eb.pass && bg.pass;
+  const rs = state.ruleStats;
+  let decisionZone = "";
+  if (state.rule.status === "warning") decisionZone = `
+    <div class="gate-note pass"><strong>Published as a warning.</strong> "Published" means it is live inside Alpaca: the Checker now shows this warning on Cigna treatment plans, and the packet check uses it too. (Cigna doesn't post it anywhere — it's our rule, built from what Cigna did.) Review in 90 days. It becomes a required fix only if plans that ignore the warning keep getting held up far more than plans that fix it.</div>
+    <h2>Since it went live (demo snapshot)</h2>
+    <dl class="kv">
+      <dt>Times this warning appeared</dt><dd>${rs.fired}</dd><dt>Verified fixes</dt><dd>${rs.verifiedFixes}</dd>
+      <dt>Dismissed "does not apply"</dt><dd>${rs.dismissed} (${Math.round(rs.dismissed / rs.fired * 100)}% — if more than half of the plans that see it dismiss it, this rule goes back to the board)</dd>
+      <dt>Still open</dt><dd>${rs.open}</dd>
+      <dt>Gate overrides</dt><dd>${rs.overrides} — times a PA Lead let a packet go through anyway, under the old check-off process; each one is logged with its reason</dd>
+      <dt>Clinician feedback items</dt><dd>${rs.feedback}</dd>
+      <dt>Dismissal reasons</dt><dd>${rs.reasons.map(r => `${r[0]} (${r[1]})`).join(" · ")}</dd>
+      ${rs.ruleSubmits ? `<dt>Payer outcomes this session</dt><dd>${rs.outcomes.length ? rs.outcomes.map(o => `${o.text} — the warning on that packet was ${o.warn} when it was submitted`).join(" · ") + " · recorded in the decision log, and counted in this rule's production record" : rs.ruleSubmits + " packet submitted while this warning was live on it — no outcome back yet"}</dd>` : ""}
+    </dl>
+    <h2>The words this rule puts in front of people</h2>
+    <dl class="kv">
+      <dt>Checker warning</dt><dd>"This plan's signature page has no parent/guardian signature and date. Cigna has returned plans for this."</dd>
+      <dt>Document AI question</dt><dd>"Does the signature page include a parent/guardian signature and a date?"</dd>
+      <dt>Care Readiness line</dt><dd>"Parent/guardian signature missing from the treatment plan — a warning shown before Treatment Ready. It does not hold the packet."</dd>
+    </dl>
+    <p class="small" style="margin-top:8px">All three come from the rule text above. Edit the rule and all three change with it — no surface keeps its own copy.</p>`;
+  else if (state.rule.status === "held") decisionZone = `<div class="gate-note fail"><strong>Held in Watch.</strong> The candidate keeps collecting evidence and returns to the agenda when its numbers change. It asks nothing of any clinician meanwhile.</div>`;
+  else if (state.rule.status === "rejected") decisionZone = `<div class="gate-note fail"><strong>Rejected, with reason recorded:</strong> "${state.rule.decision || ""}" The cases stay attached to the record; if the payer's behavior changes, new evidence can reopen a candidate.</div>`;
+  else decisionZone = `
+    <h2>Decide — publish it as a warning, hold it, or reject it</h2>
+    <div class="row" style="flex-wrap:wrap; align-items:flex-start">
+      <div><button class="primary" ${canPublish ? "" : "disabled"} onclick="decideRule('warning')">Publish as Warning</button>
+      <div class="conseq">It goes live in the Checker as advice — clinicians can fix it or dismiss it; it blocks nothing. If the evidence dries up, it drops back to Watch at its 90-day review.</div></div>
+      <div><button onclick="decideRule('held')">Hold in Watch</button>
+      <div class="conseq">Keep watching — publish nothing, keep collecting evidence.</div></div>
+      <div><input type="text" id="rejectReason" placeholder="Reason for rejecting — one line" style="max-width:300px">
+      <div style="margin-top:6px"><button onclick="decideRule('rejected')">Reject</button></div>
+      <div class="conseq">Ends the candidate. The reason is recorded in the decision log, where a future steward reads it first.</div></div>
+    </div>
+    ${canPublish ? "" : '<p class="small" style="margin-top:8px">You can\'t publish while a check above is failing — the failing one says why.</p>'}`;
+  return `<h1>Rule Decision</h1>
+  <p class="sub">Candidate rule · Cigna · treatment authorization</p>
+  ${loopStrip()}
+  <div class="card">
+    <strong style="font-size:15.5px">The treatment plan must include a parent/guardian signature and date on the signature page.</strong>
+    <div class="small" style="margin-top:4px">Built from confirmed cases.</div>
+    <h2>The evidence, for and against</h2>
+    ${evidenceTable()}
+    ${gateBlock("evidence", null, eb)}
+    ${gateBlock("burden", BURDEN.signature, eb)}
+    ${decisionZone}
+  </div>`;
+}
+function toggleAdm(id) { const r = records.find(x => x.id === id); r.admissible = !r.admissible; render(); }
+function decideRule(d) {
+  if (d === "rejected") {
+    const v = (document.getElementById("rejectReason") || {}).value || "";
+    if (!v.trim()) { toast("Rejecting takes a one-line reason — it goes in the decision log, and it is what a future steward reads first."); return; }
+    state.rule.decision = v.trim();
+  }
+  state.rule.status = d;
+  logEvent("Cigna parent-signature candidate — " + (d === "warning" ? "published as a Warning" : d === "held" ? "held in Watch" : "rejected: " + state.rule.decision), "rule");
+  toast(d === "warning" ? "Published as a Warning. Clinicians now meet this rule in the Check step." : d === "held" ? "Held in Watch." : "Rejected, reason recorded.");
+  render();
+}
+function vBenched() {
+  const eb = evidenceBar();
+  return `<h1>Rule Decision</h1>
+  <p class="sub">Candidate rule · multi-payer · treatment authorization</p>
+  <div class="card">
+    <strong style="font-size:15.5px">Session notes must record start and stop times for every session.</strong>
+    <div class="small" style="margin-top:4px">Real cases support this one. It still can't publish: it would fire on every plan in scope, and it's wrong too often. The cost check below is the whole story.</div>
+    ${gateBlock("burden", BURDEN.sessionNotes, eb)}
+    <div class="gate-note fail">Publish is <strong>unavailable</strong> for this candidate. It stays in Watch until it can be aimed better — fewer payers, or firing only where this pattern actually shows up.</div>
+    <div style="margin-top:14px"><button onclick="go('queue')">Back to the queue</button></div>
+  </div>`;
+}
+
+
+/* ============ EXAMPLE: PROMOTION TO REQUIRED FIX ============ */
+function vPromo() {
+  const st = state.promo.status;
+  const life = st === "required" ? "<strong>Required fix</strong> · live in the Checker for Aetna reauthorizations · review-by 180 days · production keeps recording"
+    : st === "kept" ? "<strong>Warning</strong> · kept at the board's call · production keeps recording"
+    : "<strong>Live Warning</strong> · production results are in · the board's promotion call is the next step";
+  let zone = "";
+  if (st === "required") zone = `
+    <div class="gate-note pass"><strong>Promoted to a required fix.</strong> "Promoted" means it got stronger: an Aetna reauthorization packet missing the progress summary now stops at finalization, like any required fix. Review in 180 days. If the gap closes, it drops back to a warning at review — promotion isn't permanent.</div>
+    <h2>The words this rule puts in front of people</h2>
+    <dl class="kv">
+      <dt>Checker required fix</dt><dd>"This reauthorization packet has no progress summary for the prior authorization period. Aetna has pended packets for this."</dd>
+      <dt>Document AI question</dt><dd>"Does the packet include a progress summary covering the prior authorization period?"</dd>
+      <dt>Care Readiness line</dt><dd>"Progress summary for the prior period — required before Treatment Ready (reauthorizations)."</dd>
+    </dl>`;
+  else if (st === "kept") zone = `<div class="gate-note"><strong>Kept as a Warning.</strong> Production keeps recording against it; the promotion question returns when the numbers move.</div>`;
+  else zone = `
+    <h2>Decide — promotion is a board call</h2>
+    <p class="small">A required fix stops a plan from being finalized, so promotion is decided on outcomes — what warned plans actually did — not on how the rule looked when it was proposed.</p>
+    <div class="row" style="flex-wrap:wrap; align-items:flex-start">
+      <div><button class="primary" onclick="decidePromo('required')">Promote to Required fix</button>
+      <div class="conseq">Promote = it becomes a required fix: Aetna packets without the summary stop at finalization until it's added. Reviewed again in 180 days.</div></div>
+      <div><button onclick="decidePromo('kept')">Keep as Warning</button>
+      <div class="conseq">Stays advice. Production keeps recording against it.</div></div>
+    </div>`;
+  return `<h1>Rule Review — Promotion</h1>
+  <p class="sub">Live rule · Aetna · reauthorization</p>
+  <div class="lifecycle">${life}</div>
+  <div class="card">
+    <strong style="font-size:15.5px">The reauthorization packet must include a progress summary for the prior authorization period.</strong>
+    <h2>How it got here</h2>
+    <dl class="kv">
+      <dt>Went live</dt><dd>As a warning, 14 weeks ago — support 2.18, evidence against at 0.19 of the evidence for, cost check passed</dd>
+      <dt>Since then</dt><dd>It has appeared on 212 plans. Those plans have been decided now, and their outcomes are the evidence below.</dd>
+    </dl>
+    <h2>What production shows</h2>
+    <table><thead><tr><th>Warned submissions</th><th class="num">Count</th><th class="num">Pended</th></tr></thead><tbody>
+      <tr><td>Fixed the summary before submitting</td><td class="num">128</td><td class="num">8 (6%)</td></tr>
+      <tr><td>Submitted without it anyway</td><td class="num">84</td><td class="num">34 (40%)</td></tr>
+    </tbody></table>
+    <p class="small" style="margin-top:8px">Plans that ignored the warning were held up at 40%; plans that fixed it, at 6%. That gap — what actually happened to warned plans — is what promotion is decided on.</p>
+    <h2>The splits the promotion standard asks for</h2>
+    <p class="small">A gap in the pooled numbers could hide in one good cycle or one careful practice. The standard asks for the gap in both cycles and inside practices — here it is, and it holds in every cut.</p>
+    <table><thead><tr><th>Cut</th><th>Fixed before submitting</th><th>Submitted without it</th></tr></thead><tbody>
+      <tr><td>Cycle 1 (weeks 1–7)</td><td>60 warned · 4 pended (7%)</td><td>40 warned · 15 pended (38%)</td></tr>
+      <tr><td>Cycle 2 (weeks 8–14)</td><td>68 warned · 4 pended (6%)</td><td>44 warned · 19 pended (43%)</td></tr>
+      <tr><td>Practice A</td><td>52 warned · 3 pended (6%)</td><td>33 warned · 13 pended (39%)</td></tr>
+      <tr><td>Practice B</td><td>41 warned · 3 pended (7%)</td><td>27 warned · 11 pended (41%)</td></tr>
+      <tr><td>Other practices, pooled</td><td>35 warned · 2 pended (6%)</td><td>24 warned · 10 pended (42%)</td></tr>
+    </tbody></table>
+    <p class="small" style="margin-top:8px">The cuts add up to the pooled table above (128 fixed · 8 held up; 84 ignored · 34 held up). These are observed counts — the standard asks that the gap persist and hold across cuts; it doesn't claim proof of cause.</p>
+    ${zone}
+    <div style="margin-top:14px"><button onclick="go('queue')">Back to the queue</button></div>
+  </div>`;
+}
+function decidePromo(d) { state.promo.status = d; logEvent("Aetna progress-summary rule — " + (d === "required" ? "promoted to Required fix on production pend-gap" : "kept as a Warning"), "promo"); toast(d === "required" ? "Promoted to a Required fix. Aetna reauthorizations now stop at finalization without the summary." : "Kept as a Warning."); render(); }
+
+/* ============ EXAMPLE: KILLED BY COUNTER-EVIDENCE ============ */
+function vKilled() {
+  const st = state.killed.status;
+  const capNoteB = !state.escB.captured ? "" : state.escB.routed === "ops"
+    ? "The cause was our own submission error, so the record was routed to an operations fix — it is not part of this candidate's evidence, and nothing here changes because of it."
+    : state.escB.routed === "unclassified"
+    ? "The cause didn't fit the list, so the record counts for nothing until someone classifies it; the totals below are the historical count."
+    : "The record is captured and sits in this candidate's file; the totals below are the historical count and do not include it — it is weighed on the next scoring run.";
+  const life = st === "rejected" ? "<strong>Rejected</strong> · reason recorded in the decision log · reopens only on a new kind of evidence"
+    : st === "held" ? "<strong>Held in Watch</strong> · keeps collecting evidence · asks nothing of any clinician"
+    : "<strong>Candidate · at the Rule Board</strong> · the evidence against it is the story here";
+  let zone = "";
+  if (st === "rejected") zone = `<div class="gate-note fail"><strong>Rejected.</strong> "Rejected" means it will not become a rule: the evidence against came to 0.47 of the evidence for, against a bar of under a third. The cases stay on the record. It reopens only on a new kind of evidence — a written directive from the payer would do it; more denials of the same kind would not.</div>`;
+  else if (st === "held") zone = `<div class="gate-note"><strong>Held in Watch.</strong> The candidate keeps collecting evidence; if the payer's approvals stop landing without the current form, the count changes and it returns to the agenda.</div>`;
+  else zone = `
+    <h2>Decide</h2>
+    <div class="row" style="flex-wrap:wrap">
+      <button class="primary" disabled>Publish as Warning</button>
+      <button onclick="decideKilled('rejected')">Reject</button>
+      <button onclick="decideKilled('held')">Hold in Watch</button>
+    </div>
+    <p class="small" style="margin-top:8px">Publish is off while the evidence fails. The cost check isn't even run for a candidate whose evidence doesn't hold up.</p>`;
+  return `<h1>Rule Decision</h1>
+  <p class="sub">Candidate rule · BCBS · initial authorization</p>
+  <div class="lifecycle">${life}</div>
+  <div class="card">
+    <strong style="font-size:15.5px">The assessment must use the payer's current form edition.</strong>
+    <div class="small" style="margin-top:4px">Three practices were denied for using an old form edition. Counting the approvals tells a different story.</div>
+    ${state.escB.captured ? `<div class="gate-note" style="margin-top:10px"><strong>Latest capture:</strong> Jonah Ellis's close-out was confirmed in Prior Auth Tasking this session${state.escB.cause ? ` — root cause: ${state.escB.cause}` : ""}. ${capNoteB}</div>` : ""}
+    <h2>The evidence, for and against</h2>
+    <table><thead><tr><th>Direction</th><th>Case</th><th>Source</th><th>Age</th><th class="num">Weight</th></tr></thead><tbody>
+      <tr><td>Supports</td><td>Denial — assessment returned: superseded form edition<div class="small">Bright Path ABA</div></td><td>Written denial</td><td>9d</td><td class="num">0.87</td></tr>
+      <tr><td>Supports</td><td>Denial — same wording, second practice<div class="small">Harbor Light ABA</div></td><td>Written denial</td><td>16d</td><td class="num">0.78</td></tr>
+      <tr><td>Supports</td><td>Denial — form edition cited in the payer's letter<div class="small">Suncoast ABA Therapy</div></td><td>Written denial</td><td>24d</td><td class="num">0.69</td></tr>
+      <tr><td>Counter</td><td>Approved — assessment on the prior form edition, packet verified as transmitted<div class="small">Bright Path ABA</div></td><td>Portal note</td><td>30d</td><td class="num">0.44</td></tr>
+      <tr><td>Counter</td><td>Approved — prior edition, packet verified<div class="small">Keystone ABA</div></td><td>Portal note</td><td>41d</td><td class="num">0.37</td></tr>
+      <tr><td>Counter</td><td>Denial reversed on appeal — the edition was never corrected<div class="small">Harbor Light ABA</div></td><td>Written record</td><td>80d</td><td class="num">0.29</td></tr>
+    </tbody></table>
+    <p class="small" style="margin-top:8px">The reversed denial still counts at 0.29 — evidence against a rule counts in full.</p>
+    <div class="gate-note fail">Evidence bar: <strong>DOES NOT CLEAR</strong> — and only one part of it fails. Support 2.34 clears the bar of 2.0; 3 independent cases at 3 practices clears the count. What kills this candidate is the evidence against: 1.10 in total, 0.47 of the evidence for, against a bar of under a third. This payer denies over the form edition <em>and</em> approves without it. That's not a requirement — it's inconsistency. A rule built on it would warn every BCBS plan over a coin flip.</div>
+    ${zone}
+    <div style="margin-top:14px"><button onclick="go('queue')">Back to the queue</button></div>
+  </div>`;
+}
+function decideKilled(d) { state.killed.status = d; logEvent("BCBS form-edition candidate — " + (d === "rejected" ? "rejected on counter-evidence (ratio 0.47)" : "held in Watch"), "killed"); toast(d === "rejected" ? "Rejected, reason recorded in the decision log." : "Held in Watch."); render(); }
+
+/* ============ EXAMPLE: RETIRED WHEN EVIDENCE DECAYS ============ */
+function vReview() {
+  const st = state.retired.status;
+  const capNoteU = !state.escU.captured ? "" : state.escU.routed === "ops"
+    ? "The cause was our own submission error, so the record was routed to an operations fix — it is not part of this rule's evidence, and nothing here changes because of it."
+    : state.escU.routed === "unclassified"
+    ? "The cause didn't fit the list, so the record counts for nothing until someone classifies it; the numbers below are the historical count."
+    : "The record is captured and joins this rule's file; the numbers below are the historical count and do not include it — it is weighed on the next scoring run.";
+  /* A confirmed Sofia close-out this session ends the 63-day quiet this
+     review rests on — the screen must never claim both. Retirement pauses
+     until the board weighs her record. Without her close-out, the original
+     preloaded retirement story stands exactly as it was. */
+  const sofiaPause = !!state.escU.captured;
+  const life = st === "retired" ? "<strong>Retired</strong> · out of the Checker · the record stays in the decision log"
+    : st === "kept" ? "<strong>In Watch</strong> · one more cycle at the board's call · fires nothing meanwhile"
+    : "<strong>Was a Warning</strong> · demoted itself at its 90-day review · the board's call is the next step";
+  let zone = "";
+  if (st === "retired") zone = `<div class="gate-note pass"><strong>Retired.</strong> "Retired" means it stops appearing on plans, for good. Its full record — the evidence that created it, the decision that published it, and this review — stays in the decision log.</div>`;
+  else if (st === "kept") zone = `<div class="gate-note"><strong>Kept in Watch for one more cycle.</strong> It fires nothing and costs nothing there. If a new escalation lands, it returns to the agenda with fresh evidence.</div>`;
+  else if (sofiaPause) zone = `
+    <h2>Decide</h2>
+    <div class="gate-note"><strong>Retirement is paused.</strong> This review rests on the evidence having gone quiet — no new escalation in 63 days. Sofia Marino's escalation, captured this session, ends that quiet: the condition for retiring on decay is no longer met. Her record is weighed on the next scoring run, and the board takes the retirement question up again with it counted.</div>
+    <div class="row" style="flex-wrap:wrap; align-items:flex-start">
+      <div><button class="primary" disabled>Retire the rule</button>
+      <div class="conseq">Paused — a fresh escalation landed this session. Retirement waits until the board weighs Sofia Marino's record.</div></div>
+      <div><button onclick="decideRetired('kept')">Keep in Watch one more cycle</button>
+      <div class="conseq">It stays in Watch — appears nowhere, costs nothing — for one more review cycle.</div></div>
+    </div>`;
+  else zone = `
+    <h2>Decide</h2>
+    <div class="row" style="flex-wrap:wrap; align-items:flex-start">
+      <div><button class="primary" onclick="decideRetired('retired')">Retire the rule</button>
+      <div class="conseq">Retire = it stops appearing on plans. The record stays in the decision log.</div></div>
+      <div><button onclick="decideRetired('kept')">Keep in Watch one more cycle</button>
+      <div class="conseq">It stays in Watch — appears nowhere, costs nothing — for one more review cycle.</div></div>
+    </div>`;
+  return `<h1>Rule Review — Retirement</h1>
+  <p class="sub">Published rule · UHC · treatment authorization</p>
+  <div class="lifecycle">${life}</div>
+  <div class="card">
+    <strong style="font-size:15.5px">The treatment plan must carry the attending BCBA's co-signature.</strong>
+    <div class="small" style="margin-top:4px">Published as a Warning seven months ago, when UHC reviewers were returning plans over it. ${sofiaPause ? "That was the picture until this session — a fresh escalation just landed (see Latest capture, below), so the retirement question is paused until the board weighs it." : "The payer has stopped behaving that way — and the rule's own numbers say so."}</div>
+    ${state.escU.captured ? `<div class="gate-note" style="margin-top:10px"><strong>Latest capture:</strong> Sofia Marino's close-out was confirmed in Prior Auth Tasking this session${state.escU.cause ? ` — root cause: ${state.escU.cause}` : ""}. ${capNoteU}</div>` : ""}
+    <h2>Then and now</h2>
+    <table><thead><tr><th></th><th>At publish</th><th>Today</th></tr></thead><tbody>
+      <tr><td>Weighted support</td><td>2.10</td><td>${sofiaPause ? "0.90 — the historical count; Sofia Marino's record, captured this session, is weighed on the next run. The most recent case before hers was 63 days old" : "0.90 — the two most recent cases are 63 and 88 days old; everything older has decayed to 0.26 combined"}</td></tr>
+      <tr><td>New escalations</td><td>4 in its first 90 days</td><td>${sofiaPause ? "One this session — Sofia Marino's, captured at close-out today. The 63-day quiet stretch ended with it" : "None in 63 days"}</td></tr>
+      <tr><td>Flagged submissions, last 90 days</td><td>—</td><td>46</td></tr>
+      <tr><td>Pend rate, warned-and-ignored</td><td>38%</td><td>9% — the unflagged baseline is 8%</td></tr>
+    </tbody></table>
+    <p class="small" style="margin-top:8px">The rule wasn't wrong — UHC stopped enforcing it. Approvals land with or without the co-signature, and flagged plans are held up at the same rate as everything else. A warning nobody needs still costs attention: 46 clinicians read this one in 90 days.</p>
+    <div class="gate-note">At its 90-day review, its support had fallen below the bar, so the warning <strong>dropped back to Watch on its own</strong> and put itself on this agenda. Warnings can drop back by themselves; a required fix never does — a person has to decide. ${sofiaPause ? "That was the position when this review was scheduled; the fresh capture recorded on this page changes it." : "What's left is the board's call: retire it, or keep it watching."}</div>
+    ${zone}
+    <div style="margin-top:14px"><button onclick="go('queue')">Back to the queue</button></div>
+  </div>`;
+}
+function decideRetired(d) { state.retired.status = d; logEvent("UHC co-signature rule — " + (d === "retired" ? "retired after evidence decay" : "kept in Watch for one more cycle"), "review"); toast(d === "retired" ? "Retired. The rule no longer fires; its record stays in the log." : "Kept in Watch for one more cycle."); render(); }
+
+/* ============ CLINICIAN ============ */
+function stepStates() {
+  const p = state.plan;
+  /* The CPT required fix is clear when it was verified-fixed by re-check, OR when
+     the PA team upheld the clinician's challenge. While a ruling is awaited, the
+     Check step is not done no matter what else is true. Warnings never block this
+     step — they are advice, and dismissing one records the reason; the signature
+     itself is enforced at Submit, not here. */
+  const cptClear = p.cptFix === "fixed" || state.disp.status === "upheld";
+  const checkDone = cptClear && state.disp.status !== "awaiting";
+  return { planDone: true, checkDone, finDone: p.finalized, sigDone: p.signature === "signed" };
+}
+function statusLine() {
+  const p = state.plan;
+  if (state.auth.cigna === "partial") return "Cigna approved part of this treatment — 10 of 12 hours/week for direct therapy. TriCare has not approved yet: care under TriCare cannot start until it does.";
+  if (state.disp.status === "awaiting") return "With the PA team — a required fix you challenged is waiting on their ruling. Everything else can keep moving; this packet cannot submit until they rule.";
+  if (state.auth.cigna === "received") return "Packet is with Silna — Alpaca has it logged as received and Silna is transmitting it. The payer does not have it yet: received is not submitted, and this line will not say submitted until Silna confirms the handoff.";
+  if (state.auth.cigna === "submitted") return "Submitted to Cigna — not yet approved. Submitted is not approved: no sessions can be billed until Cigna decides.";
+  if (stepStates().checkDone && p.finalized && p.signature === "signed") return "Ready to submit — the plan is final, the checks are clear, and the signature is on file for this version of the plan.";
+  if (p.signature === "requested") return "Waiting on the parent signature — requested from Maria Clark; a reminder goes out automatically at 24 hours.";
+  return "In progress — finish the check step, finalize, and collect the parent signature. Nothing has been sent to any payer.";
+}
+function yourAction() {
+  const p = state.plan, ss = stepStates();
+  if (state.disp.status === "awaiting") return "nothing — a fix you challenged is with the PA team, and their ruling reopens this plan.";
+  if (!ss.checkDone) return "work the open findings in the treatment plan — the Check step is not clear yet.";
+  if (!p.finalized) return "finalize the plan — the check is clear, and finalizing makes this the plan of record.";
+  if (p.signature !== "signed") return "collect the parent signature — the plan is final, and it can't be sent without one.";
+  if (state.auth.cigna === "not-submitted") return "submit the packet — plan final, check clear, signature on file.";
+  return "nothing — the packets are with the payers, and their decisions land here in plain words.";
+}
+function vWorkspace() {
+  const p = state.plan;
+  const srcChip = p.source === "uploaded" ? '<span class="chip mut">Uploaded by the clinic</span>' : '<span class="chip mut">Generated in Alpaca</span>';
+  let html = `<h1>Abigail Clark — Authorization</h1>
+  <p class="sub">Treatment authorization · reassessment cycle · insurers: Cigna (primary), TriCare (secondary)</p>
+  <div class="card" style="border-left:4px solid var(--accent)"><strong>Status:</strong> ${statusLine()}</div>
+  <div class="card"><div class="row between"><div class="grow"><strong>Treatment plan</strong> ${srcChip}
+    <div class="small" style="margin-top:4px">${p.source === "uploaded" ? "Uploaded by Bright Path ABA as a PDF. Document AI extracted the sections below; the check runs on the extraction, and a section it could not read is named, not guessed." : "Generated in Alpaca's plan generator, then edited by Dr. Brooks."} One active plan per authorization cycle; version history is kept under it.</div>
+    <p style="margin-top:10px"><strong>Your action:</strong> ${yourAction()}</p></div>
+    <div><button class="primary" onclick="openDrawer()">Open treatment plan</button></div></div></div>`;
+  if (state.drawerOpen) html += drawerHtml();
+  return html;
+}
+/* The signature warning's state is DERIVED from the document, never stored:
+   a portal signature completes the page (signature + date) and resolves it; a
+   paper signature leaves the page undated — exactly what the warning is about;
+   a version change that invalidates the signature reopens it on its own. */
+function sigWarnState() {
+  const p = state.plan;
+  if (p.signature === "signed" && p.sigPageComplete) return "fixed";
+  if (p.sigDismissed) return "dismissed";
+  return "open";
+}
+/* Submission eligibility is computed ONLY from document validity (a recorded
+   signature), required fixes, and finalized state. A warning's disposition
+   never enters this function — that is the invariant, in one place. */
+function submitBlock() {
+  if (state.disp.status === "awaiting") return "A required fix is with the PA team.";
+  if (!stepStates().checkDone) return "Required fixes are still open.";
+  if (!state.plan.finalized) return "Finalize the plan first.";
+  if (state.plan.signature !== "signed") return "The plan has no parent/guardian signature yet — and no plan goes to any payer unsigned. That requirement belongs to the plan itself; no warning or dismissal changes it.";
+  return "";
+}
+function accOpen() {
+  if (state.accStep !== null && state.accStep !== undefined) return state.accStep;
+  if (!stepStates().checkDone) return 1;
+  if (!state.plan.finalized) return 2;
+  if (state.plan.signature !== "signed") return 3;
+  return 4;
+}
+function toggleAcc(i) { state.accStep = accOpen() === i ? -1 : i; render(); }
+function authLabel(a) { return { "not-submitted": "not submitted", received: "received by Alpaca", submitted: "submitted — awaiting decision", partial: "partially approved", pending: "submitted — pending" }[a]; }
+function drawerHtml() {
+  const p = state.plan, ss = stepStates();
+  const srcChip = p.source === "uploaded" ? '<span class="chip mut">Uploaded by the clinic</span>' : '<span class="chip mut">Generated in Alpaca</span>';
+  const steps = [
+    ["Plan", "The current plan is on file", ss.planDone],
+    ["Check", state.disp.status === "awaiting" ? "With the PA team" : (ss.checkDone ? "Clear" : "Findings open"), ss.checkDone],
+    ["Finalize", p.finalized ? "Plan of record" : "Not yet", p.finalized],
+    ["Signatures", p.signature === "signed" ? "Signed for this version" + (p.sigPageComplete ? "" : " — page undated") : p.signature === "requested" ? "Requested" : "Not requested", p.signature === "signed"],
+    ["Submit", state.auth.cigna === "partial" ? "Cigna: partial approval" : state.auth.cigna === "submitted" ? "Cigna: submitted" : "Per insurer", state.auth.cigna === "partial"]
+  ];
+  const curStep = !ss.checkDone ? 1 : !p.finalized ? 2 : p.signature !== "signed" ? 3 : 4;
+  const stepHtml = steps.map(([t, s, done], i) =>
+    `<div class="st ${done ? "done" : i === curStep ? "cur" : ""}"><div class="t">${i + 1}. ${t}</div><div class="s">${done ? "Done — " : ""}${s}</div></div>`).join("");
+
+  const dismissActs = `<div class="acts">
+      <input type="text" id="sigReason" placeholder="Does not apply because…" style="max-width:340px">
+      <button onclick="dismissSigWarning()">Does not apply</button>
+    </div>`;
+  const fixActs = (label) => `<div class="acts">
+      <button class="primary" ${p.finalized ? "" : "disabled"} onclick="fixSigWarning()">${label}</button>
+      <input type="text" id="sigReason" placeholder="Does not apply because…" style="max-width:340px">
+      <button onclick="dismissSigWarning()">Does not apply</button>
+    </div>${p.finalized ? "" : '<div class="conseq">Signatures unlock after the plan is finalized.</div>'}`;
+  let sigFinding = "";
+  if (state.rule.status === "warning") {
+    const ws = sigWarnState();
+    if (ws === "fixed") sigFinding = `
+    <div class="finding resolved"><div class="row between"><strong>Warning — parent/guardian signature</strong><span><span class="src-tag">Checker · payer rules</span> <span class="chip ok">Resolved — signature collected, page complete</span></span></div>
+      <p class="small" style="margin-top:6px">Maria Clark signed in the parent portal, and the signed page has the date on it — the document itself meets this warning. If the plan changes and the signature stops counting, this warning comes back on its own.</p></div>`;
+    else if (ws === "dismissed") sigFinding = `
+    <div class="finding resolved"><div class="row between"><strong>Warning — parent/guardian signature</strong><span><span class="src-tag">Checker · payer rules</span> <span class="chip mut">Dismissed, reason recorded</span></span></div>
+      <p class="small" style="margin-top:6px">Your reason — "${p.sigWarningReason}" — is on the rule's record: it counts in the rule's numbers and shows in the decision log. It settles one narrow thing: the date on the signature page. The plan's own signature requirement is separate, and it stands in the Signatures step — no signature, no submission, whatever this warning says.</p></div>`;
+    else if (p.signature === "requested") sigFinding = `
+    <div class="finding waiting">
+      <div class="row between"><strong>Warning — parent/guardian signature</strong><span><span class="src-tag">Checker · payer rules</span> <span class="chip warn">Signature requested — waiting on the caregiver</span></span></div>
+      <p style="margin-top:6px">You asked for the signature. The request is with Maria Clark in the parent portal; when she signs, the page is complete — signature and date — and this warning clears itself. Until then it stays open. It blocks nothing.</p>
+      ${dismissActs}</div>`;
+    else if (p.signature === "signed" && p.datedReq) sigFinding = `
+    <div class="finding waiting">
+      <div class="row between"><strong>Warning — parent/guardian signature</strong><span><span class="src-tag">Checker · payer rules</span> <span class="chip warn">Dated page requested — waiting on the caregiver</span></span></div>
+      <p style="margin-top:6px">The plan is signed — the paper copy is on file — and you've asked Maria Clark for a dated signature page. The paper signature still counts for submission. When she signs in the portal, the page is complete — signature and date — and this warning clears itself.</p>
+      ${dismissActs}</div>`;
+    else if (p.signature === "signed") sigFinding = `
+    <div class="finding wrng">
+      <div class="row between"><strong>Warning — parent/guardian signature</strong><span><span class="src-tag">Checker · payer rules</span> <span class="chip warn">Warning</span></span></div>
+      <p style="margin-top:6px">The plan is signed — a paper signature is on file — but the signature page carries no date, and the date is what this warning is about. Cigna has returned plans for an undated signature page.</p>
+      <p class="small">Fix it by collecting a dated signature page (the portal signature includes the date), or dismiss it with one line of reason. The dismissal settles only this page-form question; the plan's signature itself is already recorded, in the Signatures step.</p>
+      ${fixActs("Fix it — get a dated signature page")}</div>`;
+    else sigFinding = `
+    <div class="finding wrng">
+      <div class="row between"><strong>Warning — parent/guardian signature</strong><span><span class="src-tag">Checker · payer rules</span> <span class="chip warn">Warning</span></span></div>
+      <p style="margin-top:6px">This plan's signature page has no parent/guardian signature and date. Cigna has returned plans for this before.</p>
+      <p class="small">This warning comes from real cases — see Rule Governance. A warning is advice, and it never holds a packet: fix it, or dismiss it with one line saying why. Your reason goes on the rule's record, and a warning clinicians keep dismissing gets reviewed.</p>
+      ${fixActs("Fix it — collect the signature")}</div>`;
+  } else {
+    sigFinding = `<div class="finding wrng"><div class="row between"><strong>Parent/guardian signature</strong><span><span class="src-tag">Checker · payer rules</span> <span class="chip mut">Not yet a rule</span></span></div>
+    <p class="small" style="margin-top:6px">No live rule covers this yet. The evidence for one is sitting in Rule Governance, undecided. Until a person publishes it, this plan is checked against the rules that exist.</p></div>`;
+  }
+
+  const fixBtn = p.source === "uploaded" ? "Fix it — replace the file" : "Fix it — add the CPT table";
+  let cptFinding = "";
+  if (state.disp.status === "overturned" && p.cptFix === "open") cptFinding = `
+    <div class="finding req">
+      <div class="row between"><strong>Required fix — the treatment plan is missing the CPT code table</strong><span><span class="src-tag">Checker · payer rules</span> <span class="chip bad">Reopened — PA team overturned your challenge</span></span></div>
+      <p style="margin-top:6px">The PA team's note: "${state.disp.note}"</p>
+      <p class="small" style="margin-top:4px">The fix is yours again. Update the document and the re-check verifies it — or, if the facts change, challenge it again with a new reason.</p>
+      <div class="acts"><button class="primary" onclick="openCptEditor()">${fixBtn}</button>
+      <input type="text" id="cptReason" placeholder="Does not apply because…" style="max-width:340px">
+      <button onclick="challengeCpt()">Does not apply — send to the PA team</button></div>${cptEditorHtml()}</div>`;
+  else if ((p.cptFix === "open" || p.cptFix === "failed") && state.disp.status !== "awaiting" && state.disp.status !== "upheld") cptFinding = `
+    <div class="finding req">
+      <div class="row between"><strong>Required fix — the treatment plan is missing the CPT code table</strong><span><span class="src-tag">Checker · payer rules</span> <span class="chip bad">Required fix</span></span></div>
+      ${p.cptFix === "failed" ? `<p style="margin-top:6px">The table you added is in the document — but the re-check could not verify it as complete.</p><div class="gate-note fail">Re-check failed: ${p.cptFailReason} A fix clears only when the re-check can verify a complete table — codes, units, and frequency on every row. Edit the table and re-check again.</div>` : `<p style="margin-top:6px">The plan lists services in the text but has no CPT code table — the table with codes, units, and frequency. Cigna can't price or approve hours without it. (Pages 31–38.)</p>`}
+      <p class="small"><strong>Fix it</strong> in the document — the check re-runs on its own; it counts when the re-check sees the table in the plan. <strong>Say it doesn't apply</strong> — your reason goes to the PA team, the packet waits, they decide. A required fix never clears on say-so.</p>
+      <div class="acts">
+        <button class="primary" onclick="openCptEditor()">${fixBtn}</button>
+        <input type="text" id="cptReason" placeholder="Does not apply because…" style="max-width:340px">
+        <button onclick="challengeCpt()">Does not apply — send to the PA team</button>
+      </div>${cptEditorHtml()}</div>`;
+  else if (state.disp.status === "awaiting") cptFinding = `
+    <div class="finding req">
+      <div class="row between"><strong>Required fix — CPT code table</strong><span><span class="src-tag">Checker · payer rules</span> <span class="chip hold">With the PA team</span></span></div>
+      <p class="small" style="margin-top:6px">You challenged this fix: "${state.disp.reason}" The PA team has it as a task in their inbox. This packet cannot submit until they rule; everything else can keep moving.</p></div>`;
+  else cptFinding = `
+    <div class="finding resolved">
+      <div class="row between"><strong>Required fix — CPT code table</strong><span><span class="src-tag">Checker · payer rules</span> ${state.disp.status === "upheld" ? '<span class="chip ok">Cleared — does not apply, PA confirmed</span>' : '<span class="chip ok">Cleared — verified by re-check</span>'}</span></div>
+      <p class="small" style="margin-top:6px">${state.disp.status === "upheld" ? "The PA team upheld your challenge, and their ruling is on the rule's record." : "The re-check ran against this version of the plan and found the CPT table. Replace the document and the finding reopens if the table is gone."}</p></div>`;
+
+  const extraction = p.source === "uploaded" ? `
+  <div style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px">
+    <strong>What the extraction read</strong> <span class="src-tag">Document AI extraction</span>
+    <p class="small" style="margin:4px 0 8px">The check runs on what was extracted from the file. Anything that came back empty counts as missing, and it's named here.</p>
+    <ul class="docmodel">
+      <li><span>Narrative, goals, and hours justification</span><span class="chip ok">Extracted</span></li>
+      <li><span>CPT code table — codes, units, frequency</span>${p.cptFix === "fixed" ? '<span class="chip ok">Extracted — table found in the replacement file</span>' : '<span class="chip bad">Came back empty — read as absent</span>'}</li>
+      <li><span>Signature page</span>${p.signature === "signed" ? '<span class="chip ok">Extracted — signed</span>' : '<span class="chip warn">Extracted — unsigned</span>'}</li>
+    </ul>
+  </div>` : "";
+
+  const suggCard = p.suggestion === "adopted"
+    ? `<div class="card flat"><span class="chip ok">Suggestion — adopted</span> <span class="src-tag">Auditor · clinical quality</span> <span class="small" style="margin-left:6px">The prompts are in the session-note template used for Abigail's sessions — open the template to see them. Nothing else changed, and nothing was recorded against anyone.</span></div>`
+    : `<div class="card flat"><span class="chip mut">Suggestion</span> <span class="src-tag">Auditor · clinical quality</span> <span class="small" style="margin-left:6px">Adding start and stop time prompts to the session-note template would cut note rework. This is a suggestion — the softest kind of finding. Take it or leave it; nothing is recorded either way.</span>
+    <div class="acts" style="display:flex;gap:8px;margin-top:10px"><button onclick="adoptSuggestion()">Add the prompts to the session-note template</button></div></div>`;
+
+  const authRow = (key, payer, note) => {
+    const a = state.auth[key];
+    const chip = a === "partial" ? '<span class="chip ok">Partially approved</span>'
+      : a === "pending" ? '<span class="chip warn">Submitted — pending</span>'
+      : a === "submitted" ? '<span class="chip acc">Submitted — awaiting decision</span>'
+      : a === "received" ? '<span class="chip acc">Received by Alpaca</span>'
+      : '<span class="chip mut">Not submitted</span>';
+    const body = a === "partial"
+      ? `<p style="margin-top:6px"><strong>Approved in part.</strong> Direct therapy (97153): <strong>10 of 12 hours/week approved</strong>. Supervision (97155) and caregiver training (97156) approved as requested. The delta is the payer's decision, shown here — not buried in a status code.</p>`
+      : a === "pending" ? `<p class="small" style="margin-top:6px">Submitted and waiting. ${note}</p>`
+      : a === "received" ? `<p class="small" style="margin-top:6px">Silna has the packet and is transmitting it. Received by Alpaca is not submitted — the payer does not have it yet, and this row keeps saying so until Silna confirms the handoff.</p>`
+      : a === "submitted" ? `<p class="small" style="margin-top:6px">Silna confirms the payer has it. Submitted is not approved.</p>`
+      : `<p class="small" style="margin-top:6px">${note}</p>${key === "cigna" && p.signatureSource === "paper" && sigWarnState() === "dismissed" ? `<p class="small" style="margin-top:6px">Heads-up: the signature on file is the paper one, and its page has no date. You dismissed the warning about that, with your reason on the rule's record. If Cigna holds this packet up over the missing date, that becomes new evidence for the rule. What makes this packet submittable is the recorded signature — the dismissal had nothing to do with it.</p>` : ""}`;
+    const block = submitBlock();
+    const btn = a === "not-submitted" ? `<button class="primary" ${block ? "disabled" : ""} onclick="submitAuth('${key}')">Submit packet to ${payer}</button>${block ? `<span class="small" style="margin-left:8px">${block}</span>` : ""}` : "";
+    return `<div class="card"><div class="row between"><strong>${payer}</strong>${chip}</div>${body}<div style="margin-top:8px">${btn}</div></div>`;
+  };
+
+  const planBody = `<div class="card"><div class="row between"><div><strong>Treatment plan — the current plan (version ${p.version})</strong> ${srcChip}<div class="small">${p.source === "uploaded" ? "Uploaded by Bright Path ABA as a PDF. Document AI extracted the sections below; the check runs on the extraction, and a section it could not read is named here, never guessed." : "Generated in Alpaca's plan generator, then edited by Dr. Brooks."} One active plan per authorization cycle; version history is kept under it, and a duplicate upload of the same file asks "replace or keep both?" instead of creating a second card.</div></div>
+  ${p.finalized ? '<span class="chip ok">Finalized — plan of record</span>' : '<span class="chip mut">Not finalized</span>'}</div>
+  ${extraction}
+  <h2 style="margin-top:16px">What the check reads — the document, section by section</h2>
+  <ul class="docmodel">
+    <li><span>Narrative, goals, and hours justification ${p.source === "uploaded" ? '<span class="src-tag">extracted from PDF</span>' : ""}</span><span class="chip ok">Present</span></li>
+    <li><span>CPT code table — codes, units, frequency</span>${p.cptFix === "fixed" ? '<span class="chip ok">Present — verified by re-check</span>' : p.cptFix === "failed" ? '<span class="chip warn">Present — re-check failed</span>' : '<span class="chip bad">Absent</span>'}</li>
+    <li><span>Signature page</span>${p.signature === "signed" ? '<span class="chip ok">Signed</span>' : '<span class="chip warn">Unsigned</span>'}</li>
+  </ul>
+  <p class="small" style="margin-top:8px">Finalizing is the third step below — it saves the version that passed the check as the plan of record, and the signature is collected for that version.</p></div>`;
+
+  const checkBody = `<p class="sub" style="margin-bottom:10px">Two reviewers checked this plan — the Auditor (clinical quality) and the Checker (payer rules) — against version ${p.version}, the current plan. Their findings are in one list, grouped by what you need to do.</p>
+  ${sigFinding}
+  ${cptFinding}
+  ${audFinding()}
+  <div class="card flat"><span class="chip ok">Passed</span> <span class="small" style="margin-left:6px">9 checks passed — assessment dates present, hours table internally consistent, no restraint language, document dates match the structured record, and 5 more. The size of what went right is shown so the findings above are believable.</span></div>
+  ${suggCard}`;
+
+  const finBody = `<div class="card"><div class="row between"><div class="grow"><strong>Make this the plan of record</strong>
+    <div class="small" style="margin-top:4px">Finalizing saves this version — the one that passed the check — as the plan of record. It sends nothing to any payer. If the plan is edited afterward, the check re-runs, the plan un-finalizes, and a signature collected on the older version stops counting.</div></div>
+    ${p.finalized ? '<span class="chip ok">Finalized — plan of record</span>' : `<button class="primary" ${ss.checkDone ? "" : "disabled"} onclick="finalizePlan()">Finalize plan</button>`}</div>
+    ${p.finalized ? "" : ss.checkDone ? "" : '<p class="small" style="margin-top:8px">Finalize unlocks when the check is clear — a plan with open required fixes can\'t become the plan of record.</p>'}</div>`;
+
+  const sigBody = `<div class="card"><div class="row between"><div><strong>Parent/guardian signature</strong>
+    <div class="small">${p.signature === "signed" ? `${p.signatureSource === "paper" ? "Recorded from the paper copy on file — the signature for" : "Signed by Maria Clark — the signature for"} this version of the plan (version ${p.signedVersion}). ${p.sigPageComplete ? "The signature page is complete — signature and date." : "The signature page has no date — that's what the Cigna warning in the Check step is about."} If the plan changes after signing, this signature stops counting — you'll see that here, before anything is sent.` : p.signature === "requested" ? "Requested — Maria Clark has it in the parent portal. A reminder goes out automatically at 24 hours; you are notified at 48." : "The plan can't be sent without a parent's signature — it's part of the plan itself, whichever insurer is involved. One signature covers both insurers' packets for Abigail."}</div></div>
+    ${p.signature === "signed" ? '<span class="chip ok">Signed</span>' : p.signature === "requested" ? '<span class="chip warn">Requested</span>' : !p.finalized ? `<span style="text-align:right"><button class="primary" disabled>Send signature request to the caregiver</button><div style="margin-top:8px"><button disabled>Already signed on paper — record it</button></div><div class="small" style="margin-top:6px;max-width:340px">Signatures unlock after the plan is finalized.</div></span>` : `<span style="text-align:right"><button class="primary" onclick="requestSig()">Send signature request to the caregiver</button><div style="margin-top:8px"><button onclick="recordPaperSig()">Already signed on paper — record it</button></div><div class="small" style="margin-top:6px;max-width:320px">Nothing is sent to the caregiver. This records the signed paper copy on file as the signature for this version of the plan. Its page has no date — that's what the Cigna warning in the Check step is about.</div></span>`}</div></div>`;
+
+  const subBody = `${authRow("cigna", "Cigna", "The packet: the finalized plan, the parent signature, and the supporting documents Cigna requires — each line checked against the live rules when you submit.")}
+  ${authRow("tricare", "TriCare", "TriCare does not backdate: sessions before its approval cannot be billed, so its state is never merged into Cigna's.")}
+  <div class="card"><div class="row between"><strong>Cigna — physician-signed CCP form</strong><span class="chip hold">Awaiting Physician</span></div>
+  <p class="small" style="margin-top:6px">Everything else in this part of the request is complete. It waits on the physician-signed CCP form; when the signed form arrives, the request submits on its own — nobody re-keys it. Don't start a second request — a duplicate is exactly what this state exists to prevent.</p></div>`;
+
+  const sections = [
+    ["Plan", `The current plan (version ${p.version}) · ${p.source === "uploaded" ? "Uploaded by the clinic" : "Generated in Alpaca"} · CPT table ${p.cptFix === "fixed" ? "present — verified" : "absent"} · signature page ${p.signature === "signed" ? "signed" : "unsigned"}`, planBody],
+    ["Check", state.disp.status === "awaiting" ? "With the PA team" : ss.checkDone ? "Clear — required fixes settled" : "Findings open", checkBody],
+    ["Finalize", p.finalized ? "Plan of record — this version" : ss.checkDone ? "Ready — Check is clear" : "Locked until Check clears", finBody],
+    ["Signatures", p.signature === "signed" ? `Signed for this version of the plan${p.sigPageComplete ? " — page complete" : " — page undated"}` : p.signature === "requested" ? "Requested — waiting on the caregiver" : "Not requested", sigBody],
+    ["Submit", `Cigna — ${authLabel(state.auth.cigna)} · TriCare — ${authLabel(state.auth.tricare)}`, subBody]
+  ];
+  const open = accOpen();
+  const accHtml = sections.map(([t, sum, body], i) => `
+  <div class="acc">
+    <div class="acc-head" onclick="toggleAcc(${i})"><span class="ttl">${i + 1}. ${t}</span><span class="sum">${sum}</span><span class="car">${open === i ? "▾ open" : "▸"}</span></div>
+    ${open === i ? `<div class="acc-body">${body}</div>` : ""}
+  </div>`).join("");
+
+  return `<div class="drawer"><div class="drawer-head"><strong>Treatment plan — Abigail Clark</strong><button onclick="closeDrawer()">Close</button></div>
+  <div class="drawer-status"><strong>Status:</strong> ${statusLine()}<div class="small" style="margin-top:2px">Cigna — ${authLabel(state.auth.cigna)} · TriCare — ${authLabel(state.auth.tricare)}</div></div>
+  <div class="drawer-body">
+  <div class="steps">${stepHtml}</div>
+  ${accHtml}
+  </div></div>`;
+}
+function finalizePlan() {
+  if (!stepStates().checkDone) { toast("Finalize is locked until the Check step is clear — a plan of record is not declared over open required fixes."); return; }
+  state.plan.finalized = true; state.accStep = null; toast("Plan finalized — saved as the plan of record for version " + state.plan.version + ". Nothing has been sent to a payer."); render();
+}
+function freshPlanState(source) {
+  return { version: 3, source, cptFix: "open", cptEditing: false, cptFailReason: "",
+    sigDismissed: false, sigWarningReason: "", suggestion: "open", audGoal: "open", audGoalReason: "",
+    audG1: "Abigail will improve her reading fluency and classroom attention.",
+    audG2: "Abigail will demonstrate improved social skills with peers.",
+    audEditing: false, audFail: "", datedReq: false,
+    finalized: false, signature: "not-requested", signatureSource: null, signedVersion: null, sigPageComplete: false };
+}
+function setPlanSource(s) {
+  if (state.plan.source === s) { render(); return; }
+  const current = state.plan;
+  const alt = state.altPlan;
+  state.altPlan = current;
+  state.plan = (alt && alt.source === s) ? alt : freshPlanState(s);
+  state.accStep = null;
+  render();
+}
+function openDrawer() { state.drawerOpen = true; render(); }
+function closeDrawer() { state.drawerOpen = false; render(); }
+function adoptSuggestion() { state.plan.suggestion = "adopted"; toast("Prompts added to the session-note template used for Abigail's sessions — open the template to see them."); render(); }
+function fixSigWarning() {
+  const p = state.plan;
+  if (!p.finalized) { toast("Signatures unlock after the plan is finalized."); return; }
+  if (p.signature === "signed") {
+    /* A paper signature is already on file and it keeps counting — what the
+       warning wants is a dated page, so request that, and only that. The
+       recorded signature is never downgraded by asking for the date. */
+    p.datedReq = true;
+    state.accStep = 1;
+    toast("Dated signature page requested. The paper signature on file still counts — Maria Clark can add the dated page from the portal.");
+    render(); return;
+  }
+  p.signature = "requested";
+  state.accStep = 1;
+  toast("Signature requested. The warning stays open until Maria Clark signs in the portal — signing there completes the page, date included. Switch to the caregiver role to sign.");
+  render();
+}
+/* The live warning encounter has ONE current disposition in the rule's
+   snapshot. Moving it (open → dismissed → verified-fixed) moves the count —
+   the categories stay mutually exclusive at every step, while the history of
+   each move stays in the decision log. */
+function moveEncounter(to) {
+  const rs = state.ruleStats;
+  const from = rs.live || "open";
+  if (from === to) return;
+  if (from === "dismissed") { rs.dismissed -= 1; dropReason(state.plan.sigWarningReason); }
+  if (from === "verified") rs.verifiedFixes -= 1;
+  if (from === "open") rs.open = Math.max(0, rs.open - 1);
+  if (to === "dismissed") rs.dismissed += 1;
+  if (to === "verified") rs.verifiedFixes += 1;
+  if (to === "open") rs.open += 1;
+  rs.live = to;
+}
+function dropReason(txt) {
+  if (!txt) return;
+  const rs = state.ruleStats;
+  const f = rs.reasons.find(r => r[0] === txt);
+  if (f) { f[1] -= 1; if (f[1] <= 0) rs.reasons.splice(rs.reasons.indexOf(f), 1); }
+}
+function dismissSigWarning() {
+  const v = (document.getElementById("sigReason") || {}).value || "";
+  if (!v.trim()) { toast("One line of reason is required — it is recorded against the rule."); return; }
+  if (sigWarnState() === "fixed") return;
+  const p = state.plan;
+  p.sigDismissed = true; p.sigWarningReason = v.trim();
+  if (state.rule.status === "warning") {
+    const rs = state.ruleStats;
+    const fresh = (rs.live || "open") !== "dismissed";
+    moveEncounter("dismissed");
+    if (fresh) { const found = rs.reasons.find(r => r[0] === p.sigWarningReason); if (found) found[1] += 1; else rs.reasons.push([p.sigWarningReason, 1]); }
+    logEvent("Cigna signature warning dismissed by the clinician — reason recorded: \"" + p.sigWarningReason + "\"", "rule");
+  }
+  state.accStep = 1;
+  toast("Dismissed with reason recorded. It shows on the rule's record now — if clinicians keep dismissing this warning, the Rule Board sees the pattern.");
+  render();
+}
+function openCptEditor() { state.plan.cptEditing = true; state.accStep = 1; state.scrollToEditor = true; render(); }
+function cancelCptEditor() { state.plan.cptEditing = false; render(); }
+function cptEditorHtml() {
+  if (!state.plan.cptEditing) return "";
+  const up = state.plan.source === "uploaded";
+  const row = (code, label, units, freq) => `<tr><td><strong>${code}</strong><div class="small">${label}</div></td>
+    <td><input type="text" id="u-${code}" value="${units}" style="max-width:110px"></td>
+    <td><input type="text" id="f-${code}" value="${freq}" style="max-width:170px"></td></tr>`;
+  return `<div id="cptEditor" style="margin-top:12px;border-top:1px solid var(--line);padding-top:12px">
+    <strong>${up ? "The corrected file must contain this table" : "The table you are adding to the plan"}</strong>
+    <p class="small" style="margin:4px 0 8px">${up ? "You are not editing the plan here — the plan is the clinic's file. This is the table the replacement file must contain, checked before the swap: every row needs units and a frequency, or the re-check fails and names the row. Swapping the file in creates a new plan version, and the re-check reads the new extraction." : "This becomes part of the document — saving it creates a new plan version. The re-check then reads the table itself: every row needs units and a frequency, or the re-check fails and names the row."}</p>
+    <table><thead><tr><th>Code</th><th>Units / week</th><th>Frequency</th></tr></thead><tbody>
+    ${row("97153", "Direct therapy (RBT)", "12", "5 days / week")}
+    ${row("97155", "Supervision (BCBA)", "2", "2 sessions / week")}
+    ${row("97156", "Caregiver training", "1", "1 session / week")}
+    </tbody></table>
+    <div class="row" style="margin-top:10px"><button class="primary" onclick="submitCptFix()">${up ? "Replace the file and re-check" : "Add the table and re-check"}</button>
+    <button onclick="cancelCptEditor()">Cancel</button></div></div>`;
+}
+function submitCptFix() {
+  const codes = ["97153", "97155", "97156"];
+  for (const c of codes) {
+    const u = (document.getElementById("u-" + c) || {}).value || "";
+    const f = (document.getElementById("f-" + c) || {}).value || "";
+    if (!u.trim() || !(parseFloat(u) > 0)) { state.plan.cptFix = "failed"; state.plan.cptEditing = false; state.plan.cptFailReason = "The " + c + " row has no units."; toast("Re-check failed — the " + c + " row has no units. The fix has not cleared."); render(); return; }
+    if (!f.trim()) { state.plan.cptFix = "failed"; state.plan.cptEditing = false; state.plan.cptFailReason = "The " + c + " row has no frequency."; toast("Re-check failed — the " + c + " row has no frequency. The fix has not cleared."); render(); return; }
+  }
+  state.plan.cptEditing = false;
+  state.plan.cptFix = "fixed";
+  state.plan.version += 1;
+  const wasFinalized = state.plan.finalized;
+  if (wasFinalized) state.plan.finalized = false;
+  if (state.plan.signature === "signed" && state.plan.signedVersion !== state.plan.version) {
+    if ((state.ruleStats.live || "open") === "dismissed") moveEncounter("open");
+    state.plan.signature = "not-requested"; state.plan.signedVersion = null; state.plan.signatureSource = null; state.plan.sigPageComplete = false; state.plan.sigDismissed = false; state.plan.datedReq = false;
+    toast("Document updated to version " + state.plan.version + ". The re-check read the table and verified it — fix cleared. The plan changed after signing, so the collected signature no longer counts, and finalizing is undone: both were tied to the version they were made on.");
+  } else {
+    toast((state.plan.source === "uploaded" ? "Replacement file swapped in as version " : "Document updated to version ") + state.plan.version + ". The re-check read the table — codes, units, frequency — and confirmed it's complete. Fix cleared." + (wasFinalized ? " Finalizing is undone: it was tied to the previous version." : ""));
+  }
+  render();
+}
+function challengeCpt() {
+  const v = (document.getElementById("cptReason") || {}).value || "";
+  if (!v.trim()) { toast("One line of reason is required — the PA team rules on what you write."); return; }
+  state.disp.status = "awaiting"; state.disp.reason = v.trim();
+  toast("Sent to the PA team. The packet holds at \"with the PA team\" — find the task in the PA Specialist's inbox.");
+  render();
+}
+function audAcademic(t) { return /reading fluency|social skills|classroom attention/i.test(t || ""); }
+/* The re-check verifies structure, not vibes: a goal clears only when it
+   names an observable behavior, a setting, and a frequency or measure.
+   Vague wording ("do better", "improve") names none of the three and stays
+   flagged, with the missing parts listed on the finding. */
+function audMissing(t) {
+  const s = (t || "").toLowerCase(); const miss = [];
+  if (!/(will|can)\s+([a-z]+ly\s+)?(start|ask|request|hand|give|point|use|choose|follow|complete|finish|begin|initiate|respond|greet|join|play|sit|stay|wait|walk|put|take|wash|brush|eat|dress|match|sort|count|say|name|imitate|build)/.test(s)) miss.push("what Abigail will do (an observable behavior)");
+  if (!/(at home|at school|recess|in class|in the classroom|in the cafeteria|in the community|at the clinic|on the playground|at the table|in session|during|with (a |her |his )?peer|with peers)/.test(s)) miss.push("where it happens (a setting)");
+  if (!/\d/.test(s) && !/(times|per day|per week|each day|every day|daily|weekly|once|twice)/.test(s)) miss.push("how often (a frequency or a measure)");
+  return miss;
+}
+function audFinding() {
+  const p = state.plan;
+  const editorHtml = () => p.audEditing ? `
+    <div style="margin-top:10px">
+      <label class="fld">Goal 1</label>
+      <textarea id="audG1">${p.audG1}</textarea>
+      <label class="fld">Goal 2</label>
+      <textarea id="audG2">${p.audG2}</textarea>
+      <div class="acts">
+        <button class="primary" onclick="saveAudGoals()">Save and re-check</button>
+        <button onclick="cancelAudEdit()">Cancel</button>
+      </div>
+      <p class="small" style="margin-top:6px">Saving re-runs the Auditor's check on your wording. Goals written as what Abigail will do — where, and how often — clear it; school-outcome wording stays flagged, with the reason on the finding.</p>
+    </div>` : "";
+  if (p.audGoal === "dismissed") return `<div class="finding resolved"><div class="row between"><strong>Warning — goals written in academic terms</strong><span><span class="src-tag">Auditor · clinical quality</span> <span class="chip mut">Dismissed, reason recorded</span></span></div>
+    <p class="small" style="margin-top:6px">Your reason — "${p.audGoalReason}" — is recorded with the finding. Dismissing a warning never needs a ruling.</p></div>`;
+  if (p.audGoal === "fixed") return `<div class="finding resolved"><div class="row between"><strong>Warning — goals written in academic terms</strong><span><span class="src-tag">Auditor · clinical quality</span> <span class="chip ok">Resolved — goals reworded</span></span></div>
+    <p class="small" style="margin-top:6px">The Auditor's re-check confirms the new wording. What changed:</p>
+    <dl class="kv" style="margin-top:8px">
+      <dt>Goal 1 — before</dt><dd>"Abigail will improve her reading fluency and classroom attention."</dd>
+      <dt>Goal 1 — now</dt><dd>"${p.audG1}"</dd>
+      <dt>Goal 2 — before</dt><dd>"Abigail will demonstrate improved social skills with peers."</dd>
+      <dt>Goal 2 — now</dt><dd>"${p.audG2}"</dd>
+    </dl>
+    ${p.audEditing ? editorHtml() : `<div class="acts"><button class="pencil" onclick="editAudGoals()" title="Edit the goals in your own words">&#9998; Edit the goals</button></div>`}</div>`;
+  return `<div class="finding wrng">
+    <div class="row between"><strong>Warning — goals written in academic terms</strong><span><span class="src-tag">Auditor · clinical quality</span> <span class="chip warn">Warning</span></span></div>
+    <p style="margin-top:6px">Two goals are written as school outcomes:</p>
+    <dl class="kv" style="margin-top:6px"><dt>Goal 1</dt><dd>"${p.audG1}"</dd><dt>Goal 2</dt><dd>"${p.audG2}"</dd></dl>
+    <p class="small" style="margin-top:6px">Payers pay for functional goals — what Abigail will do at home and in the community, and how often. Plans worded as school outcomes draw questions at review. Use the suggested wording, or edit the goals in your own words.</p>
+    ${p.audFail ? `<div class="gate-note fail" style="margin-top:8px">${p.audFail}</div>` : ""}
+    ${editorHtml()}
+    ${p.audEditing ? "" : `<div class="acts">
+      <button class="primary" onclick="fixAudGoal()">Use the suggested wording</button>
+      <button class="pencil" onclick="editAudGoals()" title="Edit the goals in your own words">&#9998; Edit the goals</button>
+      <input type="text" id="audReason" placeholder="Does not apply because…" style="max-width:340px">
+      <button onclick="dismissAudGoal()">Does not apply</button>
+    </div>`}</div>`;
+}
+function editAudGoals() { state.plan.audEditing = true; state.accStep = 1; render(); }
+function cancelAudEdit() { state.plan.audEditing = false; render(); }
+function saveAudGoals() {
+  const p = state.plan;
+  const g1 = ((document.getElementById("audG1") || {}).value || "").trim();
+  const g2 = ((document.getElementById("audG2") || {}).value || "").trim();
+  if (!g1 || !g2) { toast("Both goals need text before the re-check can run."); return; }
+  p.audG1 = g1; p.audG2 = g2; p.audEditing = false;
+  const bad = [g1, g2].filter(audAcademic);
+  const weak = [g1, g2].map(t => ({ t, miss: audMissing(t) })).filter(x => x.miss.length);
+  if (bad.length || weak.length) {
+    p.audGoal = "open";
+    let failMsg = "";
+    if (bad.length) failMsg += "The re-check still finds school-outcome wording: " + bad.map(t => "\"" + t + "\"").join(" and ") + " — goals need to say what Abigail will do, where, and how often.";
+    if (weak.length) failMsg += (failMsg ? " " : "") + weak.map(x => "The re-check can't verify \"" + x.t + "\" — missing: " + x.miss.join("; ") + ".").join(" ");
+    p.audFail = failMsg;
+    toast("The re-check still flags the wording — the finding stays open, with the reason on it.");
+  } else {
+    p.audFail = ""; p.audGoal = "fixed";
+    toast("Goals saved. The Auditor's re-check confirms the new wording.");
+  }
+  render();
+}
+function fixAudGoal() {
+  const p = state.plan;
+  p.audG1 = "Given a visual schedule, Abigail will start a non-preferred task within 2 minutes, in 4 of 5 opportunities, at home and at school.";
+  p.audG2 = "Abigail will ask a peer to join a game using a picture card or words, 3 times in a 30-minute recess, on 4 of 5 days.";
+  p.audFail = ""; p.audGoal = "fixed";
+  toast("Suggested wording in. The Auditor's re-check confirms it.");
+  render();
+}
+function dismissAudGoal() {
+  const v = (document.getElementById("audReason") || {}).value || "";
+  if (!v.trim()) { toast("One line of reason is required — it is recorded with the finding."); return; }
+  state.plan.audGoal = "dismissed"; state.plan.audGoalReason = v.trim(); render();
+}
+function recordPaperSig() {
+  state.plan.signature = "signed"; state.plan.signedVersion = state.plan.version; state.plan.signatureSource = "paper";
+  state.plan.sigPageComplete = false;
+  state.accStep = null;
+  toast("Paper signature recorded for this version of the plan. Nothing was sent to the caregiver. The page has no date — if the Cigna warning is live, it stays open on exactly that point.");
+  render();
+}
+function requestSig() { state.plan.signature = "requested"; state.accStep = null; toast("Signature request sent to Maria Clark's parent portal."); render(); }
+/* A payer outcome on a packet this rule's warning fired on is ingested into
+   the rule's own record — the loop's return leg. If the warning never fired
+   on the packet, nothing about the rule changes. */
+function ingestOutcome() {
+  const ctx = state.pendingOutcome;
+  if (!ctx) return;
+  state.pendingOutcome = null;
+  state.ruleStats.outcomes.push({ warn: ctx.warn, text: "Cigna partially approved the packet — 10 of 12 hours/week of direct therapy" });
+  logEvent("Payer outcome recorded for the Cigna signature rule — a packet submitted with the warning " + ctx.warn + " was partially approved by Cigna; the outcome joins the rule's production record", "rule");
+}
+function submitAuth(key) {
+  if (key === "cigna" && state.rule.status === "warning") {
+    state.ruleStats.ruleSubmits += 1;
+    state.pendingOutcome = { warn: sigWarnState() };
+  }
+  state.auth[key] = "received";
+  toast("Packet handed to Silna. This row now reads Received by Alpaca — not submitted — until Silna confirms the payer has it.");
+  render();
+  /* The Parent Portal is a live view of this same state: when a payer update
+     lands, whichever of the two watching roles is on screen re-renders — the
+     family never has to leave and re-enter to see a decision arrive. */
+  setTimeout(() => {
+    if (state.auth[key] === "received") { state.auth[key] = "submitted"; if (state.role === "clinician") toast("Silna status update: the payer has the packet — submitted, awaiting decision."); if (state.role === "clinician" || state.role === "caregiver") render(); }
+    setTimeout(() => {
+      if (key === "cigna" && state.auth.cigna === "submitted") { state.auth.cigna = "partial"; ingestOutcome(); toast("Silna status update: Cigna decided — approved in part."); }
+      if (key === "tricare" && state.auth.tricare === "submitted") { state.auth.tricare = "pending"; toast("Silna status update: TriCare has the packet — decision pending."); }
+      if (state.role === "clinician" || state.role === "caregiver") render();
+    }, 2400);
+  }, 1600);
+}
+
+/* ============ CAREGIVER ============ */
+function vSign() {
+  const p = state.plan, a = state.auth;
+  if (a.cigna === "partial") state.outcomePortalSeen = true; // rendering the family's outcome view is the visit
+  const cignaLine = a.cigna === "partial" ? "Cigna approved 10 of 12 hours a week of direct therapy, and supervision and caregiver training as requested. Care can start for those hours."
+    : a.cigna === "submitted" ? "Cigna has the plan and is deciding. Having it is not approving it — nothing is approved until Cigna says so."
+    : a.cigna === "received" ? "Alpaca has sent the packet to Silna, the company that transmits it. Cigna does not have it yet — received by Alpaca is not the same as submitted."
+    : "Alpaca has not sent anything to Cigna yet.";
+  const triLine = a.tricare === "pending" ? "TriCare has the plan — still deciding."
+    : a.tricare === "submitted" ? "TriCare has the plan and is deciding. Nothing is approved until TriCare says so."
+    : a.tricare === "received" ? "Alpaca has sent the packet to Silna, the company that transmits it. TriCare does not have it yet."
+    : "Alpaca has not sent anything to TriCare yet.";
+  const stand = `<div class="card"><h2 style="margin-top:0">Where things stand</h2>
+    <dl class="kv"><dt>Cigna</dt><dd>${cignaLine}</dd><dt>TriCare</dt><dd>${triLine}</dd></dl>
+    <p class="small" style="margin-top:8px">Three different things are easy to confuse, so they are kept separate here: Alpaca receiving a packet, an insurer receiving it, and an insurer approving it. Only the last one starts care.</p></div>`;
+  let turn = "";
+  if (p.signature === "signed") turn = `<div class="card">
+    <div class="sigpad signed">Maria Clark</div>
+    <span class="chip ok">Signed</span>
+    <p style="margin-top:10px">${p.signatureSource === "paper" ? "The clinic recorded the signature from the paper copy you signed — it is the signature for this version of Abigail's treatment plan (version " + p.signedVersion + "). Nothing was sent to you, because the paper copy was already signed." : "You signed this version of Abigail's treatment plan (version " + p.signedVersion + ")."} If the plan changes in a way that affects what you signed, you will be asked to sign again — and told why — before anything is sent.</p>
+    <p class="small" style="margin-top:8px">Signing lets Alpaca send the plan to your insurer. It is not the insurer's approval, it starts no bill, and it locks in no schedule.</p></div>`;
+  else if (p.signature === "requested") turn = `<div class="card">
+    <span class="chip warn">Your turn</span>
+    <p style="margin-top:10px"><strong>What you are signing:</strong> Abigail's treatment plan (version ${p.version}) — direct therapy, BCBA supervision, and caregiver training, for the next authorization period.</p>
+    <p style="margin-top:8px"><strong>What signing does:</strong> it lets Alpaca send this plan to your insurers (Cigna and TriCare) to ask for approval.</p>
+    <p style="margin-top:8px"><strong>What signing does not do:</strong> it is not the insurer's approval, it starts no bill, and it locks in no schedule. Each insurer still decides on its own, and you will see their decisions here in plain words.</p>
+    <details style="margin-top:10px"><summary style="cursor:pointer"><strong>See what you're signing</strong></summary>
+    <dl class="kv" style="margin-top:10px">
+      <dt>Plan</dt><dd>Abigail's treatment plan — your signature is for this version of it (version ${p.version}). If the plan changes in a way that affects what you signed, you will be asked to sign again, and told why.</dd>
+      <dt>Services</dt><dd>Direct therapy (97153) — 12 hours/week · BCBA supervision (97155) — 2 hours/week · Caregiver training (97156) — 1 hour/week</dd>
+      <dt>Period</dt><dd>The next authorization period, starting when an insurer approves.</dd>
+      <dt>Signing does</dt><dd>Lets Alpaca send this plan to Cigna and TriCare to ask for approval.</dd>
+      <dt>Signing does not do</dt><dd>Approve anything, start a bill, or lock in a schedule. Each insurer decides separately, and their decisions appear below in plain words.</dd>
+    </dl></details>
+    <div class="sigpad" id="sigpad">Sign here — tap "Sign" to sign electronically</div>
+    <button class="primary" style="width:100%" onclick="caregiverSign()">Sign this plan</button></div>`;
+  else turn = `<div class="card">
+    <p>There is no signature request waiting right now.</p>
+    <p class="small" style="margin-top:8px">When Abigail's clinician sends one, it will appear here with the plan it belongs to, in these same plain words. A request that cannot reach you — for example, before your portal account is set up — is owned by Alpaca's intake team, and its status says so instead of going nowhere silently.</p></div>`;
+  const datedCard = p.datedReq && p.signature === "signed" ? `<div class="card">
+    <span class="chip warn">One more thing</span>
+    <p style="margin-top:10px">The clinic has your paper signature on file. They've asked for a dated copy of the signature page — this insurer wants the date on the page itself. Signing here again adds today's date to this same version of the plan. Nothing else changes.</p>
+    <button class="primary" style="width:100%" onclick="caregiverSignDated()">Sign again — add the date</button></div>` : "";
+  return `<h1>Abigail's treatment plan</h1>
+  <p class="sub">Maria Clark · Abigail Clark's family view — in a family's words, separate from the clinic's tools.</p>
+  ${turn}
+  ${datedCard}
+  ${stand}`;
+}
+function completeSigPage(source) {
+  const p = state.plan;
+  const wasDismissed = (state.ruleStats.live || "open") === "dismissed";
+  const counted = state.rule.status === "warning" && sigWarnState() !== "fixed";
+  p.signature = "signed"; p.signedVersion = p.version; p.signatureSource = source;
+  p.sigPageComplete = true; p.datedReq = false;
+  if (counted) {
+    moveEncounter("verified");
+    if (wasDismissed) logEvent("Cigna signature warning — an encounter first dismissed was later verified-fixed when the dated signature page arrived; the snapshot counts it once, as a verified fix", "rule");
+  }
+}
+function caregiverSign() {
+  completeSigPage("portal");
+  toast("Signed. The clinic sees the signature for this version of the plan — page complete, date included.");
+  render();
+}
+function caregiverSignDated() {
+  completeSigPage("portal");
+  toast("Dated page signed. The clinic sees the signature page complete — signature and date — for this version of the plan.");
+  render();
+}
+
+const VIEWS = { inbox: vInbox, closeout: vCloseout, disposition: vDisposition, queue: vQueue, rule: vRule, benched: vBenched, promo: vPromo, killed: vKilled, review: vReview, workspace: vWorkspace, sign: vSign };
+render();
+</script>
+</body>
+</html>
