@@ -16,134 +16,151 @@
   *{box-sizing:border-box}
   body{margin:0;background:var(--paper);color:var(--ink);font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;line-height:1.55;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
   .wrap{max-width:660px;margin:0 auto;padding:0 26px 90px}
-  .topbar{position:sticky;top:0;background:rgba(247,245,239,.94);backdrop-filter:blur(8px);display:flex;gap:26px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line);font-size:13px;z-index:5}
-  .topbar a{color:var(--ink);text-decoration:none}.topbar a:hover{color:var(--blue)}
+  .topbar{position:sticky;top:0;background:var(--paper);display:flex;gap:26px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line);font-size:13px;z-index:5}
+  .topbar a{color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;min-height:44px;padding:10px 4px}.topbar a:hover{color:var(--blue)}
   .topbar .mark{width:12px;height:12px;background:var(--blue);margin-right:auto;flex:none}
-  .topbar a.cta{background:var(--blue);color:#fff;padding:5px 12px;font-weight:700}
+  .topbar a.cta{background:var(--blue);color:#fff;padding:10px 12px;font-weight:700}
   .topbar a.cta:hover{color:#fff;opacity:.88}
   h1{font-size:clamp(40px,7vw,60px);font-weight:800;letter-spacing:-.04em;line-height:.95;margin:38px 0 0}
   .title{font-size:clamp(19px,2.8vw,24px);font-weight:700;color:var(--blue);margin-top:8px}
   .contact{font-size:15.5px;margin-top:16px;color:var(--muted)}
-  .contact a{color:var(--ink);text-decoration:none;font-weight:600}
+  .contact a{color:var(--ink);text-decoration:none;font-weight:600;display:inline-flex;align-items:center;min-height:44px;padding:10px 2px}
   .contact a:hover{color:var(--blue)}
   .contact .sep{margin:0 8px;color:var(--muted)}
   h2{font-size:13px;letter-spacing:.28em;text-transform:uppercase;color:var(--blue);font-weight:700;margin:52px 0 0;padding-bottom:9px;border-bottom:1px solid var(--line)}
   p{font-size:17.5px;line-height:1.55;margin:18px 0 0}
-  .job{margin-top:30px}
+  .results{margin-top:30px}
+  .results .rline{font-size:15.5px;padding:9px 0;border-top:1px solid var(--line)}
+  .results .rline:last-child{border-bottom:1px solid var(--line)}
+  .results .rline b{color:var(--blue);font-weight:700}
+  .job{margin-top:30px;scroll-margin-top:90px}
   .job + .job{margin-top:36px;padding-top:30px;border-top:1px solid var(--line)}
+  .job .co-line{display:flex;justify-content:space-between;align-items:baseline;gap:6px 18px;flex-wrap:wrap}
   .job .co{font-size:23px;font-weight:800;letter-spacing:-.02em;line-height:1.15}
-  .job .rl{display:flex;justify-content:space-between;align-items:baseline;gap:8px 18px;flex-wrap:wrap;margin-top:5px;font-size:17.5px}
-  .job .dt{font-size:13.5px;color:var(--muted);white-space:nowrap}
-  .job .loc{font-size:14px;color:var(--muted);margin-top:2px}
+  .job .dt{font-size:15px;color:var(--ink);font-weight:600;white-space:nowrap}
+  .job .rl{margin-top:5px;font-size:17.5px}
   ul{font-size:17.5px;line-height:1.55;margin:12px 0 0;padding-left:21px} li{margin:0 0 11px}
   .dl{display:inline-block;background:var(--blue);color:#fff;font-weight:700;padding:11px 19px;text-decoration:none;font-size:15px;margin-top:26px}
   .dl:hover{opacity:.88}
+  .closing{margin-top:52px;padding-top:26px;border-top:1px solid var(--line)}
+  .closing .cname{font-size:19px;font-weight:800;letter-spacing:-.02em}
+  .closing p{font-size:15.5px;margin-top:8px}
+  .closing a{color:var(--ink);font-weight:600;text-decoration:none;display:inline-flex;align-items:center;min-height:44px;padding:10px 2px}
+  .closing a:hover{color:var(--blue)}
+  .closing .sep{margin:0 8px;color:var(--muted)}
   @media(max-width:720px){.wrap{padding:0 18px 70px}h1{font-size:44px}.job .dt{white-space:normal}}
+  @media (prefers-reduced-motion: reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
 <div class="wrap">
-<nav class="topbar"><span class="mark" aria-hidden="true"></span><a href="../index.html#cases">case work</a><a href="../index.html#resume">resume</a><a href="mailto:carlosduchicela@gmail.com" class="cta" data-goatcounter-click="email-click:resume">contact</a></nav>
+<nav class="topbar"><span class="mark" aria-hidden="true"></span><a href="../index.html#cases">case work</a><a href="../index.html#built">built work</a><a href="../index.html#resume">resume</a><a href="mailto:carlosduchicela@gmail.com" class="cta" data-goatcounter-click="email-click:resume">contact</a></nav>
 
 <h1>Carlos Duchicela</h1>
-<div class="title">head of product — ai products, growth &amp; monetization</div>
+<div class="title">Head of Product — AI Products, Growth &amp; Monetization</div>
 <p class="contact"><a href="mailto:carlosduchicela@gmail.com" data-goatcounter-click="email-click:resume">email</a><span class="sep">·</span><a href="https://www.linkedin.com/in/cduchicela" data-goatcounter-click="linkedin-click:resume">linkedin</a><span class="sep">·</span><a href="https://carlosluisduchicela.github.io/" data-goatcounter-click="portfolio-click:resume">portfolio</a><span class="sep">·</span><a href="https://github.com/carlosluisduchicela" data-goatcounter-click="github-click:resume">github</a></p>
 <a class="dl" href="CarlosDuchicela_Resume.pdf" data-goatcounter-click="resume-pdf:resume-view">download the pdf ↓</a>
 
 <h2>summary</h2>
-<p>head of product, 9+ years in product leadership. the work spans B2B and B2C, consumer, AI products, and marketplaces, with depth in growth and monetization. led a 15-person growth org on a ~$50M ARR product line at superhuman; first growth product hire at dashlane and wetransfer; group PM at prizepicks. owns the vision, strategy, and roadmap through to P&amp;L outcomes (acquisition, activation, retention, monetization) and stays hands-on with agents, prototyping, and code.</p>
+<p>Head of Product, 9+ years in product leadership. The work spans B2B and B2C, consumer, AI products, and marketplaces, with depth in growth and monetization. Led a 15-person growth org on a ~$50M ARR product line at Superhuman; first growth product hire at Dashlane and WeTransfer; Group PM at PrizePicks. Owns the vision, strategy, and roadmap through to P&amp;L outcomes (acquisition, activation, retention, monetization) and stays hands-on with agents, prototyping, and code.</p>
+
+<section class="results" aria-label="results">
+<div class="rline"><b>Superhuman</b> — 20%+ of new-user acquisition from an agent-native motion, on a ~$50M ARR line</div>
+<div class="rline"><b>PrizePicks</b> — +25% registration-to-first-deposit, +5% KYC pass rate</div>
+<div class="rline"><b>WeTransfer</b> — +35% conversion, +20% ARR</div>
+<div class="rline"><b>Dashlane</b> — 4–6% ARR growth per quarter</div>
+</section>
 
 <h2>experience</h2>
 
-<div class="job">
-<div class="co">superhuman</div>
-<div class="rl"><span>head of product, growth — superhuman mail</span><span class="dt">april 2026 – present</span></div>
-<div class="loc">new york, NY / san francisco, CA</div>
+<div class="job" id="superhuman">
+<div class="co-line"><span class="co">Superhuman</span><span class="dt">April 2026 – Present</span></div>
+<div class="rl"><span>Head of Product, Growth — Superhuman Mail — New York, NY / San Francisco, CA</span></div>
 <ul>
-<li>lead a 15-person growth org (3 PMs) across acquisition, activation, expansion, and monetization for a ~$50M ARR product line.</li>
-<li>built an agent-native growth motion: 20%+ of new-user acquisition, multi-million-dollar annualized bookings; agents delivering product value without conventional UI.</li>
-<li>rebuilt growth strategy around the behaviors driving 73% retention and 93% activation; experiments on them lifted seats-with-sends +4.7pp, completion +49%.</li>
-<li>rebuilt and extended get me to zero for existing users and new users who had not completed onboarding, and expanded how users segment what gets to zero.</li>
-<li>built a cross-suite growth model (grammarly + superhuman mail): self-serve 5+ seat ARR base +~34%, record multi-million-dollar expansion quarter.</li>
-<li>called a partial revert on a winning checkout experiment (+0.57pp purchase success, +12.9% checkout-to-onboarding conversion) when downstream bookings per user deteriorated.</li>
-<li>set the growth operating model (hypotheses, decision velocity, outcomes); hired the expansion PM, converted a PMM to PM, aligned six teams on planning and metrics. part of mail financial planning; owned a multi-million-dollar budget line, three key results.</li>
+<li><strong>Lead a 15-person growth org (3 PMs)</strong> across acquisition, activation, expansion, and monetization for a ~$50M ARR product line.</li>
+<li><strong>Built an agent-native growth motion</strong>: 20%+ of new-user acquisition, multi-million-dollar annualized bookings; agents delivering product value without conventional UI.</li>
+<li><strong>Rebuilt growth strategy around the behaviors driving 73% retention and 93% activation</strong>; experiments on them lifted seats-with-sends +4.7pp, completion +49%.</li>
+<li><strong>Rebuilt and extended Get Me To Zero for existing users and new users who had not completed onboarding</strong>, and expanded how users segment what gets to zero.</li>
+<li><strong>Built a cross-suite growth model (Grammarly + Superhuman Mail)</strong>: self-serve 5+ seat ARR base +~34%, record multi-million-dollar expansion quarter.</li>
+<li><strong>Called a partial revert on a winning checkout experiment (+0.57pp purchase success, +12.9% checkout-to-onboarding conversion)</strong> when downstream bookings per user deteriorated.</li>
+<li><strong>Set the growth operating model (hypotheses, decision velocity, outcomes)</strong>; hired the expansion PM, converted a PMM to PM, aligned six teams on planning and metrics. Part of Mail financial planning; owned a multi-million-dollar budget line, three key results.</li>
 </ul>
 </div>
 
-<div class="job">
-<div class="co">prizepicks</div>
-<div class="rl"><span>group product manager, player accounts management (PAM)</span><span class="dt">feb 2025 – feb 2026</span></div>
-<div class="loc">new york, NY / atlanta, GA</div>
+<div class="job" id="prizepicks">
+<div class="co-line"><span class="co">PrizePicks</span><span class="dt">Feb 2025 – Feb 2026</span></div>
+<div class="rl"><span>Group Product Manager, Player Accounts Management (PAM) — New York, NY / Atlanta, GA</span></div>
 <ul>
-<li>first group PM for player accounts: led 4 PMs and 20+ cross-functional partners across identity/KYC, payments, compliance, and responsible gaming. owned headcount planning; promoted two of the four PMs.</li>
-<li>drove +25% registration-to-first-deposit, +5% KYC pass rate, and +12% LTV/CAC through funnel experimentation and simplified onboarding and payment UX.</li>
-<li>owned the strategy and roadmap for the account platform — the identity, payments, and compliance layer under DFS, free-to-play, and the launch of prediction markets.</li>
-<li>modernized trust and compliance infrastructure while the funnel grew: 99.5% reconciliation accuracy, −40% chargebacks, −20% support volume.</li>
+<li><strong>First Group PM for Player Accounts</strong>: led 4 PMs and 20+ cross-functional partners across identity/KYC, payments, compliance, and responsible gaming. Owned headcount planning; promoted two of the four PMs.</li>
+<li><strong>Drove +25% registration-to-first-deposit, +5% KYC pass rate, and +12% LTV/CAC</strong> through funnel experimentation and simplified onboarding and payment UX.</li>
+<li><strong>Owned the strategy and roadmap for the account platform</strong> — the identity, payments, and compliance layer under DFS, free-to-play, and the launch of prediction markets.</li>
+<li><strong>Modernized trust and compliance infrastructure while the funnel grew</strong>: 99.5% reconciliation accuracy, −40% chargebacks, −20% support volume.</li>
 </ul>
 </div>
 
-<div class="job">
-<div class="co">wetransfer</div>
-<div class="rl"><span>principal product manager / director, commerce (growth &amp; monetization)</span><span class="dt">oct 2023 – oct 2024</span></div>
-<div class="loc">new york, NY / amsterdam, NL</div>
+<div class="job" id="wetransfer">
+<div class="co-line"><span class="co">WeTransfer</span><span class="dt">Oct 2023 – Oct 2024</span></div>
+<div class="rl"><span>Principal Product Manager / Director, Commerce (Growth &amp; Monetization) — New York, NY / Amsterdam, NL</span></div>
 <ul>
-<li>first growth PM; built and led the commerce function — pricing, packaging, onboarding, checkout — across web and mobile with a 9-person cross-functional team.</li>
-<li>delivered +35% conversion and +20% ARR through tier, onboarding, and checkout redesigns, partnering with finance and data science on pricing elasticity and regional economics.</li>
-<li>built the experimentation system that tripled test throughput and drove C-level monetization decisions, then saw it adopted beyond the commerce team.</li>
+<li><strong>First Growth PM</strong>; built and led the Commerce function — pricing, packaging, onboarding, checkout — across web and mobile with a 9-person cross-functional team.</li>
+<li><strong>Delivered +35% conversion and +20% ARR</strong> through tier, onboarding, and checkout redesigns, partnering with Finance and Data Science on pricing elasticity and regional economics.</li>
+<li><strong>Built the experimentation system that tripled test throughput and drove C-level monetization decisions</strong>, then saw it adopted beyond the commerce team.</li>
 </ul>
 </div>
 
-<div class="job">
-<div class="co">dashlane</div>
-<div class="rl"><span>senior product manager + growth lead, growth &amp; monetization</span><span class="dt">dec 2019 – oct 2023</span></div>
-<div class="loc">new york, NY / paris, FR</div>
+<div class="job" id="dashlane">
+<div class="co-line"><span class="co">Dashlane</span><span class="dt">Dec 2019 – Oct 2023</span></div>
+<div class="rl"><span>Senior Product Manager + Growth Lead, Growth &amp; Monetization — New York, NY / Paris, FR</span></div>
 <ul>
-<li>first growth product hire; scaled the org to 3 PMs, 2 designers, and 15+ engineers across B2C and B2B, and promoted all three PMs.</li>
-<li>delivered 4–6% ARR growth per quarter (&gt;$3M annually) via pricing tests, paywall experiments, and onboarding optimization.</li>
-<li>partnered with the C-suite to define the company's PLG strategy and B2B go-to-market, growth OKRs, and the dashboards used in quarterly planning.</li>
-<li>launched dynamic pricing and paywall frameworks that increased trial-to-paid conversion +22% and reduced voluntary churn −12%.</li>
-<li>also worked on core feature areas (sharing, emergency contacts, platform) alongside the growth portfolio.</li>
+<li><strong>First Growth Product hire</strong>; scaled the org to 3 PMs, 2 designers, and 15+ engineers across B2C and B2B, and promoted all three PMs.</li>
+<li><strong>Delivered 4–6% ARR growth per quarter (&gt;$3M annually)</strong> via pricing tests, paywall experiments, and onboarding optimization.</li>
+<li><strong>Partnered with the C-suite to define the company's PLG strategy and B2B go-to-market</strong>, growth OKRs, and the dashboards used in quarterly planning.</li>
+<li><strong>Launched dynamic pricing and paywall frameworks</strong> that increased trial-to-paid conversion +22% and reduced voluntary churn −12%.</li>
+<li><strong>Also worked on core feature areas (sharing, emergency contacts, platform)</strong> alongside the growth portfolio.</li>
 </ul>
 </div>
 
-<div class="job">
-<div class="co">postmates (uber)</div>
-<div class="rl"><span>data scientist, product + fulfillment + growth</span><span class="dt">jan 2019 – dec 2019</span></div>
-<div class="loc">remote</div>
+<div class="job" id="postmates">
+<div class="co-line"><span class="co">Postmates (Uber)</span><span class="dt">Jan 2019 – Dec 2019</span></div>
+<div class="rl"><span>Data Scientist, Product + Fulfillment + Growth — Remote</span></div>
 <ul>
-<li>ran SQL/python-backed growth across all three sides of the marketplace (customers, merchants, fleet): customer conversion +25%, retention +30%, active users 2.1×.</li>
-<li>revamped fleet onboarding (+40% acquisition, +10pp retention) and launched fraud tooling that cut ~$100K in annual costs.</li>
+<li><strong>Ran SQL/Python-backed growth across all three sides of the marketplace (customers, merchants, fleet)</strong>: customer conversion +25%, retention +30%, active users 2.1×.</li>
+<li><strong>Revamped fleet onboarding (+40% acquisition, +10pp retention)</strong> and launched fraud tooling that cut ~$100K in annual costs.</li>
 </ul>
 </div>
 
-<div class="job">
-<div class="co">ey-parthenon</div>
-<div class="rl"><span>mergers and acquisitions associate</span><span class="dt">jan 2018 – jan 2019</span></div>
-<div class="loc">mexico city, mexico</div>
+<div class="job" id="ey">
+<div class="co-line"><span class="co">EY-Parthenon</span><span class="dt">Jan 2018 – Jan 2019</span></div>
+<div class="rl"><span>Mergers and Acquisitions Associate — Mexico City, Mexico</span></div>
 <ul>
-<li>built valuation, diligence, and financial models for fintech, telecom, and CPG transactions, including an $860M carve-out and a $150M LatAm fintech debt financing.</li>
+<li><strong>Built valuation, diligence, and financial models for fintech, telecom, and CPG transactions</strong>, including an $860M carve-out and a $150M LatAm fintech debt financing.</li>
 </ul>
 </div>
 
 <h2>education</h2>
 <div class="job">
-<div class="co">boston university — questrom school of business</div>
-<div class="rl" style="justify-content:flex-end"><span class="dt">may 2017</span></div>
-<div class="loc">boston, MA</div>
+<div class="co-line"><span class="co">Boston University — Questrom School of Business</span><span class="dt">May 2017</span></div>
+<div class="rl"><span>Boston, MA</span></div>
 <ul>
-<li>B.S. in business administration (BSBA), finance and strategy; coursework in computer science and statistics.</li>
-<li>CFA level II (DCF, LBO, carve-outs, M&amp;A, 3-statement).</li>
+<li><strong>B.S. in Business Administration (BSBA), Finance and Strategy</strong>; coursework in Computer Science and Statistics.</li>
+<li><strong>CFA Level II</strong> (DCF, LBO, carve-outs, M&amp;A, 3-statement).</li>
 </ul>
 </div>
 
 <h2>skills</h2>
-<p><b>product:</b> product strategy, growth strategy, product discovery, product analytics, segmentation, activation &amp; onboarding, retention &amp; lifecycle, monetization, pricing &amp; packaging, experimentation / A/B testing, product-led growth, three-sided marketplaces, payments, user research.</p>
-<p><b>technical:</b> SQL, python, AI agents, AI prototyping, cursor.</p>
-<p><b>AI tools:</b> claude, chatGPT, perplexity, granola, notion AI, superhuman AI.</p>
-<p><b>fellowships &amp; advising:</b> somosVC, onDeck; advisor — buenTrip VC, agora accelerator.</p>
-<p><b>languages &amp; authorization:</b> english, spanish, french; U.S./ecuador dual citizen; mexico work authorization.</p>
+<p><b>Product:</b> product strategy, growth strategy, product discovery, product analytics, segmentation, activation &amp; onboarding, retention &amp; lifecycle, monetization, pricing &amp; packaging, experimentation / A/B testing, product-led growth, three-sided marketplaces, payments, user research.</p>
+<p><b>Technical:</b> SQL, Python, AI agents, AI prototyping, Cursor.</p>
+<p><b>AI tools:</b> Claude, ChatGPT, Perplexity, Granola, Notion AI, Superhuman AI.</p>
+<p><b>Fellowships &amp; advising:</b> SomosVC, OnDeck; Advisor — BuenTrip VC, Agora Accelerator.</p>
+<p><b>Languages &amp; authorization:</b> English, Spanish, French; U.S./Ecuador dual citizen; Mexico work authorization.</p>
 
 <a class="dl" href="CarlosDuchicela_Resume.pdf" data-goatcounter-click="resume-pdf:resume-view">download the pdf ↓</a>
+
+<footer class="closing">
+<div class="cname">Carlos Duchicela</div>
+<p>email: <a href="mailto:carlosduchicela@gmail.com" data-goatcounter-click="email-click:resume">carlosduchicela@gmail.com</a></p>
+<p><a href="https://www.linkedin.com/in/cduchicela" data-goatcounter-click="linkedin-click:resume">linkedin</a><span class="sep">·</span><a href="https://github.com/carlosluisduchicela" data-goatcounter-click="github-click:resume">github</a><span class="sep">·</span><a href="CarlosDuchicela_Resume.pdf" data-goatcounter-click="resume-pdf:resume-view">resume pdf</a></p>
+</footer>
 </div>
 
 <script data-goatcounter="https://carlosluisduchicela.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
