@@ -51,7 +51,9 @@
   .warnbox { background: var(--warn-soft); border-left: 4px solid var(--warn); border-radius: 0 10px 10px 0; padding: 18px 22px; font-size: clamp(14px, 1.6vw, 18.5px); line-height: 1.5; max-width: 72ch; margin-top: 18px; }
   .foot { margin-top: auto; display: flex; justify-content: space-between; align-items: center; font-family: Helvetica, Arial, sans-serif; font-size: 12px; color: var(--muted); padding-top: 24px; }
   .nav { position: fixed; right: 18px; bottom: 14px; display: flex; gap: 8px; z-index: 10; }
-  .nav button { font-family: Helvetica, Arial, sans-serif; font-size: 13px; border: 1px solid var(--line); background: #fff; color: var(--ink); border-radius: 999px; padding: 7px 14px; cursor: pointer; }
+  .nav button { font-family: Helvetica, Arial, sans-serif; font-size: 13px; border: 1px solid var(--line); background: #fff; color: var(--ink); border-radius: 999px; padding: 7px 14px; min-height: 44px; min-width: 44px; cursor: pointer; }
+  .nav button:disabled { opacity: .35; cursor: default; }
+  .nav button:disabled:hover { border-color: var(--line); color: var(--ink); }
   .nav button:hover { border-color: var(--accent); color: var(--accent); }
   .rule { width: 56px; height: 3px; background: var(--accent); margin: 20px 0 24px; }
   @media (max-height: 760px) {
@@ -71,7 +73,7 @@
   .sitehdr a:hover{color:var(--accent)}
   .sitehdr .hdr-r a{margin-left:16px}
   .execsum{max-width:880px;margin:0 auto;padding:28px 26px 8px;font-family:Georgia,"Liberation Serif",serif}
-  .execsum summary{font-family:Helvetica,Arial,sans-serif;font-size:13px;letter-spacing:2.2px;text-transform:uppercase;color:var(--accent);cursor:pointer;margin-bottom:8px}
+  .execsum h2{font-family:Helvetica,Arial,sans-serif;font-size:13px;letter-spacing:2.2px;text-transform:uppercase;color:var(--accent);margin-bottom:8px}
   .execsum p{font-size:17px;line-height:1.55;margin:0 0 12px;max-width:62ch}
   .execsum .lab{font-family:Helvetica,Arial,sans-serif;font-size:11.5px;letter-spacing:2px;text-transform:uppercase;color:var(--accent);font-weight:700;display:block;margin:16px 0 4px}
   .closeblock{max-width:880px;margin:0 auto;padding:44px 26px 90px}
@@ -79,24 +81,22 @@
   .cb-btn{display:inline-block;border:1px solid var(--accent);color:var(--accent);text-decoration:none;padding:10px 18px;margin:0 10px 8px 0;font-family:Helvetica,Arial,sans-serif;font-size:15px;font-weight:600;border-radius:999px;background:#fff}
   .nextteaser{font-family:Helvetica,Arial,sans-serif;font-size:13px;color:var(--muted);margin-top:22px}
   @media(max-width:720px){.slide{padding-top:12vh}}
+  @media (prefers-reduced-motion: reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
 <header class="sitehdr"><a href="/">&#8592; carlosluis duchicela</a><span class="hdr-r"><a href="/resume/view.html" data-goatcounter-click="resume-view:case-header">resume</a><a href="mailto:carlosduchicela@gmail.com" data-goatcounter-click="email-click:case-header">email</a></span></header>
-<details class="execsum">
-<summary>executive summary</summary>
+<section class="execsum" aria-label="executive summary">
+<h2>executive summary</h2>
 <span class="lab">the problem</span>
-<p>ai reply drafts get judged on acceptance, and acceptance rewards hiding the hardest legal work. suppress contract-review drafts and acceptance rises from 31.81% to 41.93% — a ten-point "improvement" with no change in any legal outcome. one drafting behavior is being asked to serve four different jobs, and it serves the hardest one worst.</p>
+<p>ai reply drafts get judged on acceptance, and acceptance rewards hiding the hardest legal work: suppress contract-review drafts and acceptance rises from 31.81% to 41.93% — with no change in any legal outcome. one drafting behavior is being asked to serve four different jobs, and it serves the hardest one worst.</p>
 <span class="lab">the answer</span>
-<p>split drafting by job. preserve grounded answers for policy and FAQ work, 46% of drafts. generate next-action replies for standard paper, 21%. give contract review, 26%, decision-aware help and an empty, nonblocking composer. clarify or reclassify the remaining 7%, with no proactive substantive answer.</p>
+<p>split drafting by job. preserve grounded answers for policy and FAQ work, 46% of drafts; generate next-action replies for standard paper, 21%; give contract review, 26%, decision-aware help and an empty, nonblocking composer; and clarify or reclassify the remaining 7%.</p>
 <span class="lab">the evidence</span>
-<p>policy drafts are sent as-is or lightly edited 61% of the time with knowledge banks configured, against 14% without: the lever is verified knowledge coverage. contract review runs the other way: 85% of its drafts are removed and 3% are sent. one account's team removes 88% of its contract drafts, about 803 a month, ten to twenty team-hours of deletion work.</p>
-<span class="lab">the trade-off</span>
-<p>no unrestricted substantive contract-review auto-send, no silent learning from sent replies, no per-account forks. auto-send earns its place only at 99% or better audited material correctness with zero critical failures. if a customer demands the gates be waived, the recommendation is to hold the floor and take the renewal risk.</p>
-<span class="lab">how it gets measured</span>
-<p>net legal-team active minutes per incoming issue govern, with appropriate next action within the workflow's SLA as co-primary, adjudicated against the customer's legal owner's rubric. acceptance becomes a diagnostic, never a headline. richer assistance graduates only on a cut of at least 15% in net active minutes with no regression in the co-primary. guardrails read at four weeks, starting with boundary integrity: zero unauthorized disclosures.</p>
+<p>policy drafts are sent as-is or lightly edited 61% of the time with knowledge banks configured, against 14% without. contract review runs the other way: 85% of its drafts are removed and 3% are sent.</p>
+<p><strong>richer assistance graduates only on a cut of at least 15% in net active minutes, with no regression in the co-primary.</strong></p>
 <p class="sumlinks"><a href="#deck">read the full case &#8595;</a> &middot; <a href="sandstone-prototype.html">the prototype</a></p>
-</details>
+</section>
 <div class="deck" id="deck">
 
 <section class="slide active">
@@ -233,11 +233,16 @@
 </div>
 <script>
   const slides = [...document.querySelectorAll(".slide")];
+  const prevBtn = document.getElementById("prevBtn");
+  const nextBtn = document.getElementById("nextBtn");
   let i = 0;
   function show(n) {
     i = Math.max(0, Math.min(slides.length - 1, n));
     slides.forEach((s, k) => s.classList.toggle("active", k === i));
+    prevBtn.disabled = i === 0;
+    nextBtn.disabled = i === slides.length - 1;
   }
+  show(0);
   document.getElementById("nextBtn").addEventListener("click", () => show(i + 1));
   document.getElementById("prevBtn").addEventListener("click", () => show(i - 1));
   document.addEventListener("keydown", e => {
