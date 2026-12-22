@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>proton lumo — growth strategy</title>
+<style>
+  :root{--paper:#f7f5ef;--ink:#101014;--muted:#6f6f6f;--line:#d8d4c8;--blue:#002fa7}
+  *{box-sizing:border-box} html{scroll-snap-type:y proximity}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;line-height:1.55;font-variant-numeric:tabular-nums}
+  .slide{min-height:94vh;scroll-snap-align:start;display:flex;flex-direction:column;justify-content:center;max-width:880px;margin:0 auto;padding:56px 26px;border-bottom:1px solid var(--line)}
+  .k{font-size:12px;letter-spacing:.28em;text-transform:uppercase;color:var(--blue);font-weight:700}
+  h1{font-size:clamp(38px,6.5vw,64px);line-height:1.02;letter-spacing:-.03em;margin:14px 0 10px}
+  h2{font-size:clamp(28px,4.5vw,44px);line-height:1.08;letter-spacing:-.025em;margin:12px 0 12px}
+  p{font-size:19px;max-width:56ch;margin:0 0 10px}
+  .big{font-size:clamp(52px,9vw,96px);font-weight:800;letter-spacing:-.04em;line-height:1;color:var(--blue)}
+  .row{display:flex;gap:44px;flex-wrap:wrap;margin-top:14px}
+  .stat .n{font-size:34px;font-weight:800;letter-spacing:-.02em}.stat .l{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;max-width:24ch}
+  ul{font-size:18.5px;margin:6px 0;padding-left:20px} li{margin:0 0 9px;max-width:58ch}
+  table{border-collapse:collapse;font-size:16.5px;margin-top:8px} td,th{border-bottom:1px solid var(--line);padding:8px 22px 8px 0;text-align:left;vertical-align:top}
+  .foot{font-size:13px;color:var(--muted);margin-top:22px}
+  a{color:var(--blue)}
+  .topbar{position:fixed;top:0;left:0;right:0;z-index:50;background:rgba(247,245,239,.95);border-bottom:1px solid #d8d4c8;padding:9px 18px;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:13px}.topbar a{color:#101014;text-decoration:none;font-weight:600}.topbar a:hover{color:#002fa7}.topbar .sq{display:inline-block;width:10px;height:10px;background:#002fa7;margin-right:10px}body{padding-top:38px}
+  @media(max-width:720px){table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;font-size:14.5px}td,th{padding:7px 14px 7px 0}}
+  @media print{html{scroll-snap-type:none}.slide{min-height:auto;page-break-after:always;padding:44px 26px}.topbar{display:none}body{padding-top:0}}
+</style>
+</head>
+<body><div class="topbar"><span class="sq"></span><a href="https://carlosluisduchicela.github.io/#cases">&#8592; carlosluis duchicela — case work</a></div>
+
+<section class="slide">
+<div class="k">proton lumo · head of growth case</div>
+<h1>lumo growth strategy</h1>
+<p>fix the free path, reset paid ads, and pilot one subscriber offer.</p>
+<p class="foot">carlosluis duchicela · the deck, as a page. the wireframe prototype is linked from the last slide.</p>
+</section>
+
+<section class="slide">
+<div class="k">01 · recommended strategy</div>
+<h2>convert more existing demand into paying customers</h2>
+<p>fix signup and return paths, test ads around useful tasks, and pilot add-ons for eligible proton subscribers.</p>
+<table>
+<tr><th>growth priority</th><th>why prioritize it</th><th>first action</th></tr>
+<tr><td>improve paid acquisition returns</td><td>ads: 40% of signups. &lt;5% of two-minute buyers.</td><td>review campaign economics. test an ad and matching task.</td></tr>
+<tr><td>increase repeat use</td><td>45% of trying accounts never return after day 1.</td><td>fix free signup and chat resume. test one relevant task starter.</td></tr>
+<tr><td>grow subscriber revenue</td><td>add-ons: 60% of ARR; the eligible subscriber count is unknown.</td><td>count the subscribers who can be billed. prepare one Q2 offer.</td></tr>
+</table>
+<p style="margin-top:14px">first scope: free signup and current-business order correctness. no new B2B platform. cost the first release and tests before committing further capacity.</p>
+</section>
+
+<section class="slide">
+<div class="k">02 · growth model</div>
+<h2>put each product change on the user's actual journey</h2>
+<p>the plan tests useful return, demand for paid capacity and eligible subscriber reach.</p>
+<ul>
+<li><b>acquisition</b> — organic, direct, paid and partner → or buy now.</li>
+<li><b>the journey:</b> try as guest → complete a useful task → save chat (free is optional) → return for another task → request paid capacity.</li>
+<li><b>the tests on it:</b> task starter (task completion: ?) · save and resume (signup and return: ?) · second useful task within 30 days (?) · offer at a paid limit (purchase rate: ?).</li>
+<li><b>existing proton customer:</b> current proton account → plus: new buyer · add-on: existing payer · included: no new sale. eligible subscribers: ?</li>
+</ul>
+<p>extra plus buyers = new accounts × eligible share × conversion gain. extra add-on buyers = subscriptions reached that can add lumo × purchase-rate gain.</p>
+</section>
+
+<section class="slide">
+<div class="k">03 · commercial scenarios</div>
+<h2>~$323k year-end ARR; ~$99k earned during year 1</h2>
+<p>ARR = december recurring revenue × 12. later buyers contribute fewer months to year 1 revenue.</p>
+<table>
+<tr><th>case</th><th>conversion lift / eligible subscribers</th><th>year-end ARR</th><th>year 1 revenue</th></tr>
+<tr><td>conservative</td><td>plus +0.375pp · add-on: 100k × +0.5pp</td><td>~$162k</td><td>~$50k</td></tr>
+<tr><td>base</td><td>plus +0.75pp · add-on: 100k × +1pp</td><td>~$323k</td><td>~$99k</td></tr>
+<tr><td>upside</td><td>plus +1.5pp · add-on: 250k × +1pp</td><td>~$696k</td><td>~$211k</td></tr>
+</table>
+<p style="margin-top:14px">base year-end ARR: ~$224k plus + ~$99k add-on. assume purchases one month after exposure, with half a month of revenue at first. people reached in december buy in year 2. these are revenue estimates before costs.</p>
+</section>
+
+<section class="slide">
+<div class="k">04 · paid acquisition</div>
+<h2>buy ads around one real task; scale only what pays back</h2>
+<p>test search and a newsletter around one task: drafting a client update from notes.</p>
+<table>
+<tr><th>priority</th><th>what we test</th><th>why it could work</th></tr>
+<tr><td>campaign review</td><td>track purchases after 30 and 60 days. compare revenue with ads and service costs.</td><td>keep campaigns that pay back. fix or stop the rest.</td></tr>
+<tr><td>capture search intent</td><td>ad: “draft a client update from notes.” open that task, ready for their notes.</td><td>users try the work they came for before pricing.</td></tr>
+<tr><td>create demand</td><td>show a consultant turning notes into a client update in one newsletter.</td><td>reach people who send regular client updates.</td></tr>
+</table>
+<p style="margin-top:14px">20k ad signups yield &lt;38 immediate buyers per month. later purchases remain unknown. expand campaigns when added revenue covers ad and serving costs.</p>
+</section>
+
+<section class="slide">
+<div class="k">05 · first-year plan</div>
+<h2>ship the free fix in Q1; the subscriber pilot lands in Q2</h2>
+<p>help users finish, save and repeat useful work. then send more suitable paid and proton traffic through it.</p>
+<table>
+<tr><th>qtr</th><th>change we ship</th><th>user change</th><th>modeled output</th></tr>
+<tr><td>Q1</td><td>free signup saves the selected chat. test client-update help + search ad.</td><td>more users save work and return.</td><td>~26 plus / 0 add-on · ~$3k ending ARR</td></tr>
+<tr><td>Q2</td><td>offer lumo to drive subscribers. test newsletter and project trial.</td><td>more users try plus. more add-on purchases.</td><td>~394 plus / 100 add-on · ~$62k ending ARR</td></tr>
+<tr><td>Q3</td><td>expand product and ad winners. test shared answers and templates.</td><td>more suitable users complete useful work.</td><td>~722 plus / 300 add-on · ~$182k ending ARR</td></tr>
+<tr><td>Q4</td><td>help buyers use paid features. reduce serving and billing failures.</td><td>paid customers stay as new buyers join.</td><td>~788 plus / 450 add-on · ~$323k ending ARR</td></tr>
+</table>
+<p style="margin-top:14px">at full rollout, the assumed conversion gain adds ~263 plus buyers per month. earlier paying cohorts stay subscribed as new buyers join, building recurring revenue.</p>
+</section>
+
+<section class="slide">
+<div class="k">06 · onboarding audit</div>
+<h2>free signup becomes an unexpected purchase decision</h2>
+<p>45% of daily users are guests. saving their work should lead to free account creation and back to the same chat.</p>
+<ul>
+<li><b>1 · free intent meets a paid checkout.</b> what the user clicked: create free opens free account creation. where it landed: return users to the chat they chose.</li>
+<li><b>2 · save does not explain what users keep.</b> offer “save this chat” after a useful result. state what persists and for how long.</li>
+<li><b>3 · business order makes access hard to interpret.</b> name the selected plan and lumo access. show the full charge and renewal.</li>
+</ul>
+</section>
+
+<section class="slide">
+<div class="k">07 · three product experiments</div>
+<h2>test task suggestions, saved chats and a trial at a real limit</h2>
+<p>help users get a useful result, return to the same work and try extra capacity when they need it. 45% of accounts that try lumo never return after signup day.</p>
+<ul>
+<li><b>1 · find a useful first task:</b> “draft a client update — confirmed progress / blockers — own notes or fictional sample. review the draft.” measure: second useful task within 30 days.</li>
+<li><b>2 · keep work for next time:</b> “your client update — keep this chat for next time. save this chat · free.” sign in / continue as guest. measure: more guests save their chat and return to use it.</li>
+<li><b>3 · try needed plus capacity:</b> “create project: client b — one free project already in use. try plus for 7 days / keep free · no card. no automatic charge.” measure: 60-day revenue less costs per account assigned to test.</li>
+</ul>
+<p>75 extra plus buyers per 10k eligible accounts → ~$224k year-end ARR. test all three changes against fixed free signup.</p>
+</section>
+
+<section class="slide">
+<div class="k">08 · existing proton subscribers</div>
+<h2>sell lumo as an add-on to existing proton customers</h2>
+<p>add-ons generate 60% of lumo ARR. test an offer in drive for people working on a client update. test with paying customers who can add lumo: “lumo already included? open it free.” those customers are outside this sales test.</p>
+<table>
+<tr><th>when</th><th>what the customer sees</th></tr>
+<tr><td>1 · while using drive</td><td>“draft a client update with lumo.” show this suggestion beside relevant notes.</td></tr>
+<tr><td>2 · after choosing to try lumo</td><td>choose which notes to use and review the result. keep the chat for the next client update.</td></tr>
+<tr><td>3 · at a paid limit</td><td>keep the proton plan. offer lumo at its current price. show amount due, billing period and renewal.</td></tr>
+</table>
+<p style="margin-top:14px">pilot in one existing product in month 4, with a comparison group. stop if it hurts the main product, reaches too few people, or doesn't pay back.</p>
+</section>
+
+<section class="slide">
+<div class="k">09 · two organic mechanisms</div>
+<h2>test sharing as a source of new, returning users</h2>
+<ul>
+<li><b>a · share an answer:</b> reviewed supplier comparison — selected facts, without the source chat. “adapt this comparison”: recipient adds their own criteria and compares their suppliers. returns for another task within 30 days; may share a new comparison.</li>
+<li><b>b · share a template:</b> client-update template — progress, blockers, dates and open questions. “use this template”: recipient supplies their own notes and creates a client update. returns with new facts within 30 days; may share an improved template.</li>
+</ul>
+<p>18 users who stay per 1,000 eligible users in a 90-day pilot (assumed rates) — near-free acquisition, not a loop: 0.018 new sharers per sharer vs the 1.0 a loop needs. no revenue booked.</p>
+</section>
+
+<section class="slide">
+<div class="k">10 · execution and accountability</div>
+<h2>the first month has owners and exit criteria</h2>
+<p>product owns repeat use, marketing owns ad returns, and commerce with drive owns the subscriber offer.</p>
+<table>
+<tr><th>risk and owner</th><th>what would change the plan</th><th>response</th></tr>
+<tr><td>users do not return — product</td><td>a useful first result still fails to bring users back</td><td>change the task or experience before buying more traffic</td></tr>
+<tr><td>ads do not pay back — marketing</td><td>mature customer value fails to cover ad and serving costs</td><td>fix the ad or destination. stop proven losing campaigns</td></tr>
+<tr><td>too few suitable subscribers — commerce and drive</td><td>too few subscribers can buy. drive retention worsens</td><td>reduce or stop the offer. test a different customer task</td></tr>
+</table>
+<p style="margin-top:14px">proposed team: 1 PM, 2 engineers and 0.5 designer, with shared marketing and commerce. first 30 days: free signup fixed, task/search tests live, subscriber pilot sized and costed.</p>
+<p class="foot">carlosluis duchicela · the wireframe prototype: <a href="proton-lumo-wireframes.html">the wireframe prototype</a> · back to <a href="../index.html#cases">the site</a>.</p>
+</section>
+
+<script data-goatcounter="https://carlosluisduchicela.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script>
+document.addEventListener('click', function(e){
+  var a = e.target.closest ? e.target.closest('a') : null;
+  if(!a || !window.goatcounter || !goatcounter.count) return;
+  var href = a.getAttribute('href') || '';
+  var label = '';
+  if (href.indexOf('CarlosDuchicela_Resume.pdf') > -1) label = 'event:resume-download';
+  else if (href.indexOf('mailto:') === 0) label = 'event:email-click';
+  else if (href.indexOf('http') === 0) label = 'event:outbound:' + href.replace(/^https?:\/\//,'').split('/')[0];
+  else if (href.indexOf('.html') > -1) label = 'event:page-open:' + href.split('/').pop();
+  if (label) goatcounter.count({path: label, event: true});
+});
+</script>
+</body>
+</html>

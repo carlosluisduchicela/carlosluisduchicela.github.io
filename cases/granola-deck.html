@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>granola — the bridge from talk to work</title>
+<style>
+  :root{--paper:#f7f5ef;--ink:#101014;--muted:#6f6f6f;--line:#d8d4c8;--blue:#002fa7}
+  *{box-sizing:border-box} html{scroll-snap-type:y proximity}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;line-height:1.55;font-variant-numeric:tabular-nums}
+  .slide{min-height:94vh;scroll-snap-align:start;display:flex;flex-direction:column;justify-content:center;max-width:880px;margin:0 auto;padding:56px 26px;border-bottom:1px solid var(--line)}
+  .k{font-size:12px;letter-spacing:.28em;text-transform:uppercase;color:var(--blue);font-weight:700}
+  h1{font-size:clamp(38px,6.5vw,64px);line-height:1.02;letter-spacing:-.03em;margin:14px 0 10px}
+  h2{font-size:clamp(28px,4.5vw,44px);line-height:1.08;letter-spacing:-.025em;margin:12px 0 12px}
+  p{font-size:19px;max-width:56ch;margin:0 0 10px}
+  .big{font-size:clamp(52px,9vw,96px);font-weight:800;letter-spacing:-.04em;line-height:1;color:var(--blue)}
+  .row{display:flex;gap:44px;flex-wrap:wrap;margin-top:14px}
+  .stat .n{font-size:34px;font-weight:800;letter-spacing:-.02em}.stat .l{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;max-width:24ch}
+  ul{font-size:18.5px;margin:6px 0;padding-left:20px} li{margin:0 0 9px;max-width:58ch}
+  table{border-collapse:collapse;font-size:16.5px;margin-top:8px} td,th{border-bottom:1px solid var(--line);padding:8px 22px 8px 0;text-align:left;vertical-align:top}
+  .foot{font-size:13px;color:var(--muted);margin-top:22px}
+  a{color:var(--blue)}
+  .topbar{position:fixed;top:0;left:0;right:0;z-index:50;background:rgba(247,245,239,.95);border-bottom:1px solid #d8d4c8;padding:9px 18px;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:13px}.topbar a{color:#101014;text-decoration:none;font-weight:600}.topbar a:hover{color:#002fa7}.topbar .sq{display:inline-block;width:10px;height:10px;background:#002fa7;margin-right:10px}body{padding-top:38px}
+  @media(max-width:720px){table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;font-size:14.5px}td,th{padding:7px 14px 7px 0}}
+  @media print{html{scroll-snap-type:none}.slide{min-height:auto;page-break-after:always;padding:44px 26px}.topbar{display:none}body{padding-top:0}}
+</style>
+</head>
+<body><div class="topbar"><span class="sq"></span><a href="https://carlosluisduchicela.github.io/#cases">&#8592; carlosluis duchicela — case work</a></div>
+
+<section class="slide">
+<div class="k">granola · growth case</div>
+<h1>the bridge from talk to work</h1>
+<p>capture → enhance → note → work conversion → shared artifact → team pull → expansion. two friction points decide whether the chain holds: note→work conversion, and shared artifact→team pull.</p>
+<p class="foot">the deck, as a page. the three-state prototype is linked from the prototype slide.</p>
+</section>
+
+<section class="slide">
+<div class="k">01 · executive summary</div>
+<h2>the strategy for team adoption</h2>
+<ul>
+<li><b>why this first:</b> fixes the highest-leverage break — note→work conversion. leverages existing product strengths. precondition for reach + team growth.</li>
+<li><b>what we build:</b> a workflow layer for recurring high-value meetings — detection + defaults, outputs + memory.</li>
+<li><b>how we know it works:</b> more work gets completed, shared, and repeated — more execution-ready notes, more repeated workflows per workspace.</li>
+</ul>
+</section>
+
+<section class="slide">
+<div class="k">02 · framework</div>
+<h2>capture, operationalize, expand (COE)</h2>
+<ul>
+<li><b>capture</b> — individual value from transcripts and raw notes.</li>
+<li><b>operationalize</b> — from note to execution-ready artifact via recipes.</li>
+<li><b>expand</b> — reaching the team through shared artifacts.</li>
+</ul>
+<p>the expansion engine: teammate value → workflow reuse → team adoption.</p>
+</section>
+
+<section class="slide">
+<div class="k">03 · latent execution potential</div>
+<h2>the raw ingredients already exist</h2>
+<p>audio / transcript → structured note → templates → recipes → destinations → workflow memory.</p>
+<p>granola's power isn't in building more AI; it's in composing these layers into a default execution system. <b>opportunity = composition, not capability expansion.</b></p>
+</section>
+
+<section class="slide">
+<div class="k">04 · growth model</div>
+<h2>identifying critical value leakage</h2>
+<p>capture → enhance → recipe → route → shared → repeat → adopt. three leakages:</p>
+<ul>
+<li><b>individual leakage</b> — value stays trapped in the note because recipes/routing are optional. symptom: recipes and routing are manual decisions.</li>
+<li><b>expansion leakage</b> — outputs reach surfaces but fail to create teammate pull. symptom: outputs are not recipient-optimized enough.</li>
+<li><b>team leakage</b> — no durable habit due to workflow friction and invisibility. symptom: workflows are not reusable or visible across roles.</li>
+</ul>
+</section>
+
+<section class="slide">
+<div class="k">05 · the bottleneck</div>
+<h2>workflow conversion is the primary first-order bottleneck</h2>
+<table>
+<tr><th>hypothesis</th><th>likely signal</th><th>implication</th><th>why not first?</th></tr>
+<tr><td>note value weak</td><td>likely strong note value based on user pattern and satisfaction</td><td>note quality is NOT the main break in growth</td><td>possible, but less likely given current user behavior</td></tr>
+<tr><td>workflow conversion weak</td><td>manual routing and optional recipes for recurring meetings</td><td><b>priority: the first-order activation bottleneck</b></td><td>—</td></tr>
+<tr><td>reach expansion weak</td><td>shared contexts exist but are not defaulted or optimized</td><td>downstream bottleneck; requires activation first</td><td>depends on prior conversion to be effective</td></tr>
+<tr><td>team expansion weak</td><td>lack of teammate pull or reusable multi-user defaults</td><td>expansion depends on individual activation</td><td>important, but downstream from workflow activation</td></tr>
+</table>
+<p style="margin-top:14px">if note satisfaction is already high, workflow conversion becomes the more likely first-order bottleneck. the chosen constraint must unlock both activation and expansion.</p>
+</section>
+
+<section class="slide">
+<div class="k">06 · two moments that matter</div>
+<h2>note to work, and artifact to team pull</h2>
+<ul>
+<li><b>moment 1 — from note value to work:</b> converts latent value → actionable output (the activation unlock). template usage · recipe invocation: contextual trigger → workflow logic → structured SOR data.</li>
+<li><b>moment 2 — from shared artifact to team pull:</b> converts output → organizational value (the expansion unlock). shared-surface insertion → repeat workflow → repeat across team: habit loop → multi-user adoption.</li>
+</ul>
+</section>
+
+<section class="slide">
+<div class="k">07 · constraint hierarchy</div>
+<h2>causal dependencies for growth</h2>
+<ul>
+<li><b>product-system:</b> toolkit vs composed workflow.</li>
+<li><b>ux / activation:</b> too much manual orchestration.</li>
+<li><b>behavioral:</b> power-user behavior not default enough.</li>
+<li><b>reach:</b> outputs fail to drive recipient action.</li>
+<li><b>expansion:</b> no multi-user workflow adoption.</li>
+<li><b>monetization:</b> premium value depends on activation.</li>
+</ul>
+<p>strategic causality: activation and behavioral defaults must be solved first to reach expansion or monetization. the binding constraint: premium/business value depends on workflow activation, but those behaviors are not default enough.</p>
+</section>
+
+<section class="slide">
+<div class="k">08 · recommendation</div>
+<h2>meeting-to-execution workflows</h2>
+<p>meeting type → template → enhanced note → recipe chain → system route → recipient-optimized output, held in workflow memory.</p>
+<p>the strategy shifts from generic routing to system route (structured data for the SOR) and recipient-optimized output (share-ready artifacts for the team). the product knows exactly what the team needs to see.</p>
+</section>
+
+<section class="slide">
+<div class="k">09 · execution strategy: mvp wedge</div>
+<h2>a high-signal, low-cost entry point</h2>
+<table>
+<tr><th>commercial workflows (external-facing value)</th><th>default outputs</th><th>destination</th></tr>
+<tr><td>customer discovery</td><td>TLDR, pains, issues, next steps</td><td>CRM</td></tr>
+<tr><td>product demo</td><td>summary, objections, comms</td><td>CRM</td></tr>
+<tr><td>onboarding</td><td>action items, setup summary</td><td>CRM / PM</td></tr>
+</table>
+<table>
+<tr><th>internal workflows (operational value)</th><th>default outputs</th><th>destination</th></tr>
+<tr><td>sprint planning</td><td>tasks, owners, blockers</td><td>PM tool / slack</td></tr>
+<tr><td>standup</td><td>updates, blockers</td><td>slack</td></tr>
+<tr><td>hiring interview</td><td>candidate summary, decision</td><td>hiring system</td></tr>
+</table>
+<p style="margin-top:14px"><b>why this wedge?</b> high-frequency, repeatable meetings → strong habit potential · clear downstream outputs → measurable conversion · obvious system of record (CRM / slack) → clean routing · low dependency → fast to ship, reversible.</p>
+<p><b>what this wedge proves:</b> phase 1 — more meetings → execution-ready work. phase 2 — workflows become repeatable behavior. does NOT yet test: team expansion or monetization. this wedge isolates conversion + habit before scaling system complexity.</p>
+</section>
+
+<section class="slide">
+<div class="k">10 · 5-phase execution plan</div>
+<h2>prove before you scale</h2>
+<table>
+<tr><th>phase</th><th>name</th><th>product state</th><th>exit signals</th></tr>
+<tr><td>1</td><td>conversion</td><td>MVP wedge</td><td>↑ execution-ready artifacts</td></tr>
+<tr><td>2</td><td>habit</td><td>workflow mode</td><td>↑ repeat workflow usage</td></tr>
+<tr><td>3</td><td>reach</td><td>expansion trigger</td><td>↑ artifacts in slack / CRM</td></tr>
+<tr><td>4</td><td>team</td><td>team expansion</td><td>↑ multi-user workflow usage</td></tr>
+<tr><td>5</td><td>scale</td><td>monetization</td><td>↑ upgrade / limit pressure</td></tr>
+</table>
+<p style="margin-top:14px">effort: phase 1–2 — low cost, high signal (UI + workflow logic). phase 3–4 — moderate cost (distribution, system insertion). phase 5 — highest cost (multi-user + billing).</p>
+</section>
+
+<section class="slide">
+<div class="k">11 · prototype</div>
+<h2>the seamless meeting-to-execution flow</h2>
+<p>see the prototype here: <a href="https://www.figma.com/make/GkgeaAsL0hMq5WtNonKhwA/Build-Three-State-Prototype?t=sLFzN7z8CscZ8y8u-1">the three-state prototype</a>.</p>
+</section>
+
+<section class="slide">
+<div class="k">12 · teammate pull</div>
+<h2>engineering teammate pull via recipient-optimized artifacts</h2>
+<p>user A creates an execution-ready artifact → it lands on a shared surface, optimized for recipient consumption (concise · role-relevant · low-edit · context-rich) → teammate B sees value, adopts the workflow → teammate B creates more artifacts.</p>
+<p>expansion engine: artifacts are the distribution mechanism for the product. by making them useful for the recipient, we create a natural pull for the rest of the team.</p>
+</section>
+
+<section class="slide">
+<div class="k">13 · experiment design</div>
+<h2>testing the MVP wedge</h2>
+<p><b>hypothesis:</b> composed workflows will increase execution-ready and share-ready outputs for recurring, high-value meetings. <b>pilot scope:</b> discovery, demo, onboarding, account management. <b>design:</b> user-level randomized test — control: current note flow; treatment: workflow-composed experience. <b>read windows:</b> 7d conversion · 14d repeat use · 30d reach / teammate pull.</p>
+<table>
+<tr><th>category</th><th>success metric</th><th>target outcome</th><th>what it proves</th></tr>
+<tr><td>primary</td><td>% of eligible notes converted to execution-ready artifacts</td><td>+20% lift in route / output conversion</td><td>users complete more downstream work</td></tr>
+<tr><td>primary</td><td>% of eligible notes converted to share-ready artifacts</td><td>+10% lift in shared insertion</td><td>value escapes the note</td></tr>
+<tr><td>habit</td><td>workflow repeat rate</td><td>+15% lift in recurring workflow use</td><td>workflow becomes routine</td></tr>
+<tr><td>guardrail</td><td>note satisfaction (CSAT)</td><td>maintain ≥4.5</td><td>core note value remains strong</td></tr>
+</table>
+</section>
+
+<section class="slide">
+<div class="k">14 · north star + phase-gate logic</div>
+<h2>weekly execution-ready + share-ready workflows per workspace</h2>
+<p>this metric compounds across users, workflows, and teams. scale only if the wedge proves both conversion and repeatability.</p>
+<ul>
+<li><b>activation:</b> % conversion to execution-ready artifacts.</li>
+<li><b>habit:</b> % repeat workflow use.</li>
+<li><b>expansion:</b> % share-ready artifacts shared to slack / SOR.</li>
+</ul>
+<p><b>phase 1 success thresholds (scale / don't scale):</b> conversion — &gt;40% of eligible notes become work outputs · repeatability — &gt;25% of users reuse the same workflow · satisfaction — CSAT for output quality remains ≥4.5 · reach — shared insertion rate improving directionally.</p>
+</section>
+
+<section class="slide">
+<div class="k">15 · directional economics</div>
+<h2>illustrative impact summary</h2>
+<p>behavioral lifts compound → 2.5x increase in average active seats per workflow cohort. translates to ~1.5k–3k incremental team users → ~500–1.5k monetizable seats → primary driver of ARR expansion.</p>
+<table>
+<tr><th>pathway</th><th>assumptions &amp; ARPU</th><th>est. annual impact</th></tr>
+<tr><td>A: paid retention — habit-driven retention</td><td>7.5k repeat users · 8-10% paid conversion</td><td>$100k – $125k ARR</td></tr>
+<tr><td>B: premium clarity — workflow-value upgrade</td><td>5k–10k upgrades · $14 ARPU/mo</td><td>$840k – $1.68M ARR</td></tr>
+<tr><td>C: team expansion — new seat conversion</td><td>75k–100k exposures · 2-3% conv. · $12-14 ARPU/mo</td><td>$200k – $500k ARR</td></tr>
+</table>
+<p style="margin-top:14px"><b>impact summary (net incremental, after pathway realization + overlap adjustment):</b> conservative case $100k – $250k · base case $600k – $1.2M · upside case $1.5M – $2M+.</p>
+<p class="foot">calculation notes: based on ~500k workflow-eligible users (from 10m total base); derived from +10pt lift in execution-ready outputs and share-ready artifacts. these pathways are not fully additive; base case assumes ~40–60% overlap across pathways to prevent double-counting.</p>
+</section>
+
+<section class="slide">
+<div class="k">16 · deliberate tradeoffs</div>
+<h2>maximizing learning, avoiding premature scaling</h2>
+<table>
+<tr><th>tradeoff</th><th>what we chose</th><th>what we intentionally did not do</th></tr>
+<tr><td>scope (MVP wedge)</td><td>focus on 2–4 high-value meeting types with clear outputs</td><td>broad coverage across all meeting types</td></tr>
+<tr><td>automation vs control</td><td>opinionated defaults (auto-structure, auto-output, suggested routing)</td><td>full user customization upfront</td></tr>
+<tr><td>expansion timing</td><td>delay slack/CRM/system distribution until workflows prove repeatable</td><td>immediate push toward team sharing + invites</td></tr>
+<tr><td>monetization timing</td><td>trigger upgrades only after demonstrated usage + dependency</td><td>early paywalls or generic upsell prompts</td></tr>
+</table>
+</section>
+
+<section class="slide">
+<div class="k">17 · risks</div>
+<h2>reducing the gap between talk and work</h2>
+<table>
+<tr><th>risk</th><th>mitigation strategy</th><th>residual impact</th></tr>
+<tr><td>AI hallucinations</td><td>implement review-first routing for SOR destinations; human-in-the-loop validation</td><td>low risk</td></tr>
+<tr><td>workflow friction</td><td>automated meeting-type detection and zero-setup defaults to minimize cognitive load</td><td>medium risk</td></tr>
+<tr><td>recommendation quality</td><td>trusted defaults &amp; user-editable recipe chains to ensure accuracy and user control</td><td>medium risk</td></tr>
+<tr><td>data privacy</td><td>granular sharing controls and role-aware workflow defaults to preserve private context</td><td>low risk</td></tr>
+</table>
+<p style="margin-top:14px">final thought: granola's next growth unlock is highly likely to come from reducing the friction from meeting intelligence to execution.</p>
+<p class="foot">carlosluis duchicela · back to <a href="../index.html#cases">the site</a>.</p>
+</section>
+
+<script data-goatcounter="https://carlosluisduchicela.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script>
+document.addEventListener('click', function(e){
+  var a = e.target.closest ? e.target.closest('a') : null;
+  if(!a || !window.goatcounter || !goatcounter.count) return;
+  var href = a.getAttribute('href') || '';
+  var label = '';
+  if (href.indexOf('CarlosDuchicela_Resume.pdf') > -1) label = 'event:resume-download';
+  else if (href.indexOf('mailto:') === 0) label = 'event:email-click';
+  else if (href.indexOf('http') === 0) label = 'event:outbound:' + href.replace(/^https?:\/\//,'').split('/')[0];
+  else if (href.indexOf('.html') > -1) label = 'event:page-open:' + href.split('/').pop();
+  if (label) goatcounter.count({path: label, event: true});
+});
+</script>
+</body>
+</html>

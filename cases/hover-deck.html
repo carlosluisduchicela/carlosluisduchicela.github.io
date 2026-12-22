@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>hover — first job, finished</title>
+<style>
+  :root{--paper:#f7f5ef;--ink:#101014;--muted:#6f6f6f;--line:#d8d4c8;--blue:#002fa7}
+  *{box-sizing:border-box} html{scroll-snap-type:y proximity}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;line-height:1.55;font-variant-numeric:tabular-nums}
+  .slide{min-height:94vh;scroll-snap-align:start;display:flex;flex-direction:column;justify-content:center;max-width:880px;margin:0 auto;padding:56px 26px;border-bottom:1px solid var(--line)}
+  .k{font-size:12px;letter-spacing:.28em;text-transform:uppercase;color:var(--blue);font-weight:700}
+  h1{font-size:clamp(38px,6.5vw,64px);line-height:1.02;letter-spacing:-.03em;margin:14px 0 10px}
+  h2{font-size:clamp(28px,4.5vw,44px);line-height:1.08;letter-spacing:-.025em;margin:12px 0 12px}
+  p{font-size:19px;max-width:56ch;margin:0 0 10px}
+  .big{font-size:clamp(52px,9vw,96px);font-weight:800;letter-spacing:-.04em;line-height:1;color:var(--blue)}
+  .row{display:flex;gap:44px;flex-wrap:wrap;margin-top:14px}
+  .stat .n{font-size:34px;font-weight:800;letter-spacing:-.02em}.stat .l{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;max-width:24ch}
+  ul{font-size:18.5px;margin:6px 0;padding-left:20px} li{margin:0 0 9px;max-width:58ch}
+  table{border-collapse:collapse;font-size:16.5px;margin-top:8px} td,th{border-bottom:1px solid var(--line);padding:8px 22px 8px 0;text-align:left;vertical-align:top}
+  .foot{font-size:13px;color:var(--muted);margin-top:22px}
+  a{color:var(--blue)}
+  .topbar{position:fixed;top:0;left:0;right:0;z-index:50;background:rgba(247,245,239,.95);border-bottom:1px solid #d8d4c8;padding:9px 18px;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:13px}.topbar a{color:#101014;text-decoration:none;font-weight:600}.topbar a:hover{color:#002fa7}.topbar .sq{display:inline-block;width:10px;height:10px;background:#002fa7;margin-right:10px}body{padding-top:38px}
+  @media(max-width:720px){table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;font-size:14.5px}td,th{padding:7px 14px 7px 0}}
+  @media print{html{scroll-snap-type:none}.slide{min-height:auto;page-break-after:always;padding:44px 26px}.topbar{display:none}body{padding-top:0}}
+</style>
+</head>
+<body><div class="topbar"><span class="sq"></span><a href="https://carlosluisduchicela.github.io/#cases">&#8592; carlosluis duchicela — case work</a></div>
+
+<section class="slide">
+<div class="k">hover · case presentation</div>
+<h1>first job, finished</h1>
+<p>stop onboarding contractors to hover's product categories; onboard them to finishing one job. make the repeat job visible and available in hover.</p>
+<p class="foot">diagnosis · the bet · the journey · the demo · the decision — carlos duchicela. the prototype is linked from the decision slide.</p>
+</section>
+
+<section class="slide">
+<div class="k">01 · the funnel</div>
+<h2>the largest observed drop is before the first upload</h2>
+<div class="row">
+<div class="stat"><div class="n">100</div><div class="l">smb contractor signups, 12-month window</div></div>
+<div class="stat"><div class="n">32</div><div class="l">upload a first job</div></div>
+<div class="stat"><div class="n">28</div><div class="l">get a result: 87.5% of uploaders</div></div>
+<div class="stat"><div class="n">5</div><div class="l">pay: 17.9% of result recipients</div></div>
+</div>
+<p style="margin-top:18px">exterior photo-scan revenue grew 41% year over year in Q3 2026. that shows demand among current users, not what new signups need.</p>
+<p>we do not know how many of the 68 had a job. if the stages are nested, we also do not know why 23 of 28 result recipients did not pay. hover publicly offers the first three starter projects free, and this cohort's entitlements are unverified. five payers is not an activation rate.</p>
+</section>
+
+<section class="slide">
+<div class="k">02 · before any diagnosis</div>
+<h2>the 68 non-uploaders require a job-readiness diagnosis before a redesign</h2>
+<p>the funnel shows that 68 of 100 never upload a first job, but it doesn't tell us why. there are two problems to explore:</p>
+<ul>
+<li><b>no live job in the first 30 days</b> — without a job, a better capture flow cannot produce a real upload yet. test a sample and a way back when work arrives.</li>
+<li><b>had a live job, but did not upload</b> — look at the actual blocker: first capture, coverage, processing, time, or understanding what the scan is for. test the fix that matches that blocker.</li>
+</ul>
+<p>we do not know the split. rebuild signup, upload and result events with aligned dates; check whether the stages are nested. ask about an active job before either onboarding treatment — keep “no” and “not sure” as answers. interview never-uploaders, one-result contractors and repeat users; observe where a real job stalls.</p>
+</section>
+
+<section class="slide">
+<div class="k">03 · diagnosis: ranked hypotheses</div>
+<h2>what could be stopping the first job?</h2>
+<ul>
+<li><b>quant — what we measured:</b> 100 signups; 32 upload; 28 get a result; 5 pay, subject to nesting. 41% Q3 2026 year-over-year photo-scan revenue growth among current users. no measured no-job versus with-job split.</li>
+<li><b>qual — what users say:</b> users think “scan a house, get measurements.” estimates, materials, design and sales may not be discovered.</li>
+<li><b>h1 — the product bet (the central wager):</b> onboarding gets users to scan, but scanning is not the job. their job is winning work and running it at a profit. contractors in current state may stay with their existing quoting process and not come back.</li>
+<li><b>h2 (unverified):</b> the value sequence is backwards — contractors may not see estimates and proposals until after the scan.</li>
+<li><b>h3:</b> the milestone is the wrong event — getting measurements may not mean a usable quote.</li>
+<li><b>h4:</b> we need to test whether saved job status helps contractors return.</li>
+<li><b>h5 (the least evidenced):</b> a contractor may not want to learn capture while a homeowner watches.</li>
+</ul>
+<p>some signups had no job to upload. for them, the problem is re-entry when work arrives.</p>
+</section>
+
+<section class="slide">
+<div class="k">04 · the bet and alternatives considered</div>
+<h2>test sample-first against camera-first, using today's entry as the baseline</h2>
+<p>many contractors see measurements but miss estimates and proposals. i want to show them a finished sample to help them start.</p>
+<table>
+<tr><th>arm</th><th>starting action</th><th>why test it</th><th>cost</th></tr>
+<tr><td><b>sample-first</b> — proposed bet</td><td>explores a clearly fictional finished roof job, then starts a real job or skips ahead</td><td>shows measurements, quantities, estimates and proposals before the first scan</td><td>adds a step for a contractor already at a property</td></tr>
+<tr><td><b>camera-first</b> — challenger</td><td>starts photographing a live property</td><td>skips the preview for a contractor who already has a lead</td><td>may leave the first-time user unsure what useful work follows the measurements</td></tr>
+<tr><td><b>current entry</b> — control</td><td>uses the existing onboarding entry</td><td>shows whether either change beats what users have today</td><td>does not solve the discovery problem</td></tr>
+</table>
+<p style="margin-top:14px">i'd test all three with six to eight contractors per concept. first check comprehension and whether they can start a real job. this does not establish activation lift. phase 0 may change which approach we test first.</p>
+</section>
+
+<section class="slide">
+<div class="k">05 · proposed treatment: sample-first</div>
+<h2>the sample-first route lets ready roofers skip ahead to their real job</h2>
+<p>solo or 2-to-5-person exterior roofing crew with a live homeowner lead.</p>
+<ul>
+<li><b>step 1 — pick a goal:</b> quote a roof, plan materials, or show options.</li>
+<li><b>step 2 — see the sample:</b> compare measurements, quantities, estimate and homeowner view. bypassable.</li>
+<li><b>step 3 — start real job:</b> create a new job with its own property context.</li>
+<li><b>step 4 — capture:</b> take photos, use eligible existing photos, or invite capture.</li>
+<li><b>step 5 — review the quote:</b> add contractor prices; review before preview.</li>
+<li><b>step 6 — resume work:</b> resume work across new, in progress, needs action, and awaiting customer.</li>
+</ul>
+<p><b>bypass:</b> step 2 → step 3 — has a job ready now? skip the sample and go straight to start real job. <b>branch:</b> step 3 → step 4 — optional practice after start real job, rejoining at capture whether taken or skipped. <b>no job yet:</b> step 1 → step 3 — explore the fictional sample, save a shortcut or opt-in reminder; return to start real job only when a real lead exists.</p>
+<p>the route adapts to the contractor's situation: a roofer with a live job skips the sample, a roofer without one gets a way back.</p>
+</section>
+
+<section class="slide">
+<div class="k">06 · agentic thinking</div>
+<h2>the contractor maintains control of what the homeowner sees — and gets drafting assistance from the agent</h2>
+<p>the system prepares quantities and scope, checks for missing inputs, and waits for review.</p>
+<ul>
+<li><b>what the agent drafts:</b> quantities and scope from the result, coverage checks on the capture, a follow-up draft from the job state. each draft carries its basis.</li>
+<li><b>what only the contractor does:</b> send to a homeowner. commit a price. alter a measurement. purchase materials. sign anything. claim compliance.</li>
+</ul>
+<p>example labels from the real-job estimate: roof area and quantities, 2,350 sq ft simulated result — <i>from measurement</i> · underlayment and flashing, drafted for a site check — <i>suggested</i> · material, labor and disposal rates, typed in by the contractor — <i>you entered</i> · estimate total, blocked until costs are real and review is done — <i>needs review</i> · final estimate, checked by the contractor — <i>reviewed</i>.</p>
+<p>the trace shows what the system prepared and which contractor inputs are still missing.</p>
+</section>
+
+<section class="slide">
+<div class="k">07 · the demo</div>
+<h2>let's go look at the prototype</h2>
+<p>the working prototype walks the sample-first route end to end: the fictional sample, the real job, capture, the estimate the agent drafts from the contractor's own prices, and the follow-up that waits for his tap.</p>
+<p><a href="hover-prototype.html">the prototype</a></p>
+</section>
+
+<section class="slide">
+<div class="k">08 · phase 3: randomized pilot decision</div>
+<h2>FMO-30 is the activation read; quality and cost govern the pilot decision</h2>
+<table>
+<tr><th>outcome</th><th>helps</th><th>misses</th></tr>
+<tr><td>first upload</td><td>fast to count submitted photos</td><td>does not prove usable measurements or reviewed work</td></tr>
+<tr><td>result received</td><td>captures delivery of measurement value</td><td>a result may not yield a finished quote</td></tr>
+<tr><td><b>first meaningful outcome within 30 days (FMO-30) — primary</b></td><td>within 30 days, a real-property result and a reviewed, intent-aligned, measurement-backed scope or estimate</td><td>slower to observe and audit; the window can miss contractors without a live job</td></tr>
+<tr><td>paid conversion</td><td>shows later monetization</td><td>three starter projects are publicly free, with actual cohort entitlements unverified. not an activation measure</td></tr>
+</table>
+<p style="margin-top:14px">population: every randomized eligible new SMB signup, intention-to-treat (ITT). a fictional sample, result view or unreviewed draft does not count; a homeowner send is not required. prespecify the job-ready-at-signup analysis.</p>
+</section>
+
+<section class="slide">
+<div class="k">09 · pilot exit criteria</div>
+<h2>the result we need — and the action it triggers</h2>
+<ul>
+<li><b>scale:</b> reviewed outcomes improve and quality and cost guardrails hold.</li>
+<li><b>iterate:</b> earlier steps improve but reviewed work does not. find the failing step and retest.</li>
+<li><b>stop:</b> too few job-ready users to justify the work, unacceptable cost, an unsupported-price incident, or unauthorized sharing.</li>
+<li><b>guardrails:</b> zero tolerance — unsupported prices and unauthorized sharing. monitor: capture failure and re-scan rate, estimate complaints, support minutes, processing cost per activated org, and margin integrity. economics are measured separately from activation.</li>
+</ul>
+</section>
+
+<section class="slide">
+<div class="k">10 · close</div>
+<h2>test job-first onboarding, but earn the right to build it</h2>
+<p><b>recommendation:</b> compare sample-first and camera-first against today's entry, with a reviewed real-job artifact as the target.</p>
+<p><b>decision gate:</b> first determine who has a real job within 30 days and whether result recipients already finish quotes outside hover.</p>
+<p><b>response:</b> if job-ready users are few, focus on re-entry. if the sample does not clarify value, use the camera-first challenger. if reviewed outcomes fail or safety and cost checks fail, iterate or stop.</p>
+</section>
+
+<section class="slide">
+<div class="k">appendix a1 · testing</div>
+<h2>diagnose demand, test concepts, check feasibility, then randomize</h2>
+<table>
+<tr><th>phase</th><th>what it answers, and what would change the plan</th></tr>
+<tr><td>0 · diagnose</td><td>what share of the 68 had no live job, and what did the 28 do downstream? if result recipients already finish jobs fine outside hover, the post-result thesis dies.</td></tr>
+<tr><td>1 · concept test</td><td>does the finished sample beat camera first and the status quo? 6 to 8 contractors per concept, formative. if the comparison does not show clearer understanding or a workable start to a real job, reconsider sample-first.</td></tr>
+<tr><td>2 · feasibility</td><td>can the agent draft from job state in shadow mode, touching nothing? if drafts need invented prices to look complete, the agent's scope shrinks.</td></tr>
+<tr><td>3 · randomized pilot</td><td>does FMO-30 lift, with every guardrail intact? FMO-30 and guardrails pre-registered. no lift, or a zero-tolerance guardrail trips: stop.</td></tr>
+</table>
+<p style="margin-top:14px">illustrative arithmetic, not a forecast: if first uploads rose 8 points, from 32 to 40 per 100, and if the result rate held at 87.5%, that gives 35 results per 100. 60/90-day sensitivities apply because contractor cadence may exceed 30 days.</p>
+<p>stress case, also not a finding: if 60 of the 68 had no live job in a time-aligned 30-day window, and the 32 uploaders were among the other 40 who did, the first-upload ceiling among the job-ready is about 8 points, not 23.</p>
+<p class="foot">timing note: the funnel covers 12 months. it must be reconstructed as a time-aligned 30-day cohort before the conditional 30-day illustration above can be applied.</p>
+</section>
+
+<section class="slide">
+<div class="k">appendix a2 · edge cases</div>
+<h2>six demo failures show recovery or explicit permission boundaries</h2>
+<table>
+<tr><th>failure</th><th>demo route</th></tr>
+<tr><td>no job today</td><td>welcome → “not yet” → “no job yet”; “save roof quote shortcut”</td></tr>
+<tr><td>bad or missing photo</td><td>“use example photo set” → “why photo 3?” → “retake photo 3” or “keep flagged photo”</td></tr>
+<tr><td>processing fails or takes longer</td><td>presenter: “simulate delay” / “simulate failure”, then “retry processing” or “retake flagged photos”</td></tr>
+<tr><td>the contractor hasn't set prices</td><td>estimate: “not yet entered” and “tax handling”; “prepare customer view” stays disabled until valid</td></tr>
+<tr><td>capture permission is not quote permission</td><td>“access authorized · capture only” → “start photos” → “result access required”</td></tr>
+<tr><td>a follow-up is prepared, not sent</td><td>“returning follow-up” → “review suggested follow-up” → “i reviewed this draft.” before “copy draft” enables</td></tr>
+</table>
+<p style="margin-top:14px">the demo does not show true offline upload recovery, production identity checks, real measurement reconstruction, reminder dispatch, or customer sends.</p>
+<p class="foot">carlosluis duchicela · back to <a href="../index.html#cases">the site</a>.</p>
+</section>
+
+<script data-goatcounter="https://carlosluisduchicela.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script>
+document.addEventListener('click', function(e){
+  var a = e.target.closest ? e.target.closest('a') : null;
+  if(!a || !window.goatcounter || !goatcounter.count) return;
+  var href = a.getAttribute('href') || '';
+  var label = '';
+  if (href.indexOf('CarlosDuchicela_Resume.pdf') > -1) label = 'event:resume-download';
+  else if (href.indexOf('mailto:') === 0) label = 'event:email-click';
+  else if (href.indexOf('http') === 0) label = 'event:outbound:' + href.replace(/^https?:\/\//,'').split('/')[0];
+  else if (href.indexOf('.html') > -1) label = 'event:page-open:' + href.split('/').pop();
+  if (label) goatcounter.count({path: label, event: true});
+});
+</script>
+</body>
+</html>

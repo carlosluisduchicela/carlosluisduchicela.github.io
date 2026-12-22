@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>alpaca — payer learning, verified submission</title>
+<style>
+  :root{--paper:#f7f5ef;--ink:#101014;--muted:#6f6f6f;--line:#d8d4c8;--blue:#002fa7}
+  *{box-sizing:border-box} html{scroll-snap-type:y proximity}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;line-height:1.55;font-variant-numeric:tabular-nums}
+  .slide{min-height:94vh;scroll-snap-align:start;display:flex;flex-direction:column;justify-content:center;max-width:880px;margin:0 auto;padding:56px 26px;border-bottom:1px solid var(--line)}
+  .k{font-size:12px;letter-spacing:.28em;text-transform:uppercase;color:var(--blue);font-weight:700}
+  h1{font-size:clamp(38px,6.5vw,64px);line-height:1.02;letter-spacing:-.03em;margin:14px 0 10px}
+  h2{font-size:clamp(28px,4.5vw,44px);line-height:1.08;letter-spacing:-.025em;margin:12px 0 12px}
+  p{font-size:19px;max-width:56ch;margin:0 0 10px}
+  .big{font-size:clamp(52px,9vw,96px);font-weight:800;letter-spacing:-.04em;line-height:1;color:var(--blue)}
+  .row{display:flex;gap:44px;flex-wrap:wrap;margin-top:14px}
+  .stat .n{font-size:34px;font-weight:800;letter-spacing:-.02em}.stat .l{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;max-width:24ch}
+  ul{font-size:18.5px;margin:6px 0;padding-left:20px} li{margin:0 0 9px;max-width:58ch}
+  table{border-collapse:collapse;font-size:16.5px;margin-top:8px} td,th{border-bottom:1px solid var(--line);padding:8px 22px 8px 0;text-align:left;vertical-align:top}
+  .foot{font-size:13px;color:var(--muted);margin-top:22px}
+  a{color:var(--blue)}
+  .topbar{position:fixed;top:0;left:0;right:0;z-index:50;background:rgba(247,245,239,.95);border-bottom:1px solid #d8d4c8;padding:9px 18px;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:13px}.topbar a{color:#101014;text-decoration:none;font-weight:600}.topbar a:hover{color:#002fa7}.topbar .sq{display:inline-block;width:10px;height:10px;background:#002fa7;margin-right:10px}body{padding-top:38px}
+  @media(max-width:720px){table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;font-size:14.5px}td,th{padding:7px 14px 7px 0}}
+  @media print{html{scroll-snap-type:none}.slide{min-height:auto;page-break-after:always;padding:44px 26px}.topbar{display:none}body{padding-top:0}}
+</style>
+</head>
+<body><div class="topbar"><span class="sq"></span><a href="https://carlosluisduchicela.github.io/#cases">&#8592; carlosluis duchicela — case work</a></div>
+
+<section class="slide">
+<div class="k">alpaca health · head of product case</div>
+<h1>payer learning and submission verification are two sides of the same authorization delay</h1>
+<p>turn payer escalations into defensible rules — and make every cleared fix verifiable.</p>
+<p class="foot">carlos duchicela · the deck, as a page. the prototype is linked from the last slide.</p>
+</section>
+
+<section class="slide">
+<div class="k">01 · today</div>
+<h2>alpaca resolves escalations after the delay — but rarely prevents the next one</h2>
+<ul>
+<li><b>payer learning:</b> a payer pends a packet. the PA team resolves it by hand. the learning stays inside that one case — the next family waits weeks on the same wall.</li>
+<li><b>clinician submission:</b> the clinician works across two tabs; the fix is a self-attested check-off; the payer catches it weeks later. nobody can prove a fix happened, so the payer becomes the checker of last resort.</li>
+</ul>
+<p>case facts: 130+ practices · 100+ payers · a single pend or denial can delay care by 30 days or more · reauthorization roughly every 6 months.</p>
+</section>
+
+<section class="slide">
+<div class="k">02 · the answer</div>
+<h2>a payer evidence loop upstream and verified submission downstream solve the same problem</h2>
+<ul>
+<li><b>task 1 — payer evidence loop:</b> capture → evidence → rule decision → publish.</li>
+<li><b>task 2 — verified submission:</b> plan → check → finalize → sign → submit, inside the checker, the part of alpaca's product that checks each plan against payer rules before the plan is sent.</li>
+<li><b>what flows back into the next rule review:</b> dismissals (is this warning wrong, or just noisy?) · verified fixes (is this rule workable?) · payer outcomes (promote, hold, or retire).</li>
+</ul>
+<p>payer learning improves the next submission; submission outcomes improve the next rule. north star: days from assessment complete to treatment authorized — its baseline is established in phase 0.</p>
+</section>
+
+<section class="slide">
+<div class="k">03 · alternatives</div>
+<h2>the missing capability is a feedback loop</h2>
+<table>
+<tr><th>alternative</th><th>what it helps</th><th>what it still misses</th></tr>
+<tr><td>better knowledge base</td><td>consistent reference material</td><td>application, evidence quality, expiry — someone still has to know to look</td></tr>
+<tr><td>central rules team</td><td>consistent human decisions</td><td>frontline capture, and feedback from what production actually does</td></tr>
+<tr><td>ai automation</td><td>extraction and drafting speed</td><td>legitimate severity calls — what may block, what may only warn</td></tr>
+<tr><td>more PA capacity</td><td>immediate queue throughput</td><td>prevention — the same causes keep arriving at the queue</td></tr>
+</table>
+<p style="margin-top:14px"><b>selected:</b> the payer evidence loop + verified submission — automated evidence assembly, human governance, workflow-integrated execution. the payer supplies evidence about its requirements. alpaca decides whether to add a warning or required fix in its own product.</p>
+</section>
+
+<section class="slide">
+<div class="k">04 · capture</div>
+<h2>a PA specialist confirms the cause at close-out; only verified payer observations enter rule analysis</h2>
+<ul>
+<li><b>step 1 — the specialist confirms what the payer said.</b> capture happens inside the specialist's existing close-out. confirming creates the escalation record, the structured form every later decision reads.</li>
+<li><b>step 2 — the steward gets evidence, not a ticket.</b></li>
+<li>routing is in the record: an alpaca process error routes to an operations fix — it never becomes payer evidence.</li>
+</ul>
+<p class="foot">screenshots in the prototype: working prototype, fictional data.</p>
+</section>
+
+<section class="slide">
+<div class="k">05 · the evidence bar</div>
+<h2>maya's verified denial puts the cigna rule over the evidence bar; the board still makes the call</h2>
+<table>
+<tr><th>record</th><th>points</th><th>total</th></tr>
+<tr><td>portal note — signature page unsigned · harbor kids therapy · 25 days old</td><td>+0.48</td><td>0.48</td></tr>
+<tr><td>written denial — signature and date missing · bright path aba · 40 days old</td><td>+0.54</td><td>1.02</td></tr>
+<tr><td>phone report — asked for a signed page · bright path aba · 70 days old</td><td>+0.17</td><td>1.19</td></tr>
+<tr><td>written denial — cigna denied maya's plan · cedar grove aba · 10 days old</td><td>+0.86</td><td>2.04</td></tr>
+</table>
+<ul style="margin-top:14px">
+<li><b>3 independent cases, 3 practices.</b> the bar is at least 3 cases from at least 2 practices. the phone report is a second escalation at the same practice — it adds points, not an independent case.</li>
+<li><b>evidence against: 0.51 points.</b> one identical plan was approved without a signature — about 1 point against for every 4 points for. the limit is less than 1 against for every 3 for. met.</li>
+<li>points: a written denial starts at 1.0, a portal note at 0.7, a phone report at 0.5 — and points halve every 45 days. the 2.0 bar and the one-third limit are starting policy lines, alpaca's choices, to be calibrated during rollout.</li>
+</ul>
+<p>an unsupported payer rule could impose unnecessary work on every future matching submission.</p>
+</section>
+
+<section class="slide">
+<div class="k">06 · the burden gate</div>
+<h2>the burden gate refuses rules that create too much unnecessary clinician work</h2>
+<p>a warning earns its place only if it saves the prior-auth team more time than it costs clinicians — and rarely flags plans that were fine as they were.</p>
+<ul>
+<li><b>modeled example — passes, publishes as a warning:</b> the cigna signature warning. from 11 flagged submissions in the sample: 214 prior-auth minutes saved against 96 clinician minutes added, about 2.2 saved for every 1 added. the bar is 1.5. false alarms: 6.4 per 100 in-scope submissions, under the limit of 10.</li>
+<li><b>modeled example — held, stays in watch:</b> a representative session-notes candidate. from 24 flagged of 160 monthly submissions in scope: about 389 prior-auth minutes saved against 192 clinician minutes added, about 2.0 to 1 — it clears the minutes bar. false alarms: 10.5 per 100 in-scope submissions — over the limit of 10. that is what holds it.</li>
+</ul>
+<p>the gate is exactly two conditions — the minutes trade and the false-warning limit. both examples are modeled, not measured; production data replaces the model as the rollout proceeds.</p>
+</section>
+
+<section class="slide">
+<div class="k">07 · one mechanism, four endings</div>
+<h2>the same governance mechanism can publish, promote, reject, and retire</h2>
+<ul>
+<li><b>cigna · published:</b> strong verified evidence stood behind cigna's signature rule, and little against it. 2.04 points (bar: 2.0) · 0.51 against. live in alpaca's checker — cigna's own policy did not change. reviewed by day 90.</li>
+<li><b>aetna · promoted to a required fix:</b> as a warning, the rule proved itself: of 212 warned plans, fixed pended 6%, ignored 40%. the gap held in both cycles and in both large practices. reviewed by day 180.</li>
+<li><b>bcbs · rejected:</b> the evidence cleared the bar, but too much verified evidence stood against it: 2.34 points for, 1.10 against — a counter-ratio of 0.47, over the limit of ⅓. reopens only on a new kind of evidence.</li>
+<li><b>uhc · retired:</b> the warning stopped separating good plans from bad ones. evidence decayed to 0.90 points; ignored plans pended 9% vs 8% for unflagged plans. demoted at its 90-day review; the board retired it.</li>
+</ul>
+<p class="foot">four illustrative constructions on case facts — not measured alpaca results. each ending is alpaca's decision about its own product.</p>
+</section>
+
+<section class="slide">
+<div class="k">08 · verified submission</div>
+<h2>one client workspace replaces fragmented submission with a clear next action</h2>
+<ul>
+<li>one client status: status, five steps, and the next action — one screen.</li>
+<li>one review list: clinical + payer-rule findings — every finding names its reviewer.</li>
+<li>one per-payer submission area.</li>
+</ul>
+<p>plan → check → finalize → signatures → submit, in enforced order — the clinician's next action is always visible in this one workspace.</p>
+</section>
+
+<section class="slide">
+<div class="k">09 · required fixes</div>
+<h2>required fixes clear only through verified repair or PA adjudication</h2>
+<ul>
+<li>fix the document → re-check reads the new version → cleared only if the table verifies.</li>
+<li>“does not apply” → PA specialist rules → upheld: the fix clears · overturned: the fix reopens, and the ruling becomes the next action.</li>
+<li>the flow: 1 · the clinician disagrees and sends her reason → 2 · the PA specialist reviews the plan and her reason → 3 · the ruling settles it → 4 · the ruling is recorded against the rule.</li>
+</ul>
+<p>a clinician can disagree with a required fix. she cannot clear it by disagreeing — every ruling is recorded against the rule.</p>
+</section>
+
+<section class="slide">
+<div class="k">10 · the family view</div>
+<h2>families see the payer's decision in plain words</h2>
+<p>before: unsigned; a signature request is with the family. after: cigna decided; tricare is still alpaca's to send.</p>
+<p>received by alpaca ≠ submitted to the payer ≠ approved — only the last one starts care. the family sees each payer's decision in plain words.</p>
+</section>
+
+<section class="slide">
+<div class="k">11 · the ship bar</div>
+<h2>the check gate ships only with ≥5pp matured approval lift and no care suppression</h2>
+<ul>
+<li><b>design:</b> 2-week instrumented baseline on the current flow, every clinic, before anything changes. control clinics keep the current check flow; treatment clinics get the verified-fix check flow. randomized by clinic, stratified by size and payer mix. week 6 is a safety / revert read — not a ship decision.</li>
+<li><b>ship bar:</b> +5pp matured first-pass approval · confidence interval excludes zero · guardrails intact.</li>
+<li><b>guardrails:</b> time to treatment · submission volume · dismissal rates.</li>
+<li><b>task 1 headline:</b> repeat escalations per 100 submitted requests. <b>task 2 headlines:</b> days from plan finalized to authorization submitted — and submission-question tickets per 100 submissions.</li>
+</ul>
+<p class="foot">the +5pp is a preregistered threshold for the check experiment — not an observed result, not a north star target. sizing detail: appendix a4.</p>
+</section>
+
+<section class="slide">
+<div class="k">12 · rollout</div>
+<h2>start with capture and warnings; add blocking only after production evidence earns it</h2>
+<table>
+<tr><th>phase</th><th>what ships</th><th>advance only if</th></tr>
+<tr><td>phase 0 · weeks 1–2</td><td>escalation record live for the top five payers</td><td>≥90% captured · ≤2 min added per close-out</td></tr>
+<tr><td>phase 1 · weeks 3–6</td><td>candidate queue, rule board, warnings only</td><td>evidence quality holds · board cadence holds</td></tr>
+<tr><td>phase 2 · months 2–3</td><td>promotion, expiry, counter-evidence live</td><td>production evidence supports stricter rules</td></tr>
+<tr><td>phase 3 · q2</td><td>vendor api; generator–reviewer feedback loop</td><td>manual seams are the limiting work</td></tr>
+</table>
+<p style="margin-top:14px">phase 0 learns first: shadowed close-outs; taxonomy and volumes verified with the PA lead; the close-out panel tested with the PA team. not now: generator rebuild · vendor replacement · unproven blocking requirements. each phase earns the next. timelines are planning assumptions — the gates do not lower to meet them.</p>
+</section>
+
+<section class="slide">
+<div class="k">appendix a1 · the numbers, explained</div>
+<h2>one evidence point = one fresh written denial from a payer</h2>
+<ul>
+<li><b>why sources weigh differently:</b> written denial — 1.0, a formal payer decision; the anchor. portal note — 0.7, the payer's own words through an informal channel. phone report — 0.5, secondhand until it is verified. the ordering is the claim. the exact spacing is a starting policy, calibrated in phase 0.</li>
+<li><b>decay:</b> evidence halves in value every 45 days. worked example: maya's written denial at 10 days old — 1.0 × 0.86 = 0.86 points.</li>
+<li><b>weight is not independence:</b> the bright path phone report is a separate escalation at the same practice as the 40-day denial. the two add 0.54 + 0.17 of weight and count as one independent case. it earns that weight because the record is first-hand — the PA specialist's own note from her call with cigna's reviewer, logged against the case. a secondhand account with no case reference earns nothing until verified; the northgate record is excluded for that reason.</li>
+<li><b>the three bars — all starting policy:</b> support ≥ 2.0 (about two fresh written denials — enough that one case alone can never publish a rule) · ≥3 independent cases, across ≥2 practices · counter-evidence under ⅓ of support.</li>
+</ul>
+</section>
+
+<section class="slide">
+<div class="k">appendix a2 · the cigna candidate</div>
+<h2>records, admissibility, and the bar</h2>
+<table>
+<tr><th>direction</th><th>record</th><th>source</th><th>age</th><th>weight</th></tr>
+<tr><td>supports</td><td>denial — no parent/guardian signature on the signature page (maya rivera, captured at close-out)</td><td>written denial (1.0)</td><td>10d</td><td>0.86</td></tr>
+<tr><td>supports</td><td>pend — reviewer note: signature page unsigned; resubmit signed</td><td>portal note (0.7)</td><td>25d</td><td>0.48</td></tr>
+<tr><td>supports</td><td>denial — missing parent signature and date on the signature page</td><td>written denial (1.0)</td><td>40d</td><td>0.54</td></tr>
+<tr><td>supports</td><td>phone report — reviewer asked for a signed signature page (a separate escalation at the same practice as the 40-day denial: weight yes, independence no)</td><td>phone report (0.5)</td><td>70d</td><td>0.17</td></tr>
+<tr><td>counter</td><td>approval without a parent signature — packet verified as transmitted</td><td>portal note (0.7)</td><td>20d</td><td>0.51</td></tr>
+<tr><td>excluded</td><td>secondhand phone report — no denial letter or packet reference on file</td><td>phone report (0.5)</td><td>12d</td><td>0 — unverified</td></tr>
+</table>
+<p style="margin-top:14px">support totals 2.04 evidence points against a bar of ≥ 2.0 · 3 independent cases (different patients) at 3 practices · counter-ratio 0.51 / 2.04 = 0.25 against a bar of &lt; ⅓. weight = source quality × decay; decay halves every 45 days. admissibility before arithmetic: an unverified record cannot join the score, and a verified record marked inadmissible stays visible at zero until the steward restores it.</p>
+</section>
+
+<section class="slide">
+<div class="k">appendix a3 · principles and lifecycle</div>
+<h2>six principles, both burden calculations, lifecycle</h2>
+<ul>
+<li>1 · admissibility before arithmetic — unverified evidence never reaches the score.</li>
+<li>2 · least restrictive instrument — warn before you block; block only on earned evidence.</li>
+<li>3 · burden is priced — every rule pays for the clinician attention it consumes.</li>
+<li>4 · warnings expire; blocks are human-retired — a warning demotes only when its evidence fades and its pend gap closes; blocks are never relaxed automatically.</li>
+<li>5 · one source, every surface — checker text, document-ai question and readiness line generate from one rule.</li>
+<li>6 · severity is a promise — a warning advises; a validity gate enforces. neither borrows the other's force.</li>
+</ul>
+<p><b>the burden gate — both calculations (modeled):</b> signature candidate: ≈214 PA minutes saved vs ≈96 clinician minutes added ≈ 2.2× · 6.4 false warnings per 100 in-scope submissions → publishes as a warning. representative candidate: ≈389 saved vs ≈192 added ≈ 2.0× · 10.5 false warnings per 100 → refused; stays in watch. the dollar figure is reported so the board can see it — the gate itself is exactly two conditions: minutes ratio and false-warning rate.</p>
+</section>
+
+<section class="slide">
+<div class="k">appendix a4 · test design</div>
+<h2>sizing, clustering, maturation</h2>
+<ul>
+<li><b>design:</b> clinic-randomized, stratified by clinic size and payer mix; 2-week instrumented baseline on the current flow; generated and uploaded plans read separately, because the two cohorts fail differently.</li>
+<li><b>sizing:</b> at a 60% baseline first-pass approval and a +5pp minimum effect, ≈1,500 requests per arm before clustering. submissions run ≈230 a week, so the ≈3,000 total is about a quarter.</li>
+<li><b>clustering:</b> clinics, not requests, are the unit. at ≈50 requests per clinic: ICC 0.01 → design effect ≈1.5×; ICC 0.05 → ≈3.5×. the read date moves with the measured ICC; the ship bar does not.</li>
+<li><b>maturation &amp; reads:</b> approvals mature on the payer's clock, so the primary read waits for the maturation window. week 6 is revert-only: it can stop the treatment on a guardrail breach, it cannot ship it. extension criteria are set before launch.</li>
+<li><b>definitions:</b> repeat escalation — a submitted request whose payer and root cause match an escalation resolved for the same payer in the prior 90 days, divided by all submitted requests in the same payer and authorization-type scope, reported per 100. first-pass approval — approved without a pend or denial on the first submission.</li>
+</ul>
+</section>
+
+<section class="slide">
+<div class="k">appendix a5 · ownership and the metric tree</div>
+<h2>who does what</h2>
+<ul>
+<li><b>PA specialist</b> — captures the record at close-out, in the flow of the work they already do.</li>
+<li><b>rule steward</b> — prepares candidates: evidence assembled, burden priced, splits checked.</li>
+<li><b>rule board</b> — decides: publish, promote, reject, retire. decisions and reasons are logged.</li>
+<li><b>PA lead</b> — owns gate overrides; every override is logged with its reason.</li>
+<li><b>offshore team</b> — runs capture QA and classification audit against a ≥85% agreement target (labeled assumption), so the taxonomy stays honest at volume.</li>
+</ul>
+<p><b>the metric tree:</b> north star — days from assessment complete to treatment authorized. task 1: repeat escalations per 100 submitted requests; capture completion ≥90%; capture time &lt;2 minutes. task 2: days from plan finalized to authorization submitted; submission-question tickets per 100 submissions (today's #1 ticket). guardrails: time to treatment, submission volume, warning-dismissal rate — a dismissal rate past 50% sends the rule back to the board.</p>
+<p class="foot">carlosluis duchicela · the working prototype: <a href="alpaca-prototype.html">the prototype</a> · back to <a href="../index.html#cases">the site</a>.</p>
+</section>
+
+<script data-goatcounter="https://carlosluisduchicela.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script>
+document.addEventListener('click', function(e){
+  var a = e.target.closest ? e.target.closest('a') : null;
+  if(!a || !window.goatcounter || !goatcounter.count) return;
+  var href = a.getAttribute('href') || '';
+  var label = '';
+  if (href.indexOf('CarlosDuchicela_Resume.pdf') > -1) label = 'event:resume-download';
+  else if (href.indexOf('mailto:') === 0) label = 'event:email-click';
+  else if (href.indexOf('http') === 0) label = 'event:outbound:' + href.replace(/^https?:\/\//,'').split('/')[0];
+  else if (href.indexOf('.html') > -1) label = 'event:page-open:' + href.split('/').pop();
+  if (label) goatcounter.count({path: label, event: true});
+});
+</script>
+</body>
+</html>
