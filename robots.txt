@@ -1,3 +1,4 @@
 User-agent: *
 Allow: /
 Sitemap: https://carlosluisduchicela.github.io/sitemap.xml
+Sitemap: https://carlosluisduchicela.github.io/sitemap2.xml
